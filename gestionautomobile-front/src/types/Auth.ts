@@ -4,6 +4,7 @@ export interface AuthUser {
   firstName?: string;
   email: string;
   contact?: string;
+  address?: string;
   role?: { id: string; libelle: string };
 }
 
@@ -16,6 +17,7 @@ export interface RegisterData extends LoginData {
   name: string;
   firstName?: string;
   contact?: string;
+  address?: string;
 }
 
 export interface AuthResponse {

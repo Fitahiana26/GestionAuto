@@ -1,12 +1,16 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
+import mg.rkmadagascar.gestionautomobile.dto.CreateReservationRequest;
+import mg.rkmadagascar.gestionautomobile.dto.ReservationCreatedResponse;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.service.ReservationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -28,8 +32,21 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ResponseEntity<Reservation> create(@RequestBody Reservation entity, Authentication authentication) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity, authentication.getName()));
+    public ResponseEntity<ReservationCreatedResponse> create(
+            @RequestBody CreateReservationRequest request,
+            Authentication authentication) {
+        if (request == null || request.carId() == null || request.carId().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "carId est obligatoire");
+        }
+
+        Reservation reservation = service.create(request.carId(), authentication.getName());
+        ReservationCreatedResponse response = new ReservationCreatedResponse(
+                reservation.getId(),
+                reservation.getCar().getId(),
+                reservation.getStatus().getId(),
+                reservation.getStatus().getLibelle(),
+                reservation.getReservationDate());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
@@ -47,4 +64,40 @@ public class ReservationController {
         return authentication.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
     }
+
+    @GetMapping("/non-confirmees")
+    @PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<List<Reservation>> getReservationsNonConfirmees() {
+    return ResponseEntity.ok(
+        service.getReservationsNonConfirmees()
+    );
+}
+
+@PutMapping("/{id}/confirmer")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<Reservation> confirmerReservation(
+        @PathVariable String id) {
+
+    Reservation reservation = service.confirmerReservation(id);
+
+    return ResponseEntity.ok(reservation);
+}
+
+@GetMapping("/confirmees")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
+    return ResponseEntity.ok(
+        service.getReservationsConfirmees()
+    );
+}
+
+@PutMapping("/{id}/annuler")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<Reservation> annulerReservation(
+        @PathVariable String id) {
+
+    Reservation reservation = service.annulerReservation(id);
+
+    return ResponseEntity.ok(reservation);
+}
 }

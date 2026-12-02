@@ -82,6 +82,7 @@ public class JwtService {
                         user.getFirstName(),
                         user.getEmail(),
                         user.getContact(),
+                        user.getAddress(),
                         new AuthResponse.RoleInfo(user.getRole().getId(), user.getRole().getLibelle())));
     }
 

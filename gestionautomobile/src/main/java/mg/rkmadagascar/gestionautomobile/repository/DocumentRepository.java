@@ -8,5 +8,7 @@ import java.util.List;
 @Repository
 public interface DocumentRepository extends JpaRepository<Document, String> {
 
-    List<Document> findBySaleId(String saleId);
+    List<Document> findBySaleIdOrderByDateDocDesc(String saleId);
+  // Récupérer tous les documents d'une vente
+    List<Document> findAllBySaleId(String saleId);
 }

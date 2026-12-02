@@ -1,14 +1,17 @@
 import type { AuthResponse, LoginData, RegisterData } from "../types/Auth";
-import { api } from "./apiClient";
-
-const API_BASE_URL = "/api";
+import { api, setAccessToken } from "./apiClient";
 
 export const registerUser = async (payload: RegisterData): Promise<AuthResponse> => {
-  const { data } = await api.post<AuthResponse>(`${API_BASE_URL}/auth/register`, payload);
+  const { data } = await api.post<AuthResponse>("/auth/register", payload);
   return data;
 };
 
-export const loginUser = async (payload: LoginData): Promise<AuthResponse> => {
-  const { data } = await api.post<AuthResponse>(`${API_BASE_URL}/auth/login`, payload);
+
+
+export const loginUser = async (payload: LoginData) => {
+  const { data } = await api.post("/auth/login", payload);
+
+  setAccessToken(data.accessToken);
+
   return data;
 };

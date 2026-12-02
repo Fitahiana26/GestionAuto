@@ -32,8 +32,8 @@ public class Car {
     @Column(name = "purchase_price", precision = 15, scale = 2)
     private BigDecimal purchasePrice;
 
-    @Column(name = "nom_voiture", length = 50)
-    private String nomVoiture;
+    @Column(name = "name_car", length = 50)
+    private String nameCar;
 
     @Column(name = "years")
     private Integer years;
@@ -46,6 +46,9 @@ public class Car {
 
     @Column(name = "chassis_number", length = 50)
     private String chassisNumber;
+
+    @Column(name = "registration_number", length = 50)
+    private String registrationNumber;
 
     @Column(name = "consumption", length = 50)
     private String consumption;

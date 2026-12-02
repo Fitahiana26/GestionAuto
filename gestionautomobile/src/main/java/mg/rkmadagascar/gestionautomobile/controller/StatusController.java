@@ -36,6 +36,9 @@ public class StatusController {
         return service.update(id, entity);
     }
 
+                                                       
+
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         service.delete(id);

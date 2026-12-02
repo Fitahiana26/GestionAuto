@@ -16,7 +16,7 @@ public class Media {
     @Column(name = "id", length = 50)
     private String id;
 
-    @Column(name = "url", length = 50)
+    @Column(name = "url", length = 4096)
     private String url;
 
     @Column(name = "date")

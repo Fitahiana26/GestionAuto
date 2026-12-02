@@ -1,0 +1,203 @@
+-- PostgreSQL schema matching the JPA entities in src/main/java/.../entity.
+-- Run against an empty database. IDs are supplied by the application's UUID callbacks.
+
+CREATE TABLE role (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE brand (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE category (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE fuel_type (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE status (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE movement_type (
+    id              VARCHAR(50) PRIMARY KEY,
+    movement_type   VARCHAR(20)
+);
+
+CREATE TABLE mouvement_reservation (
+    id_mvt_reservation   VARCHAR(50) PRIMARY KEY,
+    type_mvt             VARCHAR(50)
+);
+
+CREATE TABLE payment_status (
+    id          VARCHAR(50) PRIMARY KEY,
+    libelle     VARCHAR(50)
+);
+
+CREATE TABLE payment_category (
+    id                  VARCHAR(50) PRIMARY KEY,
+    payment_category    VARCHAR(50)
+);
+
+CREATE TABLE expense_category (
+    id              VARCHAR(50) PRIMARY KEY,
+    name_category   VARCHAR(50),
+    noticed         VARCHAR(50)
+);
+
+CREATE TABLE faq (
+    id_faq      VARCHAR(50) PRIMARY KEY,
+    question    TEXT,
+    reponse     TEXT,
+    statut      VARCHAR(30)
+);
+
+CREATE TABLE contact (
+    id_contact          VARCHAR(50) PRIMARY KEY,
+    nom                 VARCHAR(50),
+    telephone           VARCHAR(50),
+    telephone_secondaire VARCHAR(50),
+    email               VARCHAR(50),
+    address             VARCHAR(50),
+    whatsapp            VARCHAR(50),
+    maps_url            VARCHAR(50)
+);
+
+CREATE TABLE media (
+    id      VARCHAR(50) PRIMARY KEY,
+    url     VARCHAR(4096),
+    date    DATE
+);
+
+CREATE TABLE users (
+    id          VARCHAR(50) PRIMARY KEY,
+    name        VARCHAR(50),
+    first_name  VARCHAR(50),
+    email       VARCHAR(50),
+    password    VARCHAR(100),
+    contact     VARCHAR(50),
+    picture     VARCHAR(100),
+    cin         VARCHAR(50),
+    address     VARCHAR(255),
+    id_role     VARCHAR(50) NOT NULL REFERENCES role(id)
+);
+
+CREATE TABLE car (
+    id                  VARCHAR(50) PRIMARY KEY,
+    model               VARCHAR(50),
+    description         VARCHAR(50),
+    date_added          DATE,
+    purchase_price      NUMERIC(15, 2),
+    name_car            VARCHAR(50),
+    years               INTEGER,
+    mileage             NUMERIC(15, 2),
+    color               VARCHAR(50),
+    chassis_number      VARCHAR(50),
+    registration_number VARCHAR(50),
+    consumption         VARCHAR(50),
+    price               NUMERIC(15, 2),
+    id_category         VARCHAR(50) NOT NULL REFERENCES category(id),
+    id_fuel_type        VARCHAR(50) NOT NULL REFERENCES fuel_type(id),
+    id_brand            VARCHAR(50) NOT NULL REFERENCES brand(id),
+    id_status           VARCHAR(50) NOT NULL REFERENCES status(id)
+);
+
+CREATE TABLE sale (
+    id               VARCHAR(50) PRIMARY KEY,
+    due_date         DATE,
+    remaining_amount NUMERIC(38, 2),
+    selling_price    NUMERIC(15, 2),
+    date_of_sale     DATE,
+    id_car           VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_user          VARCHAR(50) NOT NULL REFERENCES users(id)
+);
+
+CREATE TABLE payment (
+    id                  VARCHAR(50) PRIMARY KEY,
+    montant             NUMERIC(15, 2),
+    date_payement       TIMESTAMP,
+    reference_payemnt   VARCHAR(50),
+    id_sale             VARCHAR(50) NOT NULL REFERENCES sale(id),
+    id_payment_status   VARCHAR(50) NOT NULL REFERENCES payment_status(id),
+    id_payment_category VARCHAR(50) NOT NULL REFERENCES payment_category(id)
+);
+
+CREATE TABLE reservation (
+    id                  VARCHAR(50) PRIMARY KEY,
+    reservation_date    DATE,
+    expiration_date     DATE,
+    id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_status           VARCHAR(50) NOT NULL REFERENCES status(id),
+    id_mvt_reservation  VARCHAR(50) NOT NULL REFERENCES mouvement_reservation(id_mvt_reservation),
+    id_user             VARCHAR(50) NOT NULL REFERENCES users(id)
+);
+
+CREATE TABLE stock_movement (
+    id              VARCHAR(50) PRIMARY KEY,
+    quantity        INTEGER,
+    movement_date   DATE,
+    observation     VARCHAR(100),
+    id_car          VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_user         VARCHAR(50) NOT NULL REFERENCES users(id),
+    id_movement_type VARCHAR(50) NOT NULL REFERENCES movement_type(id)
+);
+
+CREATE TABLE message (
+    id       VARCHAR(50) PRIMARY KEY,
+    message  TEXT,
+    date     TIMESTAMP,
+    id_user  VARCHAR(50) NOT NULL REFERENCES users(id)
+);
+
+CREATE TABLE noticed (
+    id       VARCHAR(50) PRIMARY KEY,
+    libelle  VARCHAR(150),
+    id_car   VARCHAR(50) NOT NULL REFERENCES car(id)
+);
+
+CREATE TABLE expence (
+    id                  VARCHAR(50) PRIMARY KEY,
+    amount              NUMERIC(15, 2),
+    expence_date        DATE,
+    description         VARCHAR(100),
+    noticed             VARCHAR(50),
+    id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_expense_category VARCHAR(50) NOT NULL REFERENCES expense_category(id)
+);
+
+CREATE TABLE car_media (
+    id       VARCHAR(50) PRIMARY KEY,
+    url      VARCHAR(100),
+    id_car   VARCHAR(50) NOT NULL REFERENCES car(id)
+);
+
+CREATE TABLE document (
+    id          VARCHAR(50) PRIMARY KEY,
+    document    TEXT,
+    file_name   VARCHAR(255),
+    content_type VARCHAR(100),
+    date_doc    DATE,
+    id_sale     VARCHAR(50) NOT NULL REFERENCES sale(id)
+);
+
+
+INSERT INTO media (id, url, "date")
+VALUES (
+    'media-facebook-003',
+    replace(
+        encode(
+            convert_to('https://www.facebook.com/reel/1510486221134234', 'UTF8'),
+            'base64'
+        ),
+        E'\n',
+        ''
+    ),
+    CURRENT_DATE
+);

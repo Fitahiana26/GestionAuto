@@ -26,6 +26,11 @@ public class CarMediaController {
         return service.findById(id);
     }
 
+    @GetMapping("/car/{carId}")
+    public List<CarMedia> getByCarId(@PathVariable String carId) {
+        return service.findByCarId(carId);
+    }
+
     @PostMapping
     public ResponseEntity<CarMedia> create(@RequestBody CarMedia entity) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity));

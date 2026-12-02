@@ -5,9 +5,13 @@ import { loginUser, registerUser } from "../services/authService";
 
 import { setAccessToken } from "../services/apiClient";
 
-export function errorMessage(err: unknown): string {
+export function errorMessage(err: unknown, action: "login" | "register" = "login"): string {
   if (axios.isAxiosError(err)) {
-    if (err.response?.status === 401) return "Email ou mot de passe incorrect.";
+    if (err.response?.status === 401) {
+      return action === "register"
+        ? "Inscription refusée par le serveur. Vérifiez l’API ou réessayez."
+        : "Email ou mot de passe incorrect.";
+    }
     if (err.response?.status === 409) return "Cet email est déjà utilisé.";
     if (err.response?.status === 400) return "Veuillez remplir tous les champs obligatoires.";
   }

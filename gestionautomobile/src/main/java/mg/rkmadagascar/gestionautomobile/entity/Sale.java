@@ -20,6 +20,12 @@ public class Sale {
     @Column(name = "id", length = 50)
     private String id;
 
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name ="remaining_amount")
+    private BigDecimal remainingAmount;
+    
     @Column(name = "selling_price", precision = 15, scale = 2)
     private BigDecimal sellingPrice;
 
@@ -30,6 +36,11 @@ public class Sale {
     @JoinColumn(name = "id_car", nullable = false)
     private Car car;
 
+
+    @ManyToOne
+    @JoinColumn(name = "id_user", nullable = false)
+    private User user;
+
     @JsonIgnore
     @OneToMany(mappedBy = "sale")
     private List<Payment> payments = new ArrayList<>();
@@ -37,6 +48,7 @@ public class Sale {
     @JsonIgnore
     @OneToMany(mappedBy = "sale")
     private List<Document> documents = new ArrayList<>();
+
 
     @PrePersist
     void generateId() {

@@ -38,6 +38,13 @@ public class User {
     @Column(name = "picture", length = 100)
     private String picture;
 
+    @Column(name = "CIN", length = 50)
+    private String cin;
+
+    @Column(name = "address", length = 255)
+    private String address;
+
+
     @ManyToOne
     @JoinColumn(name = "id_role", nullable = false)
     private Role role;

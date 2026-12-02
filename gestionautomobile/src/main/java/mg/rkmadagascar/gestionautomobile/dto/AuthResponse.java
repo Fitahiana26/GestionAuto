@@ -8,6 +8,7 @@ public record AuthResponse(String accessToken, String tokenType, long expiresIn,
             String firstName,
             String email,
             String contact,
+            String address,
             RoleInfo role) {}
 
     public record RoleInfo(String id, String libelle) {}

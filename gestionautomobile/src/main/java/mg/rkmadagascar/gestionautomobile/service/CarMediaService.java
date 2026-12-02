@@ -27,6 +27,11 @@ public class CarMediaService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "CarMedia introuvable : " + id));
     }
 
+    @Transactional(readOnly = true)
+    public List<CarMedia> findByCarId(String carId) {
+        return repository.findByCarId(carId);
+    }
+
     @Transactional
     public CarMedia create(CarMedia entity) {
         entity.setId(null);

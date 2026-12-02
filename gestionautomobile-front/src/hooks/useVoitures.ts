@@ -1,13 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
-import { getVoitures } from "../services/VoitureService";
-import type { Voiture, VoitureFiltres } from "../types/Voiture";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { getVoitures } from "../services/carService";
+import type { Car } from "../types/Car";
 
-export function useVoitures(filtres: VoitureFiltres = {}, onlyIds?: number[]) {
-  const [voitures, setVoitures] = useState<Voiture[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+function getErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<{ detail?: string; message?: string }>(error)) {
+    const data = error.response?.data;
+    return data?.detail ?? data?.message ?? "Vérifiez que le serveur Spring Boot est démarré.";
+  }
+  return "Une erreur inattendue est survenue pendant le chargement.";
+}
+
+export function useVoitures() {
+  const [voitures, setVoitures] = useState<Car[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  const key = JSON.stringify(filtres);
 
   useEffect(() => {
     let alive = true;
@@ -17,14 +24,14 @@ export function useVoitures(filtres: VoitureFiltres = {}, onlyIds?: number[]) {
         setLoading(true);
         setError(null);
 
-        const data = await getVoitures(JSON.parse(key) as VoitureFiltres);
+        const data = await getVoitures();
 
         if (alive) {
           setVoitures(data);
         }
-      } catch {
+      } catch (requestError: unknown) {
         if (alive) {
-          setError("Impossible de charger les voitures.");
+          setError(getErrorMessage(requestError));
         }
       } finally {
         if (alive) {
@@ -38,15 +45,7 @@ export function useVoitures(filtres: VoitureFiltres = {}, onlyIds?: number[]) {
     return () => {
       alive = false;
     };
-  }, [key]);
+  }, []);
 
-  const list = useMemo(
-    () =>
-      onlyIds
-        ? voitures.filter((v) => onlyIds.includes(v.idVoiture))
-        : voitures,
-    [voitures, onlyIds],
-  );
-
-  return { voitures: list, loading, error };
+  return { voitures, loading, error };
 }

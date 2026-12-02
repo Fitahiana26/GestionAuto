@@ -1,0 +1,133 @@
+.reservation-page {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100vh;
+  place-items: start center;
+  padding: 56px 20px;
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.reservation-panel {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #dce2ee;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(20, 47, 102, 0.08);
+}
+
+.reservation-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.reservation-panel h1 {
+  margin: 0 0 12px;
+  color: #1f4695;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.15;
+}
+
+.reservation-panel > p,
+.reservation-selected {
+  color: #5f6368;
+  line-height: 1.6;
+}
+
+.reservation-back-link,
+.reservation-secondary-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #1f4695;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reservation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.reservation-primary-link,
+.reservation-secondary-link,
+.reservation-submit {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reservation-primary-link,
+.reservation-submit {
+  background: #1f4695;
+  color: #fff;
+}
+
+.reservation-secondary-link {
+  margin-bottom: 0;
+  background: #fff;
+}
+
+.reservation-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.reservation-form label {
+  color: #142f66;
+  font-weight: 700;
+}
+
+.reservation-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.reservation-selected {
+  margin: 4px 0;
+}
+
+.reservation-submit {
+  width: fit-content;
+  margin-top: 8px;
+}
+
+.reservation-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.reservation-error {
+  color: #a32020 !important;
+}
+
+.reservation-success {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #edf7ee;
+  color: #246b32 !important;
+}

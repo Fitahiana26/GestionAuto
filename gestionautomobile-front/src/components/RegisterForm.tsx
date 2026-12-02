@@ -8,7 +8,7 @@ interface Props {
 
 export default function RegisterForm({ onSubmit }: Props) {
   const [form, setForm] = useState<RegisterData>({
-    name: "", firstName: "", email: "", password: "", contact: "",
+    name: "", firstName: "", email: "", password: "", contact: "", address: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ export default function RegisterForm({ onSubmit }: Props) {
     try {
       await onSubmit(form);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, "register"));
     } finally {
       setLoading(false);
     }
@@ -35,6 +35,7 @@ export default function RegisterForm({ onSubmit }: Props) {
       <input placeholder="Prénom" value={form.firstName} onChange={set("firstName")} />
       <input type="email" placeholder="Email" required value={form.email} onChange={set("email")} />
       <input placeholder="Téléphone" value={form.contact} onChange={set("contact")} />
+      <input placeholder="Adresse" value={form.address} onChange={set("address")} />
       <input type="password" placeholder="Mot de passe" required minLength={6}
         value={form.password} onChange={set("password")} />
       {error && <p style={{ color: "red" }}>{error}</p>}

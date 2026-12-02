@@ -4,6 +4,7 @@ import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, String> {
@@ -14,4 +15,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
     List<Reservation> findByUserId(String userId);
     List<Reservation> findByUserEmail(String email);
     java.util.Optional<Reservation> findByIdAndUserEmail(String id, String email);
+    Optional<Reservation> findById(String id);
 }

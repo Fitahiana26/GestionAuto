@@ -1,3 +1,4 @@
+
 package mg.rkmadagascar.gestionautomobile.repository;
 
 import mg.rkmadagascar.gestionautomobile.entity.Message;
@@ -9,5 +10,8 @@ import java.util.List;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, String> {
 
+    List<Message> findAllByOrderByDateDesc();
+    
     List<Message> findByUserId(String userId);
+
 }

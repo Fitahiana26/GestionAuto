@@ -16,8 +16,8 @@ public class Expence {
     @Column(name = "id", length = 50)
     private String id;
 
-    @Column(name = "rising", length = 50)
-    private String rising;
+    @Column(name = "amount", precision = 15, scale = 2)
+    private java.math.BigDecimal amount;
 
     @Column(name = "expence_date")
     private LocalDate expenceDate;

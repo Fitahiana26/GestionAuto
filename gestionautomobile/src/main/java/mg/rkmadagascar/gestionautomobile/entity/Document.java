@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "document")
@@ -15,8 +16,17 @@ public class Document {
     @Column(name = "id", length = 50)
     private String id;
 
-    @Column(name = "document", length = 150)
+    @Column(name = "document", columnDefinition = "TEXT")
     private String document;
+
+    @Column(name = "file_name", length = 255)
+    private String name;
+
+    @Column(name = "content_type", length = 100)
+    private String contentType;
+
+    @Column(name = "date_doc")
+    private LocalDate dateDoc;
 
     @ManyToOne
     @JoinColumn(name = "id_sale", nullable = false)

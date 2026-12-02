@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -41,4 +42,37 @@ public class StockMovementController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    // Historique complet
+@GetMapping("/historique")
+public List<StockMovement> getHistorique() {
+    return service.findHistorique();
+}
+
+// Entrées
+@GetMapping("/entrees")
+public List<StockMovement> getEntrees() {
+    return service.findEntrees();
+}
+
+// Sorties
+@GetMapping("/sorties")
+public List<StockMovement> getSorties() {
+    return service.findSorties();
+}
+
+// Historique d'une voiture
+@GetMapping("/car/{carId}")
+public List<StockMovement> getHistoriqueByCar(
+        @PathVariable String carId) {
+    return service.findHistoriqueByCar(carId);
+}
+
+// Historique par période
+@GetMapping("/periode")
+public List<StockMovement> getHistoriqueByPeriode(
+        @RequestParam LocalDate dateDebut,
+        @RequestParam LocalDate dateFin) {
+    return service.findHistoriqueByPeriode(dateDebut, dateFin);
+}
 }

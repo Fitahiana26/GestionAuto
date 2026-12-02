@@ -572,28 +572,72 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
 .bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); transform-origin: left; }
 .best { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: #F3EDE2; box-shadow: inset 0 0 0 1px var(--gold-light); color: var(--gold-text); font-size: 13px; font-weight: 700; }
 
-/* ---------- Vendre ---------- */
+/* ---------- Vidéos ---------- */
 .sell { position: relative; overflow: hidden; padding: 112px var(--pad); background: var(--blue); color: #fff; }
 .sell-mark {
   position: absolute; left: -6%; bottom: -22%; width: min(760px, 95vw); height: auto;
   fill: #fff; opacity: .06; pointer-events: none;
 }
-.sell-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px 72px; align-items: start; }
-@media (max-width: 860px) { .sell-grid { grid-template-columns: 1fr; } }
 .sell-title {
   margin: 0; font-family: var(--display); font-weight: 700;
   font-size: clamp(40px, 5vw, 64px); line-height: 1.02; letter-spacing: -.015em;
 }
 .sell-title.has-rule::after { background: var(--gold-light); }
 .sell-text { margin: 22px 0 0; max-width: 26em; font-size: 19px; color: rgba(255, 255, 255, .88); }
-.sell-form {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
-  padding: 28px; border-radius: 24px; background: #fff; color: var(--ink);
-  box-shadow: 0 30px 80px rgba(10, 24, 56, .35);
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
+  margin-top: 36px;
 }
-.sell-form .full { grid-column: 1 / -1; }
-.sell-form .error { margin: 0; }
-@media (max-width: 560px) { .sell-form { grid-template-columns: 1fr; padding: 20px; } }
+.video-card {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 18px 48px rgba(10, 24, 56, .28);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.video-card:hover, .video-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 56px rgba(10, 24, 56, .38);
+}
+.video-card:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; }
+.video-card__preview {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  place-items: center;
+  background: linear-gradient(135deg, #142f66, #1f4695 58%, #9c8565);
+}
+.video-card__preview iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+.video-card__play {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  color: var(--blue);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .28);
+}
+.video-card__play svg { width: 25px; height: 25px; margin-left: 4px; }
+.video-card__details { padding: 18px 20px 20px; }
+.video-card__details strong { display: block; font-size: 18px; }
+.video-card__details time { display: block; margin-top: 6px; color: #656b75; font-size: 14px; }
+.media-status { margin: 28px 0 0; color: rgba(255, 255, 255, .88); }
+.media-error { margin: 20px 0 0; color: #ffe0e0; }
+.media-empty { margin: 28px 0 0; color: #fff; }
 
 /* ---------- Pied de page ---------- */
 .site-footer { padding: 72px var(--pad) 36px; background: var(--navy); color: #fff; }
@@ -648,16 +692,18 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
   <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><use href="#rk-badge"/></svg><span class="logo-word">Ride Korea</span></a>
   <nav class="nav-links" aria-label="Menu principal">
     <a href="#parking">Acheter</a>
-    <a href="#vendre">Vendre</a>
-    <a href="#parking">Payer en plusieurs fois</a>
-    <a href="#contact">Contact</a>
+    <a href="#videos">Vidéos</a>
+
+    <a href="/messages" target="_top">Messages</a>
   </nav>
   <div class="nav-actions">
     <button class="fav-toggle" id="fav-toggle" type="button" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       <span id="fav-count">0</span><span class="sr"> favoris. Afficher seulement mes favoris.</span>
     </button>
-    <button class="btn btn-primary btn-sm" type="button" id="nav-book">Réserver un essai</button>
+    <a class="btn btn-line btn-sm" href="/login" target="_top">Se connecter</a>
+    <a class="btn btn-primary btn-sm" href="/register" target="_top">S’inscrire</a>
+    <a class="btn btn-primary btn-sm" href="/reservation" target="_top">Faire une réservation</a>
   </div>
 </header>
 
@@ -688,7 +734,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
         </dl>
         <div class="hero-cta">
           <button class="btn btn-primary" type="button" id="hero-open">Voir la fiche</button>
-          <button class="btn btn-line" type="button" id="hero-book">Réserver un essai</button>
+          <a class="btn btn-line" href="/reservation" target="_top">Faire une réservation</a>
         </div>
       </div>
       <div class="featured">
@@ -713,7 +759,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
         <p class="parking-sub">Filtre, compare, puis mets celle qui te plaît au studio pour en faire le tour.</p>
       </div>
 
-      <div class="controls">
+      <div class="controls" id="catalog-controls" hidden>
         <div class="ctl-row">
           <label class="search">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -723,9 +769,10 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
           <label class="select">Trier par
             <select id="sort">
               <option value="recent">Les plus récentes</option>
+              <option value="bestselling">Les plus vendues</option>
               <option value="pa">Prix croissant</option>
               <option value="pd">Prix décroissant</option>
-              <option value="km">Moins de kilomètres</option>
+              <option value="lowmileage">Moins de kilomètres</option>
             </select>
           </label>
         </div>
@@ -763,25 +810,21 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
         <button class="btn btn-primary" type="button" id="empty-reset">Tout effacer</button>
       </div>
 
-      <div class="lot" id="lot"></div>
+      <p class="error" id="cars-loading" role="status">Chargement des voitures…</p>
+      <p class="error" id="cars-error" role="alert" hidden></p>
+      <div class="lot" id="lot" hidden></div>
     </div>
   </section>
 
-  <section class="sell" id="vendre" aria-labelledby="sell-title">
+  <section class="sell" id="videos" aria-labelledby="videos-title">
     <svg class="sell-mark" viewBox="39 61 162 122" aria-hidden="true" focusable="false"><use href="#rk-letters"/></svg>
-    <div class="wrap sell-grid">
-      <div>
-        <h2 class="sell-title has-rule" id="sell-title">Tu vends ta voiture&nbsp;?</h2>
-        <p class="sell-text">Donne-nous quelques infos. On te rappelle avec une estimation, puis on s'occupe des photos, de l'annonce et des visites.</p>
-      </div>
-      <form class="sell-form" id="sell-form" novalidate>
-        <label class="field full">Marque et modèle<input name="model" type="text" placeholder="Ex : Toyota RAV4" autocomplete="off"></label>
-        <label class="field">Année<input name="year" type="number" inputmode="numeric" placeholder="Ex : 2019" min="1980" max="2030"></label>
-        <label class="field">Kilométrage<input name="km" type="number" inputmode="numeric" placeholder="Ex : 80000" min="0"></label>
-        <label class="field full">Ton téléphone<input name="tel" type="tel" placeholder="[NUMÉRO]" autocomplete="tel"></label>
-        <p class="error full" id="sell-err" role="alert"></p>
-        <button class="btn btn-primary full" type="submit">Demander une estimation</button>
-      </form>
+    <div class="wrap">
+      <h2 class="sell-title has-rule" id="videos-title">Nos vidéos</h2>
+      <p class="sell-text">Découvrez nos voitures en vidéo. Cliquez sur une vidéo pour la regarder sur Facebook.</p>
+      <p class="media-status" id="media-loading" role="status">Chargement des vidéos…</p>
+      <p class="media-error" id="media-error" role="alert" hidden></p>
+      <p class="media-empty" id="media-empty" hidden>Aucune vidéo disponible pour le moment.</p>
+      <div class="video-grid" id="video-grid"></div>
     </div>
   </section>
 
@@ -797,12 +840,12 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
       <nav aria-label="Découvrir">
         <h3>Découvrir</h3>
         <a href="#parking">Voitures en vente</a>
-        <a href="#vendre">Vendre ma voiture</a>
+        <a href="#videos">Nos vidéos</a>
         <a href="#parking">Payer en plusieurs fois</a>
       </nav>
       <nav aria-label="Aide">
         <h3>Aide</h3>
-        <a href="#">Questions fréquentes</a>
+        <a href="/faq">FAQ</a>
         <a href="#">Mentions légales</a>
         <a href="#">Confidentialité</a>
       </nav>
@@ -862,19 +905,60 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
   var BODY_LABEL = { suv: "SUV et 4x4", pickup: "Pick-up", citadine: "Citadine", sport: "Sportive" };
   var GROUPS = [
     { key: "fuel", title: "Carburant", opts: [["Essence", "Essence"], ["Diesel", "Diesel"], ["Hybride", "Hybride"], ["Électrique", "Électrique"]], test: function (c, v) { return c.fuel === v; } },
-    { key: "gear", title: "Boîte de vitesses", opts: [["Automatique", "Automatique"], ["Manuelle", "Manuelle"]], test: function (c, v) { return c.gear === v; } },
-    { key: "year", title: "Année", opts: [[2018, "2018 et plus"], [2020, "2020 et plus"], [2022, "2022 et plus"]], test: function (c, v) { return c.year >= v; } },
-    { key: "city", title: "Ville", opts: [["Antananarivo", "Antananarivo"], ["Toamasina", "Toamasina"], ["Mahajanga", "Mahajanga"], ["Antsirabe", "Antsirabe"], ["Fianarantsoa", "Fianarantsoa"]], test: function (c, v) { return c.city === v; } }
+    { key: "year", title: "Année", opts: [[2018, "2018 et plus"], [2020, "2020 et plus"], [2022, "2022 et plus"]], test: function (c, v) { return c.year >= v; } }
   ];
   var byId = {};
   CARS.forEach(function (c) { byId[c.id] = c; });
+  var API_RESULTS = CARS.slice();
+  var searchSequence = 0;
+  var hasRenderedCatalog = false;
+  var backendSortedResults = false;
 
   /* ---------- Outils ---------- */
   var nf = new Intl.NumberFormat("fr-FR");
   function fmt(n) { return nf.format(Math.round(n)); }
+  function fmtKm(n) { return n == null ? "Non renseigné" : fmt(n) + " km"; }
   function fmtM(n) { return nf.format(Math.round(n / 1e6)) + " M"; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
   function $(id) { return document.getElementById(id); }
+  function normalizeApiCar(car, index) {
+    var category = car.category || {}, fuelType = car.fuelType || {};
+    var model = car.model || car.nameCar || "Voiture";
+    var categoryLabel = category.libelle || "Autre";
+    var categoryId = category.id == null ? "other" : String(category.id);
+    var shapeText = (categoryLabel + " " + model).toLowerCase();
+    var shape = /pick.?up|navara|hilux/.test(shapeText) ? "pickup"
+      : /sport|coup[eé]|mx-5|classe c/.test(shapeText) ? "coupe"
+        : /citadine|hatch|swift|yaris/.test(shapeText) ? "hatch" : "suv";
+    var palette = ["#1D4ED8", "#3B4A5A", "#C2410C", "#0F766E", "#B91C1C"];
+    var color = typeof car.color === "string" && /^#[0-9a-f]{6}$/i.test(car.color)
+      ? car.color : palette[index % palette.length];
+    var dateAdded = car.dateAdded || "";
+    var year = Number(car.years) || Number(dateAdded.slice(0, 4)) || 0;
+    return {
+      id: String(car.id),
+      brand: car.brand && car.brand.libelle ? car.brand.libelle : "Marque inconnue",
+      model: model,
+      year: year,
+      dateAdded: dateAdded,
+      body: categoryId,
+      categoryLabel: categoryLabel,
+      shape: shape,
+      fuel: fuelType.libelle || "Non renseigné",
+      fuelId: fuelType.id == null ? "" : String(fuelType.id),
+      gear: "Non renseignée",
+      km: car.mileage == null ? null : Number(car.mileage),
+      city: "Non renseignée",
+      price: car.price == null ? 0 : Number(car.price),
+      color: color,
+      badge: "",
+      history: [],
+      model3d: "",
+      rotate3d: 0,
+      credit3d: "",
+      credit3dUrl: ""
+    };
+  }
   function mix(a, b, t) {
     var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
     return "#" + [16, 8, 0].map(function (s) {
@@ -958,20 +1042,17 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     favs: new Set(), cmp: new Set(), studio: FEATURED[0]
   };
   var SORTS = {
-    recent: function (a, b) { return (b.year - a.year) || (a.km - b.km); },
+    recent: function (a, b) { return (Date.parse(b.dateAdded || "") - Date.parse(a.dateAdded || "")) || (b.year - a.year); },
     pa: function (a, b) { return a.price - b.price; },
-    pd: function (a, b) { return b.price - a.price; },
-    km: function (a, b) { return a.km - b.km; }
+    pd: function (a, b) { return b.price - a.price; }
   };
   function matches(c, ex) {
     var q = state.q.trim().toLowerCase();
     if (ex !== "q" && q && (c.brand + " " + c.model).toLowerCase().indexOf(q) < 0) return false;
     if (ex !== "body" && state.body !== "all" && c.body !== state.body) return false;
     if (ex !== "budget" && (c.price < state.min || c.price > state.max)) return false;
-    if (ex !== "fuel" && state.fuel && c.fuel !== state.fuel) return false;
-    if (ex !== "gear" && state.gear && c.gear !== state.gear) return false;
+    if (ex !== "fuel" && state.fuel && c.fuelId !== state.fuel) return false;
     if (ex !== "year" && state.year && c.year < state.year) return false;
-    if (ex !== "city" && state.city && c.city !== state.city) return false;
     if (ex !== "fav" && state.onlyFav && !state.favs.has(c.id)) return false;
     return true;
   }
@@ -1011,7 +1092,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     hero.style.setProperty("--paint", c.color);
     $("hero-name").textContent = c.brand + " " + c.model;
     $("hs-year").textContent = c.year;
-    $("hs-km").textContent = fmt(c.km) + " km";
+    $("hs-km").textContent = fmtKm(c.km);
     $("hs-fuel").textContent = c.fuel;
     $("hs-price").textContent = fmt(c.price) + " Ar";
     if (!first && !reduce) {
@@ -1036,48 +1117,57 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     setTimeout(function () { setStudio(id); }, far && !reduce ? 550 : 0);
   }
+  function goToReservation(id) {
+    var target = "/reservation";
+    if (id) target += "?carId=" + encodeURIComponent(id);
+    window.top.location.href = target;
+  }
   featList.addEventListener("click", function (e) {
     var b = e.target.closest(".feat");
     if (b) setStudio(b.getAttribute("data-id"));
   });
   $("feat-prev").addEventListener("click", function () { stepStudio(-1); });
   $("feat-next").addEventListener("click", function () { stepStudio(1); });
-  $("hero-open").addEventListener("click", function (e) { openDetail(state.studio, e.currentTarget, false); });
-  $("hero-book").addEventListener("click", function (e) { openDetail(state.studio, e.currentTarget, true); });
-  $("nav-book").addEventListener("click", function (e) { openDetail(state.studio, e.currentTarget, true); });
+  $("hero-open").addEventListener("click", function (e) { openDetail(state.studio, e.currentTarget); });
 
   /* ---------- Parking : construction ---------- */
   var lot = $("lot");
-  lot.innerHTML = CARS.map(function (c) {
-    var name = esc(c.brand + " " + c.model);
-    return '<article class="bay" data-id="' + c.id + '">' +
-      '<div class="bay-top">' + (c.badge ? '<span class="bay-badge">' + esc(c.badge) + "</span>" : "<span></span>") +
-      '<button class="icon-btn fav" type="button" data-act="fav" aria-pressed="false" aria-label="Ajouter ' + name + ' aux favoris">' + ICON.heart + "</button></div>" +
-      '<div class="bay-car">' + carSVG(c, "bay-" + c.id, false) + "</div>" +
-      '<h3 class="bay-name"><button class="bay-open" type="button" data-act="open">' + name + "</button></h3>" +
-      '<p class="bay-meta"><span>' + c.year + "</span><span>" + fmt(c.km) + " km</span><span>" + esc(c.fuel) + "</span><span>" + esc(c.city) + "</span></p>" +
-      '<p class="bay-price">' + fmt(c.price) + " Ar</p>" +
-      '<p class="bay-month">ou environ ' + fmt(Math.round(monthly(c.price, 20, 48, 12) / 1000) * 1000) + " Ar par mois avec 20 % d'apport</p>" +
-      '<div class="bay-actions">' +
-      '<button class="btn btn-line btn-sm" type="button" data-act="studio">' + ICON.turn + "Mettre au studio</button>" +
-      '<label class="cmp"><input type="checkbox" data-act="cmp"> Comparer</label>' +
-      "</div></article>";
-  }).join("");
   var bays = new Map();
-  lot.querySelectorAll(".bay").forEach(function (el) { bays.set(el.getAttribute("data-id"), el); });
+  function buildParkingCards() {
+    lot.innerHTML = CARS.map(function (c) {
+      var name = esc(c.brand + " " + c.model);
+      return '<article class="bay" data-id="' + esc(c.id) + '">' +
+        '<div class="bay-top">' + (c.badge ? '<span class="bay-badge">' + esc(c.badge) + "</span>" : "<span></span>") +
+        '<button class="icon-btn fav" type="button" data-act="fav" aria-pressed="false" aria-label="Ajouter ' + name + ' aux favoris">' + ICON.heart + "</button></div>" +
+        '<div class="bay-car">' + carSVG(c, "bay-" + c.id, false) + "</div>" +
+        '<h3 class="bay-name"><button class="bay-open" type="button" data-act="open">' + name + "</button></h3>" +
+        '<p class="bay-meta"><span>' + c.year + "</span><span>" + fmtKm(c.km) + "</span><span>" + esc(c.fuel) + "</span><span>" + esc(c.city) + "</span></p>" +
+        '<p class="bay-price">' + fmt(c.price) + " Ar</p>" +
+        '<p class="bay-month">ou environ ' + fmt(Math.round(monthly(c.price, 20, 48, 12) / 1000) * 1000) + " Ar par mois avec 20 % d'apport</p>" +
+        '<div class="bay-actions">' +
+        '<button class="btn btn-line btn-sm" type="button" data-act="studio">' + ICON.turn + "Mettre au studio</button>" +
+        '<label class="cmp"><input type="checkbox" data-act="cmp"> Comparer</label>' +
+        "</div></article>";
+    }).join("");
+    bays = new Map();
+    lot.querySelectorAll(".bay").forEach(function (el) { bays.set(el.getAttribute("data-id"), el); });
+  }
+  buildParkingCards();
 
   var seg = $("seg");
-  seg.innerHTML = BODIES.map(function (b) {
-    return '<button type="button" data-v="' + b[0] + '" aria-pressed="' + (b[0] === "all") + '">' + b[1] + ' <span class="n"></span></button>';
-  }).join("");
-
   var more = $("more");
-  more.innerHTML = GROUPS.map(function (g) {
-    return '<div class="group"><h3 id="g-' + g.key + '">' + g.title + '</h3><div class="chips" role="group" aria-labelledby="g-' + g.key + '">' +
-      g.opts.map(function (o) {
-        return '<button type="button" class="chip" data-g="' + g.key + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + ' <span class="n"></span></button>';
-      }).join("") + "</div></div>";
-  }).join("");
+  function buildParkingFilters() {
+    seg.innerHTML = BODIES.map(function (b) {
+      return '<button type="button" data-v="' + esc(b[0]) + '" aria-pressed="' + (b[0] === "all") + '">' + esc(b[1]) + ' <span class="n"></span></button>';
+    }).join("");
+    more.innerHTML = GROUPS.map(function (g) {
+      return '<div class="group"><h3 id="g-' + g.key + '">' + esc(g.title) + '</h3><div class="chips" role="group" aria-labelledby="g-' + g.key + '">' +
+        g.opts.map(function (o) {
+          return '<button type="button" class="chip" data-g="' + g.key + '" data-v="' + esc(o[0]) + '" aria-pressed="false">' + esc(o[1]) + ' <span class="n"></span></button>';
+        }).join("") + "</div></div>";
+    }).join("");
+  }
+  buildParkingFilters();
 
   var hist = $("hist"), BINS = 12;
   hist.innerHTML = new Array(BINS + 1).join("<i></i>");
@@ -1088,7 +1178,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
   /* ---------- Parking : affichage ---------- */
   function updateBudgetUI() {
     $("budget-val").textContent = fmtM(state.min) + " – " + fmtM(state.max) + " Ar";
-    var span = PMAX - PMIN;
+    var span = Math.max(1, PMAX - PMIN);
     var a = (state.min - PMIN) / span, b = (state.max - PMIN) / span;
     var fill = $("range-fill");
     fill.style.left = "calc(12px + (100% - 24px) * " + a + ")";
@@ -1110,7 +1200,8 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
 
   var shownCount = CARS.length;
   function render(instant) {
-    var list = CARS.filter(function (c) { return matches(c); }).sort(SORTS[state.sort] || SORTS.recent);
+    var list = API_RESULTS.filter(function (c) { return matches(c); });
+    if (!backendSortedResults) list.sort(SORTS[state.sort] || SORTS.recent);
     var animate = !reduce && !instant;
     var first = new Map();
     if (animate) bays.forEach(function (el, id) { if (!el.hidden) first.set(id, el.getBoundingClientRect()); });
@@ -1171,15 +1262,76 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     renderPills();
   }
 
+  function filterCars() {
+    var requestId = ++searchSequence;
+    var params = new URLSearchParams();
+    if (state.q.trim()) params.set("keyword", state.q.trim());
+    if (state.body !== "all") params.set("categoryId", state.body);
+    if (state.fuel) params.set("fuelTypeId", state.fuel);
+    if (state.year) params.set("minYear", String(state.year));
+    if (state.min > PMIN) params.set("minPrice", String(state.min));
+    if (state.max < PMAX) params.set("maxPrice", String(state.max));
+
+    var query = params.toString();
+    var searchUrl = "/api/cars/search" + (query ? "?" + query : "");
+    var sortUrl = null;
+    if (state.sort === "recent" || state.sort === "bestselling" || state.sort === "lowmileage") {
+      sortUrl = "/api/cars/sort?sort=" + encodeURIComponent(state.sort);
+    }
+
+    function fetchCarList(url) {
+      return fetch(url).then(function (response) {
+        if (!response.ok) throw new Error("GET " + url + " — HTTP " + response.status);
+        return response.json();
+      }).then(function (cars) {
+        if (!Array.isArray(cars)) throw new Error("La réponse de l’API n’est pas une liste de voitures.");
+        return cars;
+      });
+    }
+
+    $("cars-loading").hidden = false;
+    var requests = [fetchCarList(searchUrl)];
+    if (sortUrl) requests.push(fetchCarList(sortUrl));
+    Promise.all(requests)
+      .then(function (responses) {
+        if (requestId !== searchSequence) return;
+        var cars = responses[0];
+        if (sortUrl) {
+          var positions = new Map();
+          responses[1].forEach(function (car, index) { positions.set(String(car.id), index); });
+          cars.sort(function (a, b) {
+            var positionA = positions.has(String(a.id)) ? positions.get(String(a.id)) : Number.MAX_SAFE_INTEGER;
+            var positionB = positions.has(String(b.id)) ? positions.get(String(b.id)) : Number.MAX_SAFE_INTEGER;
+            return positionA - positionB;
+          });
+        }
+        API_RESULTS = cars.map(normalizeApiCar);
+        backendSortedResults = Boolean(sortUrl);
+        $("cars-error").hidden = true;
+        $("cars-loading").hidden = true;
+        hasRenderedCatalog = true;
+        lot.hidden = false;
+        render();
+      })
+      .catch(function (error) {
+        if (requestId !== searchSequence) return;
+        $("cars-loading").hidden = true;
+        $("cars-error").textContent = "Impossible de charger les voitures : " + error.message;
+        $("cars-error").hidden = false;
+        if (!hasRenderedCatalog) lot.hidden = true;
+      });
+  }
+
   function renderPills() {
     var p = [];
     if (state.q.trim()) p.push(["q", "« " + state.q.trim() + " »"]);
     if (state.body !== "all") p.push(["body", BODY_LABEL[state.body]]);
     if (state.min > PMIN || state.max < PMAX) p.push(["budget", fmtM(state.min) + " – " + fmtM(state.max) + " Ar"]);
-    if (state.fuel) p.push(["fuel", state.fuel]);
-    if (state.gear) p.push(["gear", state.gear]);
+    if (state.fuel) {
+      var selectedFuel = CARS.filter(function (c) { return c.fuelId === state.fuel; })[0];
+      p.push(["fuel", selectedFuel ? selectedFuel.fuel : state.fuel]);
+    }
     if (state.year) p.push(["year", state.year + " et plus"]);
-    if (state.city) p.push(["city", state.city]);
     if (state.onlyFav) p.push(["fav", "Mes favoris"]);
     $("pills").innerHTML = p.map(function (x) {
       return '<button type="button" class="pill" data-k="' + x[0] + '" aria-label="Retirer le filtre ' + esc(x[1]) + '">' + esc(x[1]) + ICON.x + "</button>";
@@ -1191,21 +1343,24 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     if (k === "body" || k === "all") state.body = "all";
     if (k === "budget" || k === "all") { state.min = PMIN; state.max = PMAX; pmin.value = PMIN; pmax.value = PMAX; }
     if (k === "fuel" || k === "all") state.fuel = null;
-    if (k === "gear" || k === "all") state.gear = null;
     if (k === "year" || k === "all") state.year = 0;
-    if (k === "city" || k === "all") state.city = null;
     if (k === "fav" || k === "all") { state.onlyFav = false; $("fav-toggle").setAttribute("aria-pressed", "false"); }
-    render();
+    filterCars();
   }
 
   /* ---------- Parking : interactions ---------- */
-  $("q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
-  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+  var searchTimer;
+  $("q").addEventListener("input", function (e) {
+    state.q = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(filterCars, 250);
+  });
+  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; filterCars(); });
   seg.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
     state.body = b.getAttribute("data-v");
-    render();
+    filterCars();
   });
   more.addEventListener("click", function (e) {
     var b = e.target.closest(".chip");
@@ -1213,7 +1368,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     var g = b.getAttribute("data-g"), raw = b.getAttribute("data-v");
     var v = g === "year" ? Number(raw) : raw;
     state[g] = state[g] === v ? (g === "year" ? 0 : null) : v;
-    render();
+    filterCars();
   });
   $("more-btn").addEventListener("click", function (e) {
     var open = more.hidden;
@@ -1232,7 +1387,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     state.min = a; state.max = b;
     updateBudgetUI();
     clearTimeout(budgetTimer);
-    budgetTimer = setTimeout(function () { render(); }, 140);
+    budgetTimer = setTimeout(filterCars, 250);
   }
   pmin.addEventListener("input", onBudget);
   pmax.addEventListener("input", onBudget);
@@ -1248,7 +1403,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     var bay = t.closest(".bay"), id = bay.getAttribute("data-id"), act = t.getAttribute("data-act");
     if (act === "fav") toggleFav(id, t);
     else if (act === "studio") sendToStudio(id);
-    else if (act === "open") openDetail(id, bay, false);
+    else if (act === "open") openDetail(id, bay);
   });
   lot.addEventListener("change", function (e) {
     var t = e.target;
@@ -1340,7 +1495,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
   cmpDlg.addEventListener("click", function (e) {
     if (e.target === cmpDlg || e.target.closest("[data-close]")) { cmpDlg.close(); return; }
     var o = e.target.closest("[data-open]");
-    if (o) { var id = o.getAttribute("data-open"); cmpDlg.close(); openDetail(id, null, false); }
+    if (o) { var id = o.getAttribute("data-open"); cmpDlg.close(); openDetail(id, null); }
   });
 
   /* ---------- Fiche voiture ---------- */
@@ -1363,21 +1518,11 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
       if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     });
   });
-
-  function openDetail(id, origin, toBooking) {
+  function openDetail(id, origin) {
     var c = byId[id];
     if (!c) return;
     if (dlg.open) dlg.close();
     lastFocus = document.activeElement;
-    var days = [], d0 = new Date();
-    for (var i = 1; i <= 7; i++) {
-      var d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
-      days.push({
-        short: d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }),
-        long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
-      });
-    }
-    var times = ["9 h 00", "10 h 30", "14 h 00", "16 h 30"];
     dlg.style.setProperty("--c", c.color);
     dlg.innerHTML =
       '<div class="close-row"><button class="close" type="button" data-close aria-label="Fermer">' + ICON.xl + "</button></div>" +
@@ -1388,7 +1533,7 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
           '<div class="d-car">' + carSVG(c, "d-" + c.id) + "</div>" +
           '<dl class="d-specs">' +
             "<div><dt>Année</dt><dd>" + c.year + "</dd></div>" +
-            "<div><dt>Kilométrage</dt><dd>" + fmt(c.km) + " km</dd></div>" +
+            "<div><dt>Kilométrage</dt><dd>" + fmtKm(c.km) + "</dd></div>" +
             "<div><dt>Carburant</dt><dd>" + esc(c.fuel) + "</dd></div>" +
             "<div><dt>Boîte</dt><dd>" + esc(c.gear) + "</dd></div>" +
             "<div><dt>Ville</dt><dd>" + esc(c.city) + "</dd></div>" +
@@ -1406,22 +1551,13 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
             '<p class="fin-result"><strong id="f-m" data-v="0">0</strong><span>Ar par mois</span></p>' +
             '<p class="d-note">Simulation indicative. Le vrai taux dépend de ton dossier.</p>' +
           "</section>" +
-          '<section id="book" aria-labelledby="book-h"><h3 class="d-h3" id="book-h">Réserver un essai</h3>' +
-            '<p class="d-label" id="day-l">Jour</p><div class="slots" role="group" aria-labelledby="day-l">' +
-              days.map(function (x, k) { return '<button type="button" class="slot" data-day="' + k + '" aria-pressed="false">' + esc(x.short) + "</button>"; }).join("") +
-            "</div>" +
-            '<p class="d-label" id="time-l">Heure</p><div class="slots" role="group" aria-labelledby="time-l">' +
-              times.map(function (t, k) { return '<button type="button" class="slot" data-time="' + k + '" aria-pressed="false">' + t + "</button>"; }).join("") +
-            "</div>" +
-            '<div class="fields"><label class="field">Ton prénom<input id="b-name" type="text" autocomplete="given-name"></label>' +
-            '<label class="field">Ton téléphone<input id="b-tel" type="tel" autocomplete="tel"></label></div>' +
-            '<p class="error" id="b-err" role="alert"></p>' +
-            '<button class="btn btn-primary" type="button" id="b-go">Réserver l\'essai</button>' +
+          '<section aria-labelledby="book-h"><h3 class="d-h3" id="book-h">Réserver cette voiture</h3>' +
+            '<p class="d-note">Connectez-vous à votre compte client pour envoyer une demande de réservation.</p>' +
+            '<button class="btn btn-primary" type="button" data-reserve>Continuer vers la réservation</button>' +
           "</section>" +
         "</div>" +
       "</div>";
 
-    var pick = { day: -1, time: -1 };
     function fin() {
       var ap = Number($("f-ap").value), du = Number($("f-du").value), tx = Number($("f-tx").value);
       $("o-ap").textContent = ap + " % (" + fmt(c.price * ap / 100) + " Ar)";
@@ -1435,57 +1571,13 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     dlg.onclick = function (e) {
       if (e.target === dlg || e.target.closest("[data-close]")) { dlg.close(); return; }
       if (e.target.closest("[data-studio]")) { dlg.close(); sendToStudio(id); return; }
-      var s = e.target.closest(".slot");
-      if (s) {
-        var key = s.hasAttribute("data-day") ? "day" : "time";
-        pick[key] = Number(s.getAttribute("data-" + key));
-        s.parentNode.querySelectorAll(".slot").forEach(function (x) { x.setAttribute("aria-pressed", String(x === s)); });
-        return;
-      }
-      if (e.target.closest("#b-go")) {
-        var name = $("b-name").value.trim(), tel = $("b-tel").value.trim();
-        var missing = [];
-        if (pick.day < 0) missing.push("un jour");
-        if (pick.time < 0) missing.push("une heure");
-        if (!name) missing.push("ton prénom");
-        if (!tel) missing.push("ton téléphone");
-        if (missing.length) {
-          $("b-err").textContent = "Il manque " + missing.join(", ").replace(/, ([^,]*)$/, " et $1") + ".";
-          return;
-        }
-        var btn = $("b-go"), rect = btn.getBoundingClientRect();
-        dlg.close();
-        toast("Essai réservé : " + c.brand + " " + c.model + ", " + days[pick.day].long + " à " + times[pick.time] + ".");
-        confetti(rect.left + rect.width / 2, rect.top + rect.height / 2, [c.color, "#1F4695", "#9C8565", "#C9B48E"]);
-      }
+      if (e.target.closest("[data-reserve]")) goToReservation(id);
     };
 
     dlg.showModal();
     dlg.scrollTop = 0;
     popIn(dlg, origin);
-    if (toBooking) {
-      setTimeout(function () {
-        $("book").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-        var firstDay = dlg.querySelector("[data-day]");
-        if (firstDay) firstDay.focus({ preventScroll: true });
-      }, reduce ? 0 : 420);
-    }
   }
-
-  /* ---------- Vendre ---------- */
-  $("sell-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var f = e.currentTarget, err = $("sell-err");
-    if (!f.model.value.trim() || !f.tel.value.trim()) {
-      err.textContent = "Indique au moins la marque, le modèle et ton téléphone.";
-      return;
-    }
-    err.textContent = "";
-    var r = f.querySelector('[type="submit"]').getBoundingClientRect();
-    toast("Demande envoyée. On te rappelle avec une estimation.");
-    confetti(r.left + r.width / 2, r.top + r.height / 2, ["#C9B48E", "#9C8565", "#1F4695", "#EEF2FA"]);
-    f.reset();
-  });
 
   /* ---------- Message et confettis ---------- */
   var toastEl = $("toast"), toastTimer;
@@ -1495,6 +1587,83 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 4500);
   }
+
+  function decodeMediaUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    var decoded = value.trim();
+
+    try {
+      if (!/^https?:\/\//i.test(decoded)) {
+        decoded = decoded.replace(/^data:[^,]*;base64,/i, "")
+          .replace(/-/g, "+")
+          .replace(/_/g, "/")
+          .replace(/\s/g, "");
+        while (decoded.length % 4) decoded += "=";
+
+        var binary = window.atob(decoded);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        decoded = new TextDecoder("utf-8").decode(bytes).trim();
+      }
+
+      var url = new URL(decoded);
+      var allowedHosts = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"];
+      if (url.protocol !== "https:" || allowedHosts.indexOf(url.hostname.toLowerCase()) < 0) return null;
+      return url.href;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function mediaDateLabel(value) {
+    if (!value) return "Date non renseignée";
+    var date = new Date(value + "T00:00:00");
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString("fr-FR");
+  }
+
+  function loadMedia() {
+    fetch("/api/medias")
+      .then(function (response) {
+        if (!response.ok) throw new Error("GET /api/medias — HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (media) {
+        if (!Array.isArray(media)) throw new Error("La réponse de l’API Media n’est pas une liste.");
+
+        var invalidLinks = 0;
+        var videos = media.map(function (item) {
+          var url = decodeMediaUrl(item.url);
+          if (!url) invalidLinks++;
+          return { id: String(item.id || ""), url: url, date: item.date || "" };
+        }).filter(function (item) { return item.url; });
+
+        $("video-grid").innerHTML = videos.map(function (video) {
+          var embed = "https://www.facebook.com/plugins/video.php?" +
+            new URLSearchParams({ href: video.url, show_text: "false" }).toString();
+          var dateLabel = mediaDateLabel(video.date);
+          return '<a class="video-card" href="' + esc(video.url) + '" target="_top" aria-label="Regarder cette vidéo sur Facebook">' +
+            '<div class="video-card__preview">' +
+            '<iframe src="' + esc(embed) + '" title="Aperçu vidéo Facebook" loading="lazy" tabindex="-1" aria-hidden="true" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+            '<span class="video-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
+            '</div><div class="video-card__details"><strong>Vidéo Facebook</strong>' +
+            '<time datetime="' + esc(video.date) + '">' + esc(dateLabel) + "</time></div></a>";
+        }).join("");
+
+        $("media-loading").hidden = true;
+        $("media-empty").hidden = videos.length > 0;
+        $("media-error").hidden = invalidLinks === 0;
+        if (invalidLinks > 0) {
+          $("media-error").textContent = invalidLinks + " lien(s) vidéo ignoré(s) : URL Base64 invalide ou non Facebook.";
+        }
+      })
+      .catch(function (error) {
+        $("media-loading").hidden = true;
+        $("media-error").textContent = "Impossible de charger les vidéos : " + error.message;
+        $("media-error").hidden = false;
+        $("media-empty").hidden = true;
+      });
+  }
+
   function confetti(x, y, colors) {
     if (reduce) return;
     var cv = document.createElement("canvas"), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1523,11 +1692,95 @@ dialog::backdrop { background: rgba(20, 47, 102, .55); -webkit-backdrop-filter: 
     })(t0);
   }
 
+  function loadCatalog() {
+    fetch("/api/cars")
+      .then(function (response) {
+        if (!response.ok) throw new Error("GET /api/cars — HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (cars) {
+        if (!Array.isArray(cars)) throw new Error("La réponse de l’API n’est pas une liste de voitures.");
+
+        CARS = cars.map(normalizeApiCar);
+        byId = {};
+        CARS.forEach(function (car) { byId[car.id] = car; });
+
+        BODIES = [["all", "Tout"]];
+        BODY_LABEL = {};
+        CARS.forEach(function (car) {
+          if (!car.body || car.body === "other" || BODY_LABEL[car.body]) return;
+          BODY_LABEL[car.body] = car.categoryLabel;
+          BODIES.push([car.body, car.categoryLabel]);
+        });
+
+        var fuelOptions = [];
+        CARS.forEach(function (car) {
+          if (!car.fuelId || fuelOptions.some(function (option) { return option[0] === car.fuelId; })) return;
+          fuelOptions.push([car.fuelId, car.fuel]);
+        });
+        GROUPS = [
+          { key: "fuel", title: "Carburant", opts: fuelOptions, test: function (car, value) { return car.fuelId === value; } },
+          { key: "year", title: "Année", opts: [[2018, "2018 et plus"], [2020, "2020 et plus"], [2022, "2022 et plus"]], test: function (car, value) { return car.year >= value; } }
+        ];
+
+        var prices = CARS.map(function (car) { return car.price; }).filter(function (price) { return Number.isFinite(price) && price > 0; });
+        PMIN = prices.length ? Math.floor(Math.min.apply(null, prices) / 5e6) * 5e6 : 0;
+        PMAX = prices.length ? Math.ceil(Math.max.apply(null, prices) / 5e6) * 5e6 : 1e6;
+        if (PMAX <= PMIN) PMAX = PMIN + 1e6;
+        state.min = PMIN;
+        state.max = PMAX;
+        state.body = "all";
+        state.fuel = null;
+        state.year = 0;
+        state.q = "";
+        state.sort = "recent";
+        $("q").value = "";
+        $("sort").value = "recent";
+        pmin.min = PMIN;
+        pmin.max = PMAX;
+        pmax.min = PMIN;
+        pmax.max = PMAX;
+        pmin.value = PMIN;
+        pmax.value = PMAX;
+
+        state.favs.clear();
+        state.cmp.clear();
+        $("fav-count").textContent = "0";
+        FEATURED = CARS.slice(0, 5).map(function (car) { return car.id; });
+        state.studio = FEATURED[0] || "";
+        featList.innerHTML = FEATURED.map(function (id) {
+          var car = byId[id];
+          return '<button class="feat" type="button" data-id="' + esc(id) + '" aria-pressed="false"><span class="dot" style="background:' + car.color + '"></span>' + esc(car.model) + "</button>";
+        }).join("");
+        buildParkingCards();
+        buildParkingFilters();
+        if (FEATURED.length) setStudio(FEATURED[0], true);
+
+        API_RESULTS = CARS.slice();
+        backendSortedResults = false;
+        $("catalog-controls").hidden = false;
+        $("cars-error").hidden = true;
+        lot.hidden = false;
+        lot.hidden = false;
+        hasRenderedCatalog = true;
+        $("cars-loading").hidden = true;
+        render(true);
+        updateTray();
+      })
+      .catch(function (error) {
+        $("cars-loading").hidden = true;
+        $("cars-error").textContent = "Impossible de charger les voitures : " + error.message;
+        $("cars-error").hidden = false;
+        $("empty").hidden = true;
+        lot.hidden = true;
+      });
+  }
+
   /* ---------- Départ ---------- */
   $("year").textContent = new Date().getFullYear();
-  setStudio(state.studio, true);
-  render(true);
   updateTray();
+  loadCatalog();
+  loadMedia();
 })();
 </script>
 

@@ -27,22 +27,36 @@ public class SecurityConfig {
                         .authenticationEntryPoint((request, response, exception) ->
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/cars", "/api/cars/**",
-                                "/api/brands", "/api/brands/**",
-                                "/api/categories", "/api/categories/**",
-                                "/api/faqs", "/api/faqs/**",
-                                "/api/fuel-types", "/api/fuel-types/**",
-                                "/api/car-medias", "/api/car-medias/**",
-                                "/api/medias", "/api/medias/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/reservations", "/api/reservations/**")
-                        .hasAnyRole("CLIENT", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/reservations")
-                        .hasAnyRole("CLIENT", "ADMIN")
-                        .requestMatchers("/api/reservations", "/api/reservations/**").hasRole("ADMIN")
-                        .requestMatchers("/api/**").hasRole("ADMIN")
-                        .anyRequest().permitAll())
+        // 1. Règles les plus spécifiques d'abord
+        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+        .requestMatchers("/api/auth/**").permitAll()
+        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+        // 2. Catalogue public (lecture seule)
+        .requestMatchers(HttpMethod.GET,
+                "/api/cars", "/api/cars/**",
+                "/api/brands", "/api/brands/**",
+                "/api/categories", "/api/categories/**",
+                "/api/faqs", "/api/faqs/**",
+                "/api/fuel-types", "/api/fuel-types/**",
+                "/api/car-medias", "/api/car-medias/**",
+                "/api/medias", "/api/medias/**").permitAll()
+
+        // 3. Messages : clients uniquement
+        .requestMatchers(HttpMethod.POST, "/api/messages").hasRole("CLIENT")
+
+        // 4. Réservations
+        .requestMatchers(HttpMethod.GET, "/api/reservations", "/api/reservations/**")
+                .hasAnyRole("CLIENT", "ADMIN")
+        .requestMatchers(HttpMethod.POST, "/api/reservations")
+                .hasAnyRole("CLIENT", "ADMIN")
+        .requestMatchers("/api/reservations", "/api/reservations/**").hasRole("ADMIN")
+
+        // 5. Tout le reste de l'API : admin
+        .requestMatchers("/api/**").hasRole("ADMIN")
+
+        // 6. Dernière règle
+        .anyRequest().permitAll())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

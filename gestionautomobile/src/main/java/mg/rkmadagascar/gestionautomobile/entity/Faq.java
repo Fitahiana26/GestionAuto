@@ -21,8 +21,6 @@ public class Faq {
     @Column(name = "reponse", columnDefinition = "TEXT")
     private String reponse;
 
-    @Column(name = "statut", length = 30)
-    private String statut;
 
     @PrePersist
     void generateId() {

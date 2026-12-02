@@ -2,7 +2,13 @@ package mg.rkmadagascar.gestionautomobile.service;
 
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.entity.User;
+import mg.rkmadagascar.gestionautomobile.entity.Status;
+import mg.rkmadagascar.gestionautomobile.entity.Car;
+import mg.rkmadagascar.gestionautomobile.entity.MouvementReservation;
+import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
+import mg.rkmadagascar.gestionautomobile.repository.MouvementReservationRepository;
 import mg.rkmadagascar.gestionautomobile.repository.ReservationRepository;
+import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,13 +17,20 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
 
+    private static final String PENDING_STATUS_ID = "ST009";
+    private static final String CREATION_MOVEMENT_ID = "MVT-RESERVATION-CREATION";
+
     private final ReservationRepository repository;
     private final UserRepository userRepository;
+    private final StatusRepository statusRepository;
+    private final CarRepository carRepository;
+    private final MouvementReservationRepository mouvementReservationRepository;
 
     @Transactional(readOnly = true)
     public List<Reservation> findAllForUser(String email, boolean administrator) {
@@ -32,12 +45,31 @@ public class ReservationService {
     }
 
     @Transactional
-    public Reservation create(Reservation entity, String userEmail) {
-        entity.setId(null);
+    public Reservation create(String carId, String userEmail) {
         User owner = userRepository.findByEmail(userEmail).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur authentifié introuvable"));
-        entity.setUser(owner);
-        return repository.save(entity);
+        Car car = carRepository.findById(carId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable : " + carId));
+        Status pendingStatus = statusRepository.findById(PENDING_STATUS_ID).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Statut de réservation non confirmé introuvable : " + PENDING_STATUS_ID));
+
+        Reservation reservation = new Reservation();
+        reservation.setReservationDate(LocalDate.now());
+        reservation.setCar(car);
+        reservation.setStatus(pendingStatus);
+        reservation.setMouvementReservation(getCreationMovement());
+        reservation.setUser(owner);
+        return repository.save(reservation);
+    }
+
+    private MouvementReservation getCreationMovement() {
+        return mouvementReservationRepository.findById(CREATION_MOVEMENT_ID).orElseGet(() -> {
+            MouvementReservation movement = new MouvementReservation();
+            movement.setId(CREATION_MOVEMENT_ID);
+            movement.setTypeMvt("CREATION");
+            return mouvementReservationRepository.save(movement);
+        });
     }
 
     @Transactional
@@ -54,4 +86,66 @@ public class ReservationService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation introuvable : " + id));
         repository.deleteById(id);
     }
+    public List<Reservation> getReservationsNonConfirmees() {
+    return repository.findByStatusId("ST009");
+}
+
+public Reservation confirmerReservation(String id) {
+
+    // Rechercher la réservation
+    Reservation reservation = repository.findById(id)
+            .orElseThrow(() ->
+                    new RuntimeException("Réservation introuvable"));
+
+    // Vérifier que la réservation est non confirmée
+    if (!reservation.getStatus().getId().equals("ST009")) {
+        throw new RuntimeException(
+                "Cette réservation n'est pas en attente de confirmation"
+        );
+    }
+
+    // Rechercher le statut confirmé
+    Status statusConfirme = statusRepository.findById("ST002")
+            .orElseThrow(() ->
+                    new RuntimeException("Statut confirmé introuvable"));
+
+    // Modifier le statut de la réservation
+    reservation.setStatus(statusConfirme);
+
+    // Enregistrer la modification
+    return repository.save(reservation);
+}
+
+public List<Reservation> getReservationsConfirmees() {
+    return repository.findByStatusId("ST002");
+}
+
+@Transactional
+public Reservation annulerReservation(String id) {
+
+    // Rechercher la réservation
+    Reservation reservation = repository.findById(id)
+            .orElseThrow(() ->
+                    new RuntimeException("Réservation introuvable"));
+
+    // Vérifier si la réservation peut être annulée
+    String statusId = reservation.getStatus().getId();
+
+    if (!statusId.equals("ST009") && !statusId.equals("ST002")) {
+        throw new RuntimeException(
+                "Cette réservation ne peut pas être annulée"
+        );
+    }
+
+    // Rechercher le statut Annulé
+    Status statusAnnule = statusRepository.findById("ST006")
+            .orElseThrow(() ->
+                    new RuntimeException("Statut Annulé introuvable"));
+
+    // Modifier le statut
+    reservation.setStatus(statusAnnule);
+
+    return repository.save(reservation);
+}
+
 }
