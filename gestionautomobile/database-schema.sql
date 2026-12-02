@@ -80,7 +80,7 @@ CREATE TABLE users (
     id          VARCHAR(50) PRIMARY KEY,
     name        VARCHAR(50),
     first_name  VARCHAR(50),
-    email       VARCHAR(50),
+    email       VARCHAR(50) UNIQUE,  -- toujours en minuscules
     password    VARCHAR(100),
     contact     VARCHAR(50),
     picture     VARCHAR(100),

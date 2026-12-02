@@ -3,6 +3,7 @@ package mg.rkmadagascar.gestionautomobile.repository;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,4 +17,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
     List<Reservation> findByUserEmail(String email);
     java.util.Optional<Reservation> findByIdAndUserEmail(String id, String email);
     Optional<Reservation> findById(String id);
+
+    boolean existsByCarIdAndStatusId(String carId, String statusId);
+
+    boolean existsByCarIdAndUserEmailAndStatusIdIn(String carId, String email, Collection<String> statusIds);
+
+    long countByUserEmailAndStatusIdIn(String email, Collection<String> statusIds);
 }

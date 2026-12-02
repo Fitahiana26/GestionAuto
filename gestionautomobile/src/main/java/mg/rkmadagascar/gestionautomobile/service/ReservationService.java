@@ -24,6 +24,11 @@ import java.time.LocalDate;
 public class ReservationService {
 
     private static final String PENDING_STATUS_ID = "ST009";
+    private static final String CONFIRMED_STATUS_ID = "ST002";
+    private static final String SOLD_CAR_STATUS_ID = "ST003";
+    private static final List<String> ACTIVE_STATUS_IDS = List.of(PENDING_STATUS_ID, CONFIRMED_STATUS_ID);
+    /** Nombre maximal de réservations en cours (en attente ou confirmées) par utilisateur. */
+    static final int MAX_ACTIVE_RESERVATIONS_PER_USER = 3;
     private static final String CREATION_MOVEMENT_ID = "MVT-RESERVATION-CREATION";
 
     private final ReservationRepository repository;
@@ -50,6 +55,7 @@ public class ReservationService {
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur authentifié introuvable"));
         Car car = carRepository.findById(carId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable : " + carId));
+        ensureReservable(car, userEmail);
         Status pendingStatus = statusRepository.findById(PENDING_STATUS_ID).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                         "Statut de réservation non confirmé introuvable : " + PENDING_STATUS_ID));
@@ -61,6 +67,24 @@ public class ReservationService {
         reservation.setMouvementReservation(getCreationMovement());
         reservation.setUser(owner);
         return repository.save(reservation);
+    }
+
+    private void ensureReservable(Car car, String userEmail) {
+        if (car.getStatus() != null && SOLD_CAR_STATUS_ID.equals(car.getStatus().getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà vendue");
+        }
+        if (repository.existsByCarIdAndStatusId(car.getId(), CONFIRMED_STATUS_ID)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà réservée");
+        }
+        if (repository.existsByCarIdAndUserEmailAndStatusIdIn(car.getId(), userEmail, ACTIVE_STATUS_IDS)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Vous avez déjà une réservation en cours pour cette voiture");
+        }
+        if (repository.countByUserEmailAndStatusIdIn(userEmail, ACTIVE_STATUS_IDS) >= MAX_ACTIVE_RESERVATIONS_PER_USER) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Vous avez atteint le nombre maximal de réservations en cours ("
+                            + MAX_ACTIVE_RESERVATIONS_PER_USER + ")");
+        }
     }
 
     private MouvementReservation getCreationMovement() {
