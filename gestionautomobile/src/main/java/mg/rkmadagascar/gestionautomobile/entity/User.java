@@ -25,7 +25,8 @@ public class User {
     @Column(name = "first_name", length = 50)
     private String firstName;
 
-    @Column(name = "email", length = 50)
+    // Toujours stocké en minuscules (voir CredentialRules.normalizeEmail)
+    @Column(name = "email", length = 50, unique = true)
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)

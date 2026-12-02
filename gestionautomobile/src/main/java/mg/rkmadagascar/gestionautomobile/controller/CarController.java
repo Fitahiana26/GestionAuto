@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import mg.rkmadagascar.gestionautomobile.dto.CarSearchRequest;
+import mg.rkmadagascar.gestionautomobile.dto.PublicCarResponse;
 import mg.rkmadagascar.gestionautomobile.service.StatusService;
 
 import java.util.List;
@@ -21,14 +22,17 @@ public class CarController {
     private final CarService service;
     private final StatusService statusService;
 
+    // Les lectures sont publiques : elles renvoient PublicCarResponse, sans données internes.
+    // Fiche complète pour l'admin : GET /api/admin/cars
+
     @GetMapping
-    public List<Car> getAll() {
-        return service.findAll();
+    public List<PublicCarResponse> getAll() {
+        return toPublic(service.findAll());
     }
 
     @GetMapping("/{id}")
-    public Car getById(@PathVariable String id) {
-        return service.findById(id);
+    public PublicCarResponse getById(@PathVariable String id) {
+        return PublicCarResponse.from(service.findById(id));
     }
 
     @PostMapping
@@ -57,7 +61,7 @@ public class CarController {
     
 
 @GetMapping("/search")
-public List<Car> searchCars(
+public List<PublicCarResponse> searchCars(
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) String model,
         @RequestParam(required = false) String brandId,
@@ -72,30 +76,34 @@ public List<Car> searchCars(
         @RequestParam(required = false) BigDecimal minMileage,
         @RequestParam(required = false) BigDecimal maxMileage
 ) {
-    return service.searchCars(
+    return toPublic(service.searchCars(
             keyword, model, brandId, categoryId,
             fuelTypeId, statusId, color,
             minYear, maxYear, minPrice, maxPrice,
             minMileage, maxMileage
-    );
+    ));
 }
 
 
 
 @GetMapping("/top-5-best-selling")
-public List<Car> getTop5BestSellingCars() {
-    return service.getTop5BestSellingCars();
+public List<PublicCarResponse> getTop5BestSellingCars() {
+    return toPublic(service.getTop5BestSellingCars());
 }
 
 @GetMapping ("/recent")
-public List<Car> getVoituresRecentes() {
-    return service.getVoituresRecentes();
+public List<PublicCarResponse> getVoituresRecentes() {
+    return toPublic(service.getVoituresRecentes());
 }
 
 @GetMapping("/sort")
-public List<Car> sortCars(
+public List<PublicCarResponse> sortCars(
         @RequestParam(defaultValue = "recent") String sort) {
-    return service.sortCars(sort);
+    return toPublic(service.sortCars(sort));
+}
+
+private static List<PublicCarResponse> toPublic(List<Car> cars) {
+    return cars.stream().map(PublicCarResponse::from).toList();
 }
 
 }

@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.UUID;
 import lombok.Getter;
@@ -18,6 +19,8 @@ public class CarMedia {
     @Column(name = "url", length = 100)
     private String url;
 
+    // Ressource visible par le public / les clients : pas de données internes de la voiture
+    @JsonIgnoreProperties({"purchasePrice", "chassisNumber", "registrationNumber"})
     @ManyToOne
     @JoinColumn(name = "id_car", nullable = false)
     private Car car;

@@ -1,19 +1,19 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
-import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
-import mg.rkmadagascar.gestionautomobile.entity.User;
-import mg.rkmadagascar.gestionautomobile.entity.Role;
-import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
-import mg.rkmadagascar.gestionautomobile.repository.RoleRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
+import mg.rkmadagascar.gestionautomobile.dto.UserRequest;
+import mg.rkmadagascar.gestionautomobile.entity.Role;
+import mg.rkmadagascar.gestionautomobile.entity.User;
+import mg.rkmadagascar.gestionautomobile.repository.RoleRepository;
+import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +21,6 @@ public class UserService {
 
     private final UserRepository repository;
     private final RoleRepository roleRepository;
-    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -36,16 +35,57 @@ public class UserService {
     }
 
     @Transactional
-    public User create(User entity) {
-        entity.setId(null);
-        return repository.save(entity);
+    public User create(UserRequest request) {
+        if (isBlank(request.name())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nom est obligatoire");
+        }
+        if (isBlank(request.roleId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le rôle est obligatoire");
+        }
+        String email = CredentialRules.normalizeEmail(request.email());
+        CredentialRules.validatePassword(request.password());
+        ensureEmailAvailable(email);
+
+        User user = new User();
+        user.setName(request.name().trim());
+        user.setFirstName(request.firstName());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setContact(request.contact());
+        user.setCin(request.cin());
+        user.setAddress(request.address());
+        user.setRole(requireRole(request.roleId()));
+        return saveUser(user);
     }
 
     @Transactional
-    public User update(String id, User entity) {
-        findById(id);
-        entity.setId(id);
-        return repository.save(entity);
+    public User update(String id, UserRequest request) {
+        User user = findById(id);
+        if (request.name() != null) {
+            if (request.name().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nom ne peut pas être vide");
+            }
+            user.setName(request.name().trim());
+        }
+        if (request.firstName() != null) user.setFirstName(request.firstName());
+        if (request.contact() != null) user.setContact(request.contact());
+        if (request.cin() != null) user.setCin(request.cin());
+        if (request.address() != null) user.setAddress(request.address());
+        if (request.email() != null) {
+            String email = CredentialRules.normalizeEmail(request.email());
+            if (!email.equals(user.getEmail())) {
+                ensureEmailAvailable(email);
+                user.setEmail(email);
+            }
+        }
+        if (request.password() != null) {
+            CredentialRules.validatePassword(request.password());
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
+        if (request.roleId() != null) {
+            user.setRole(requireRole(request.roleId()));
+        }
+        return saveUser(user);
     }
 
     @Transactional
@@ -55,30 +95,50 @@ public class UserService {
     }
 
     @Transactional
-public User enregistrerClient(RegisterRequest request) {
+    public User enregistrerClient(RegisterRequest request) {
+        if (isBlank(request.name())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nom est obligatoire");
+        }
+        String email = CredentialRules.normalizeEmail(request.email());
+        CredentialRules.validatePassword(request.password());
+        ensureEmailAvailable(email);
 
-    // Vérifier si l'email existe déjà
-    if (userRepository.findByEmail(request.email()).isPresent()) {
-        throw new RuntimeException("Cet email est déjà utilisé");
+        Role roleClient = roleRepository.findByLibelleIgnoreCase("CLIENT")
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.INTERNAL_SERVER_ERROR, "Rôle CLIENT introuvable"));
+
+        User user = new User();
+        user.setName(request.name().trim());
+        user.setFirstName(request.firstName());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setContact(request.contact());
+        user.setCin(request.cin());
+        user.setAddress(request.address());
+        user.setRole(roleClient);
+        return saveUser(user);
     }
 
-    // Récupérer le rôle CLIENT
-    Role roleClient = roleRepository.findByLibelleIgnoreCase("CLIENT")
-            .orElseThrow(() ->
-                    new RuntimeException("Rôle CLIENT introuvable"));
+    private Role requireRole(String roleId) {
+        return roleRepository.findById(roleId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rôle introuvable : " + roleId));
+    }
 
-    // Créer le client
-    User user = new User();
+    private void ensureEmailAvailable(String email) {
+        if (repository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email déjà utilisé");
+        }
+    }
 
-    user.setName(request.name());
-    user.setFirstName(request.firstName());
-    user.setEmail(request.email());
-    user.setPassword(passwordEncoder.encode(request.password()));
-    user.setContact(request.contact());
-    user.setCin(request.cin());
-    user.setAddress(request.address());
-    user.setRole(roleClient);
+    private User saveUser(User user) {
+        try {
+            return repository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email déjà utilisé");
+        }
+    }
 
-    return repository.save(user);
-}
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 }

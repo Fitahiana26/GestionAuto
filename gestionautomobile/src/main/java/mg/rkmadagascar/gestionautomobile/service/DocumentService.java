@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import mg.rkmadagascar.gestionautomobile.dto.DocumentSummary;
 import mg.rkmadagascar.gestionautomobile.entity.Document;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.repository.DocumentRepository;
@@ -25,8 +26,8 @@ public class DocumentService {
     private static final int MAX_BASE64_LENGTH = 20_971_520;
 
     @Transactional(readOnly = true)
-    public List<Document> findAll() {
-        return repository.findAll();
+    public List<DocumentSummary> findAll() {
+        return repository.findAllSummaries();
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +45,14 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Document> findBySaleId(String saleId) {
+    public List<DocumentSummary> findBySaleId(String saleId) {
+        requireSale(saleId);
+        return repository.findSummariesBySaleId(saleId);
+    }
+
+    /** Documents d'une vente AVEC leur contenu : réservé au téléchargement ZIP. */
+    @Transactional(readOnly = true)
+    public List<Document> findWithContentBySaleId(String saleId) {
         requireSale(saleId);
         return repository.findBySaleIdOrderByDateDocDesc(saleId);
     }
@@ -52,6 +60,28 @@ public class DocumentService {
     @Transactional
     public Document createForSale(String saleId, String name, String contentType, String contentBase64) {
         Sale sale = requireSale(saleId);
+        Document document = new Document();
+        document.setSale(sale);
+        applyContent(document, name, contentType, contentBase64);
+        return repository.save(document);
+    }
+
+    /** Mise à jour partielle, avec les mêmes contrôles (taille, Base64...) qu'à la création. */
+    @Transactional
+    public Document update(String id, Document entity) {
+        Document document = findById(id);
+        if (entity.getSale() != null && entity.getSale().getId() != null) {
+            document.setSale(requireSale(entity.getSale().getId()));
+        }
+        applyContent(
+                document,
+                entity.getName() != null ? entity.getName() : document.getName(),
+                entity.getContentType() != null ? entity.getContentType() : document.getContentType(),
+                entity.getDocument() != null ? entity.getDocument() : document.getDocument());
+        return repository.save(document);
+    }
+
+    private void applyContent(Document document, String name, String contentType, String contentBase64) {
         if (name == null || name.isBlank() || name.length() > 255) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nom du document doit contenir 1 à 255 caractères");
         }
@@ -75,20 +105,10 @@ public class DocumentService {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Le document dépasse 15 Mo");
         }
 
-        Document document = new Document();
-        document.setSale(sale);
         document.setName(name);
         document.setContentType(contentType);
         document.setDocument(Base64.getEncoder().encodeToString(content));
         document.setDateDoc(LocalDate.now());
-        return repository.save(document);
-    }
-
-    @Transactional
-    public Document update(String id, Document entity) {
-        findById(id);
-        entity.setId(id);
-        return repository.save(entity);
     }
 
     @Transactional
