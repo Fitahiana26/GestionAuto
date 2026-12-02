@@ -1,0 +1,8 @@
+Liste des voitures : VoituresPage.tsx
+Hook de la liste : useVoitures.ts — il charge toutes les voitures. Il n’existe pas actuellement de hook nommé useCar.
+Fiche détaillée : VoitureDetailPage.tsx — elle charge la voiture et ses photos.
+Service API : carService.ts — contient getVoitures(), getVoiture(id) et getCarMedias(id).
+Types des données : Car.ts
+Carte avec le lien vers la fiche : VoitureCard.tsx
+Styles : CarPages.css
+Déclaration des routes : App.tsx
