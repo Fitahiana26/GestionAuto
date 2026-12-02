@@ -84,6 +84,14 @@ class JwtSecurityIntegrationTests {
         mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
+        // Un client ne voit que ses propres réservations, jamais les listes globales
+        mockMvc.perform(get("/api/reservations").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/reservations/non-confirmees").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/reservations/confirmees").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(post("/api/admin/administrators")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -127,6 +135,13 @@ class JwtSecurityIntegrationTests {
                 .andReturn();
         Matcher tokenMatcher = ACCESS_TOKEN.matcher(loginResult.getResponse().getContentAsString());
         assertTrue(tokenMatcher.find(), "La réponse de connexion doit contenir le JWT");
+
+        mockMvc.perform(get("/api/reservations/non-confirmees")
+                        .header("Authorization", "Bearer " + tokenMatcher.group(1)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/reservations/confirmees")
+                        .header("Authorization", "Bearer " + tokenMatcher.group(1)))
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/admin/administrators")
                         .header("Authorization", "Bearer " + tokenMatcher.group(1))

@@ -5,6 +5,7 @@ import mg.rkmadagascar.gestionautomobile.service.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -12,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -46,6 +48,11 @@ public class SecurityConfig {
         .requestMatchers(HttpMethod.POST, "/api/messages").hasRole("CLIENT")
 
         // 4. Réservations
+        // Listes globales (toutes les réservations de tous les clients) : admin uniquement.
+        // Doit rester AVANT la règle GET /api/reservations/** ouverte aux clients.
+        .requestMatchers(HttpMethod.GET,
+                "/api/reservations/non-confirmees",
+                "/api/reservations/confirmees").hasRole("ADMIN")
         .requestMatchers(HttpMethod.GET, "/api/reservations", "/api/reservations/**")
                 .hasAnyRole("CLIENT", "ADMIN")
         .requestMatchers(HttpMethod.POST, "/api/reservations")
