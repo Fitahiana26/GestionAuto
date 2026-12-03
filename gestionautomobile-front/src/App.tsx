@@ -9,6 +9,8 @@ import ReservationPage from "./pages/frontoffice/ReservationPage";
 import FaqPage from "./pages/frontoffice/FaqPage";
 import CarImportPage from "./pages/backoffice/CarImportPage";
 import DashboardPage from "./pages/backoffice/DashboardPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 export default function App() {
   return (
     <Routes>
@@ -19,12 +21,12 @@ export default function App() {
       <Route path="/voitures/:id" element={<VoitureDetailPage />} />
       <Route path="/voitures" element={<VoituresPage />} />
       <Route path="/catalogue-html" element={<SiteVoituresPage />} />
-      <Route path="/messages" element={<MessagePage />} />
+      <Route path="/messages" element={<ProtectedRoute role="CLIENT"><MessagePage /></ProtectedRoute>} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/reservation" element={<ReservationPage />} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-      <Route path="/admin/dashboard" element={<DashboardPage />} />
-      <Route path="/admin/import-voitures" element={<CarImportPage />} />
+      <Route path="/admin/dashboard" element={<ProtectedRoute role="ADMIN"><DashboardPage /></ProtectedRoute>} />
+      <Route path="/admin/import-voitures" element={<ProtectedRoute role="ADMIN"><CarImportPage /></ProtectedRoute>} />
     </Routes>
   );
 }

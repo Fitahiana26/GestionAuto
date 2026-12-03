@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { getAccessToken } from "../../services/apiClient";
 import { getDashboardStats } from "../../services/dashboardService";
 import type { DashboardStats } from "../../types/DashboardStats";
+import { getApiErrorMessage } from "../../utils/errors";
 import "./DashboardPage.css";
 
 function getErrorMessage(error: unknown): string {
@@ -14,8 +14,7 @@ function getErrorMessage(error: unknown): string {
     if (error.response?.status === 403) {
       return "L’accès au tableau de bord est réservé aux administrateurs.";
     }
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? "Vérifiez que le serveur est démarré.";
+    return getApiErrorMessage(error, "Impossible de charger les statistiques pour le moment.");
   }
   if (error instanceof Error) {
     return error.message;
@@ -72,16 +71,6 @@ export default function DashboardPage() {
       active = false;
     };
   }, [period, reloadKey]);
-
-  if (!getAccessToken()) {
-    return (
-      <main className="dashboard-page">
-        <h1>Tableau de bord</h1>
-        <p>Connectez-vous avec un compte administrateur pour consulter les statistiques.</p>
-        <Link to="/login?redirect=%2Fadmin%2Fdashboard">Se connecter</Link>
-      </main>
-    );
-  }
 
   const cards = stats
     ? [

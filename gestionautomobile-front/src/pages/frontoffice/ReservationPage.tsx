@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, getAccessToken, setAccessToken } from "../../services/apiClient";
+import { api } from "../../services/apiClient";
+import { useAuth } from "../../hooks/useAuth";
+import { getApiErrorMessage } from "../../utils/errors";
 import { getVoitures } from "../../services/carService";
 import type { Car } from "../../types/Car";
 import "./ReservationPage.css";
-
-interface CurrentUser {
-  role?: { libelle?: string | null } | null;
-}
 
 interface ReservationCreated {
   id: string;
@@ -19,15 +17,9 @@ interface ReservationCreated {
   reservationDate: string;
 }
 
-type AccessState = "checking" | "anonymous" | "not-client" | "ready" | "error";
+type AccessState = "checking" | "anonymous" | "not-client" | "ready";
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError<{ detail?: string; message?: string }>(error)) {
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? fallback;
-  }
-  return fallback;
-}
+const getErrorMessage = getApiErrorMessage;
 
 function carName(car: Car): string {
   return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
@@ -39,11 +31,15 @@ function formatPrice(price: number | null): string {
 
 export default function ReservationPage() {
   const [searchParams] = useSearchParams();
-  const [accessState, setAccessState] = useState<AccessState>(
-    () => getAccessToken() ? "checking" : "anonymous",
-  );
-  const [authError, setAuthError] = useState("");
-  const [authAttempt, setAuthAttempt] = useState(0);
+  const { user, role, loading: authLoading } = useAuth();
+  // L'accès se déduit de la session (cookie HttpOnly vérifié par le serveur via /auth/me).
+  const accessState: AccessState = authLoading
+    ? "checking"
+    : !user
+      ? "anonymous"
+      : role === "CLIENT"
+        ? "ready"
+        : "not-client";
   const [cars, setCars] = useState<Car[]>([]);
   const [carsLoading, setCarsLoading] = useState(true);
   const [carsError, setCarsError] = useState("");
@@ -51,37 +47,6 @@ export default function ReservationPage() {
   const [reservation, setReservation] = useState<ReservationCreated | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    async function verifyClient() {
-      if (!getAccessToken()) {
-        return;
-      }
-
-      try {
-        const { data } = await api.get<CurrentUser>("/auth/me");
-        if (!active) return;
-        const role = data.role?.libelle?.trim().toUpperCase();
-        setAccessState(role === "CLIENT" ? "ready" : "not-client");
-      } catch (error: unknown) {
-        if (!active) return;
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setAccessToken(null);
-          setAccessState("anonymous");
-        } else {
-          setAuthError(getErrorMessage(error, "Impossible de vérifier votre connexion."));
-          setAccessState("error");
-        }
-      }
-    }
-
-    void verifyClient();
-    return () => {
-      active = false;
-    };
-  }, [authAttempt]);
 
   useEffect(() => {
     if (accessState !== "ready") return;
@@ -122,10 +87,8 @@ export default function ReservationPage() {
       const { data } = await api.post<ReservationCreated>("/reservations", { carId: selectedCarId });
       setReservation(data);
     } catch (error: unknown) {
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        setAccessToken(null);
-        setAccessState("anonymous");
-      } else {
+      // Un 401 est géré globalement (apiClient) : la session repasse en anonyme.
+      if (!(axios.isAxiosError(error) && error.response?.status === 401)) {
         setSubmitError(getErrorMessage(error, "La réservation n’a pas pu être créée."));
       }
     } finally {
@@ -169,29 +132,6 @@ export default function ReservationPage() {
           <h1>Compte client requis</h1>
           <p>Seuls les comptes client peuvent créer une réservation.</p>
           <Link className="reservation-secondary-link" to="/home">Retour au catalogue</Link>
-        </section>
-      </main>
-    );
-  }
-
-  if (accessState === "error") {
-    return (
-      <main className="reservation-page">
-        <section className="reservation-panel">
-          <p className="reservation-eyebrow">Réservation</p>
-          <h1>Vérification impossible</h1>
-          <p role="alert">{authError}</p>
-          <button
-            className="reservation-primary-link"
-            type="button"
-            onClick={() => {
-              setAuthError("");
-              setAccessState("checking");
-              setAuthAttempt((attempt) => attempt + 1);
-            }}
-          >
-            Réessayer
-          </button>
         </section>
       </main>
     );
