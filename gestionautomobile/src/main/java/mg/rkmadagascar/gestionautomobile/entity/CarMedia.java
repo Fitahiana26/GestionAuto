@@ -1,7 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.UUID;
 import lombok.Getter;
@@ -23,6 +23,8 @@ public class CarMedia {
     @Schema(description = "URL de l'image", example = "https://exemple.com/images/voiture.jpg")
     private String url;
 
+    // Ressource visible par le public / les clients : pas de données internes de la voiture
+    @JsonIgnoreProperties({"purchasePrice", "chassisNumber", "registrationNumber"})
     @ManyToOne
     @JoinColumn(name = "id_car", nullable = false)
     @Schema(description = "Véhicule auquel le média est rattaché (obligatoire)")

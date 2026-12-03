@@ -1,7 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -28,6 +28,8 @@ public class Reservation {
     @Schema(description = "Date d'expiration de la réservation", example = "2025-03-17")
     private LocalDate expirationDate;
 
+    // Ressource visible par le public / les clients : pas de données internes de la voiture
+    @JsonIgnoreProperties({"purchasePrice", "chassisNumber", "registrationNumber"})
     @ManyToOne
     @JoinColumn(name = "id_car", nullable = false)
     @Schema(description = "Véhicule réservé")

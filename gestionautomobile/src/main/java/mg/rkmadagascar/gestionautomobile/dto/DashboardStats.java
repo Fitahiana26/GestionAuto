@@ -1,7 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
 @Schema(description = "Statistiques du tableau de bord")

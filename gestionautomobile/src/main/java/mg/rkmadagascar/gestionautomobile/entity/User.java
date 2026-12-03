@@ -1,7 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -31,8 +30,9 @@ public class User {
     @Schema(description = "Prénom", example = "Jean")
     private String firstName;
 
-    @Column(name = "email", length = 50)
-    @Schema(description = "Adresse email (unique)", example = "jean.rakoto@example.com")
+    // Toujours stocké en minuscules (voir CredentialRules.normalizeEmail)
+    @Column(name = "email", length = 50, unique = true)
+    @Schema(description = "Adresse email (unique, stockée en minuscules)", example = "jean.rakoto@example.com")
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)

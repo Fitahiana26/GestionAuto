@@ -1,7 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.util.UUID;
 import lombok.Getter;
@@ -20,6 +20,9 @@ public class Document {
     @Schema(description = "Identifiant unique, généré par le serveur")
     private String id;
 
+    // Contenu Base64 (jusqu'à 15 Mo) : accepté en entrée mais jamais renvoyé dans le JSON,
+    // pour que les listes restent légères. Téléchargement : GET /api/documents/{id}/download
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "document", columnDefinition = "TEXT")
     @Schema(description = "Contenu du document encodé en Base64")
     private String document;

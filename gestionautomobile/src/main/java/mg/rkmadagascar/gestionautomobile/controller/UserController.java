@@ -6,21 +6,23 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
+import mg.rkmadagascar.gestionautomobile.dto.UserRequest;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.service.UserService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @Tag(name = "Utilisateurs", description = "Gestion des comptes utilisateurs (administrateurs)")
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     private final UserService service;
@@ -51,7 +53,7 @@ public class UserController {
     }
 
     @Operation(summary = "Créer un utilisateur",
-            description = "Crée un utilisateur avec le rôle indiqué. Réservé aux administrateurs.")
+            description = "Crée un utilisateur avec le rôle indiqué par roleId. Réservé aux administrateurs.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Utilisateur créé"),
             @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
@@ -59,12 +61,12 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<User> create(@RequestBody User entity) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity));
+    public ResponseEntity<User> create(@RequestBody UserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @Operation(summary = "Modifier un utilisateur",
-            description = "Remplace les données d'un utilisateur. Réservé aux administrateurs.")
+            description = "Modifie un utilisateur : un champ absent conserve sa valeur actuelle, et le mot de passe n'est changé que s'il est fourni. Réservé aux administrateurs.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Utilisateur mis à jour"),
             @ApiResponse(responseCode = "404", description = "Utilisateur introuvable", content = @Content),
@@ -72,8 +74,8 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PutMapping("/{id}")
-    public User update(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody User entity) {
-        return service.update(id, entity);
+    public User update(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody UserRequest request) {
+        return service.update(id, request);
     }
 
     @Operation(summary = "Supprimer un utilisateur",
@@ -100,10 +102,7 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PostMapping("/clients")
-@PreAuthorize("hasRole('ADMIN')")
-public ResponseEntity<User> enregistrerClient(
-        @RequestBody RegisterRequest request) {
-
-    return ResponseEntity.ok(service.enregistrerClient(request));
-}
+    public ResponseEntity<User> enregistrerClient(@RequestBody RegisterRequest request) {
+        return ResponseEntity.ok(service.enregistrerClient(request));
+    }
 }

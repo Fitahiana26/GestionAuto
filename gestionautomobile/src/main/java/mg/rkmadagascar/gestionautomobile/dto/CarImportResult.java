@@ -1,7 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 @Schema(description = "Résultat d'un import de véhicules")
