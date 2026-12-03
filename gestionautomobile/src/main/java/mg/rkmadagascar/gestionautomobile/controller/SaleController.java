@@ -86,7 +86,7 @@ public class SaleController {
         return ResponseEntity.noContent().build();
     }
     @Operation(summary = "Enregistrer une vente",
-            description = "Crée une vente pour le véhicule indiqué avec une date d'échéance de paiement. Réservé aux administrateurs.")
+            description = "Crée une vente pour le véhicule et le client indiqués, au prix défini sur la voiture et avec une date d'échéance. Réservé aux administrateurs.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Vente créée"),
             @ApiResponse(responseCode = "400", description = "Paramètres manquants ou invalides", content = @Content),
@@ -98,11 +98,12 @@ public class SaleController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Sale> creerVente(
         @Parameter(description = "Identifiant du véhicule vendu") @RequestParam String carId,
+        @Parameter(description = "Identifiant du client acheteur") @RequestParam String clientId,
         @RequestParam
         @Parameter(description = "Date d'échéance du paiement (AAAA-MM-JJ)", example = "2025-06-30") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         LocalDate dueDate) {
 
-    Sale sale = service.creerVente(carId, dueDate);
+    Sale sale = service.creerVente(carId, clientId, dueDate);
 
     return ResponseEntity.status(HttpStatus.CREATED).body(sale);
     }

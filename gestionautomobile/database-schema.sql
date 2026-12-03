@@ -71,9 +71,10 @@ CREATE TABLE contact (
 );
 
 CREATE TABLE media (
-    id      VARCHAR(50) PRIMARY KEY,
-    url     VARCHAR(4096),
-    date    DATE
+    id          VARCHAR(50) PRIMARY KEY,
+    url         VARCHAR(8192),
+    date        DATE,
+    description TEXT
 );
 
 CREATE TABLE users (

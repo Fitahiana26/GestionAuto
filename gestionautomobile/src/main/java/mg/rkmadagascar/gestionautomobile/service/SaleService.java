@@ -1,29 +1,38 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
+import mg.rkmadagascar.gestionautomobile.entity.User;
+import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
+import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
-import lombok.RequiredArgsConstructor;
+import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
-import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
-import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
-
 @Service
-@RequiredArgsConstructor
 public class SaleService {
 
     private final SaleRepository repository;
     private final CarRepository carRepository;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+
+    public SaleService(
+            SaleRepository repository,
+            CarRepository carRepository,
+            PaymentRepository paymentRepository,
+            UserRepository userRepository) {
+        this.repository = repository;
+        this.carRepository = carRepository;
+        this.paymentRepository = paymentRepository;
+        this.userRepository = userRepository;
+    }
 
     @Transactional(readOnly = true)
     public List<Sale> findAll() {
@@ -95,51 +104,51 @@ public class SaleService {
     }
 
     @Transactional
-public Sale creerVente(String carId, LocalDate dueDate) {
+    public Sale creerVente(String carId, String clientId, LocalDate dueDate) {
+        if (carId == null || carId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant de la voiture est obligatoire");
+        }
+        if (clientId == null || clientId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant du client est obligatoire");
+        }
+        if (dueDate == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La date limite de paiement est obligatoire");
+        }
+        if (dueDate.isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La date limite ne peut pas être dans le passé");
+        }
 
-    // 1. Vérifier que la voiture existe
-    Car car = carRepository.findById(carId)
-            .orElseThrow(() ->
-                    new RuntimeException("Voiture introuvable"));
+        User client = userRepository.findById(clientId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Client introuvable"));
+        if (client.getRole() == null || !"CLIENT".equalsIgnoreCase(client.getRole().getLibelle())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La vente doit être associée à un compte client");
+        }
 
-    // 2. Vérifier la date limite
-    if (dueDate == null) {
-        throw new RuntimeException(
-                "La date limite de paiement est obligatoire"
-        );
-    }
+        Car car = carRepository.findById(carId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable"));
+        if (car.getStatus() != null && "ST003".equals(car.getStatus().getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà vendue");
+        }
+        if (car.getStatus() == null || car.getStatus().getLibelle() == null
+                || !"Disponible".equalsIgnoreCase(car.getStatus().getLibelle().trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est pas disponible à la vente");
+        }
+        if (repository.existsByCarId(carId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Une vente existe déjà pour cette voiture");
+        }
+        if (car.getPrice() == null || car.getPrice().signum() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le prix de vente de la voiture doit être défini");
+        }
 
-    if (dueDate.isBefore(LocalDate.now())) {
-        throw new RuntimeException(
-                "La date limite ne peut pas être dans le passé"
-        );
-    }
+        Sale sale = new Sale();
+        sale.setCar(car);
+        sale.setSellingPrice(car.getPrice());
+        sale.setDateOfSale(LocalDate.now());
+        sale.setDueDate(dueDate);
+        sale.setRemainingAmount(null);
+        sale.setUser(client);
 
-    // 3. Vérifier que la voiture n'est pas déjà vendue
-    if ("ST003".equals(car.getStatus().getId())) {
-        throw new RuntimeException(
-                "Cette voiture est déjà vendue"
-        );
-    }
-
-    // 4. Vérifier qu'aucune vente n'existe déjà
-    if (repository.existsByCarId(carId)) {
-        throw new RuntimeException(
-                "Une vente existe déjà pour cette voiture"
-        );
-    }
-
-    // 5. Créer la vente
-    Sale sale = new Sale();
-
-    sale.setCar(car);
-    sale.setSellingPrice(car.getPrice());
-    sale.setDateOfSale(LocalDate.now());
-    sale.setDueDate(dueDate);
-    sale.setRemainingAmount(null);
-
-    // 6. Enregistrer
-    return repository.save(sale);
+        return repository.save(sale);
     }
 
     @Transactional(readOnly = true)

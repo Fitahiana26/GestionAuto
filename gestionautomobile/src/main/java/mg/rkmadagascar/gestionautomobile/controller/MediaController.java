@@ -1,6 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
 import mg.rkmadagascar.gestionautomobile.entity.Media;
+import mg.rkmadagascar.gestionautomobile.dto.VideoMediaRequest;
 import mg.rkmadagascar.gestionautomobile.service.MediaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -57,6 +59,19 @@ public class MediaController {
     @PostMapping
     public ResponseEntity<Media> create(@RequestBody Media entity) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity));
+    }
+
+    @Operation(summary = "Ajouter une vidéo Facebook",
+            description = "Enregistre une URL Facebook validée, encodée en Base64 dans la colonne url. La date est fixée automatiquement au jour courant. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Vidéo créée"),
+            @ApiResponse(responseCode = "400", description = "URL Facebook ou description invalide", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
+    })
+    @PostMapping("/videos")
+    public ResponseEntity<Media> createVideo(@Valid @RequestBody VideoMediaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createVideo(request));
     }
 
     @Operation(summary = "Modifier un média",

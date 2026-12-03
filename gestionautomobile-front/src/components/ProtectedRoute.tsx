@@ -23,7 +23,10 @@ export default function ProtectedRoute({ role, children }: Props) {
 
   if (!user) {
     const destination = `${location.pathname}${location.search}`;
-    return <Navigate to={`/login?redirect=${encodeURIComponent(destination)}`} replace />;
+    const loginPath = role === "ADMIN"
+      ? "/admin"
+      : `/login?redirect=${encodeURIComponent(destination)}`;
+    return <Navigate to={loginPath} replace />;
   }
 
   if (role && userRole !== role) {

@@ -53,9 +53,27 @@ public class ReservationService {
     public Reservation create(String carId, String userEmail) {
         User owner = userRepository.findByEmail(userEmail).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur authentifié introuvable"));
+        return createForUser(carId, owner, false);
+    }
+
+    @Transactional
+    public Reservation createForClient(String carId, String clientId) {
+        User client = userRepository.findById(clientId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Client introuvable"));
+        if (client.getRole() == null || !"CLIENT".equalsIgnoreCase(client.getRole().getLibelle())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La réservation doit être associée à un compte client");
+        }
+        return createForUser(carId, client, true);
+    }
+
+    private Reservation createForUser(String carId, User owner, boolean requireAvailableCar) {
         Car car = carRepository.findById(carId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable : " + carId));
-        ensureReservable(car, userEmail);
+        if (requireAvailableCar && (car.getStatus() == null || car.getStatus().getLibelle() == null
+                || !"Disponible".equalsIgnoreCase(car.getStatus().getLibelle().trim()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est pas disponible à la réservation");
+        }
+        ensureReservable(car, owner.getEmail());
         Status pendingStatus = statusRepository.findById(PENDING_STATUS_ID).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                         "Statut de réservation non confirmé introuvable : " + PENDING_STATUS_ID));

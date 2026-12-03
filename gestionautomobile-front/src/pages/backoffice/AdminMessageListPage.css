@@ -1,0 +1,157 @@
+.admin-messages-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-messages-header,
+.admin-messages-filter,
+.admin-messages-list,
+.admin-messages-status,
+.admin-messages-error,
+.admin-messages-empty {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-messages-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-messages-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-messages-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-messages-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-messages-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-messages-actions button,
+.admin-messages-actions a {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-messages-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-messages-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-messages-filter select {
+  min-width: min(420px, 70vw);
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-messages-list {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-message-card {
+  padding: 20px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-message-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-message-card h2 {
+  margin: 0;
+  color: #142f66;
+  font-size: 17px;
+}
+
+.admin-message-card header p,
+.admin-message-card time {
+  margin: 4px 0 0;
+  color: #70757d;
+  font-size: 14px;
+}
+
+.admin-message-content {
+  margin: 16px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.admin-messages-error {
+  color: #a52e2e;
+}
+
+.admin-messages-empty {
+  padding: 24px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .admin-messages-header,
+  .admin-messages-filter,
+  .admin-message-card header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-messages-filter select {
+    width: 100%;
+  }
+}

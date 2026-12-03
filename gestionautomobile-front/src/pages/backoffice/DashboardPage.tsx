@@ -101,7 +101,10 @@ export default function DashboardPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
+          <Link to="/admin/voitures">Gérer les voitures</Link>
           <Link to="/admin/import-voitures">Importer des voitures</Link>
+          <Link to="/admin/medias/videos">Ajouter une vidéo</Link>
+          <Link to="/admin/messages">Consulter les messages</Link>
         </div>
       </header>
 

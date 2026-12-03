@@ -9,6 +9,9 @@ import ReservationPage from "./pages/frontoffice/ReservationPage";
 import FaqPage from "./pages/frontoffice/FaqPage";
 import CarImportPage from "./pages/backoffice/CarImportPage";
 import DashboardPage from "./pages/backoffice/DashboardPage";
+import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
+import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
+import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -24,9 +27,12 @@ export default function App() {
       <Route path="/messages" element={<ProtectedRoute role="CLIENT"><MessagePage /></ProtectedRoute>} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/reservation" element={<ReservationPage />} />
-      <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+      <Route path="/admin" element={<LoginPage adminLogin />} />
       <Route path="/admin/dashboard" element={<ProtectedRoute role="ADMIN"><DashboardPage /></ProtectedRoute>} />
+      <Route path="/admin/voitures" element={<ProtectedRoute role="ADMIN"><AdminCarListPage /></ProtectedRoute>} />
       <Route path="/admin/import-voitures" element={<ProtectedRoute role="ADMIN"><CarImportPage /></ProtectedRoute>} />
+      <Route path="/admin/medias/videos" element={<ProtectedRoute role="ADMIN"><VideoMediaPage /></ProtectedRoute>} />
+      <Route path="/admin/messages" element={<ProtectedRoute role="ADMIN"><AdminMessageListPage /></ProtectedRoute>} />
     </Routes>
   );
 }

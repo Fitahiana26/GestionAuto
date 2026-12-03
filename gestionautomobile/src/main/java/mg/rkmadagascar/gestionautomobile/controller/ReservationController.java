@@ -7,12 +7,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.CreateReservationRequest;
+import mg.rkmadagascar.gestionautomobile.dto.AdminReservationRequest;
 import mg.rkmadagascar.gestionautomobile.dto.ReservationCreatedResponse;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.service.ReservationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -71,6 +73,29 @@ public class ReservationController {
         }
 
         Reservation reservation = service.create(request.carId(), authentication.getName());
+        ReservationCreatedResponse response = new ReservationCreatedResponse(
+                reservation.getId(),
+                reservation.getCar().getId(),
+                reservation.getStatus().getId(),
+                reservation.getStatus().getLibelle(),
+                reservation.getReservationDate());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(summary = "Créer une réservation pour un client",
+            description = "Un administrateur crée une réservation en attente au nom d'un client existant.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation créée"),
+            @ApiResponse(responseCode = "400", description = "Voiture ou client invalide", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Voiture ou client introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
+    })
+    @PostMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReservationCreatedResponse> createForClient(
+            @Valid @RequestBody AdminReservationRequest request) {
+        Reservation reservation = service.createForClient(request.carId(), request.clientId());
         ReservationCreatedResponse response = new ReservationCreatedResponse(
                 reservation.getId(),
                 reservation.getCar().getId(),
