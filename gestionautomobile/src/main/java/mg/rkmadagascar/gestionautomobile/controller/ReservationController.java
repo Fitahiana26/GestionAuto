@@ -1,5 +1,11 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.CreateReservationRequest;
 import mg.rkmadagascar.gestionautomobile.dto.ReservationCreatedResponse;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
@@ -14,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+@Tag(name = "Réservations", description = "Réservation de véhicules par les clients et gestion par les administrateurs")
 @RestController
 @RequestMapping("/api/reservations")
 @RequiredArgsConstructor
@@ -21,20 +28,44 @@ public class ReservationController {
 
     private final ReservationService service;
 
+    @Operation(summary = "Lister les réservations",
+            description = "Un client reçoit uniquement ses propres réservations ; un administrateur reçoit toutes les réservations.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des réservations"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping
-    public List<Reservation> getAll(Authentication authentication) {
+    public List<Reservation> getAll(@Parameter(hidden = true) Authentication authentication) {
         return service.findAllForUser(authentication.getName(), isAdministrator(authentication));
     }
 
+    @Operation(summary = "Consulter une réservation",
+            description = "Retourne une réservation. Un client ne peut consulter que ses propres réservations.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation retournée"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping("/{id}")
-    public Reservation getById(@PathVariable String id, Authentication authentication) {
+    public Reservation getById(@Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @Parameter(hidden = true) Authentication authentication) {
         return service.findByIdForUser(id, authentication.getName(), isAdministrator(authentication));
     }
 
+    @Operation(summary = "Réserver un véhicule",
+            description = "Crée une réservation pour l'utilisateur connecté sur le véhicule indiqué par carId.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation créée"),
+            @ApiResponse(responseCode = "400", description = "carId manquant", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PostMapping
     public ResponseEntity<ReservationCreatedResponse> create(
             @RequestBody CreateReservationRequest request,
-            Authentication authentication) {
+            @Parameter(hidden = true) Authentication authentication) {
         if (request == null || request.carId() == null || request.carId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "carId est obligatoire");
         }
@@ -49,13 +80,29 @@ public class ReservationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(summary = "Modifier une réservation",
+            description = "Remplace les données d'une réservation. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation mise à jour"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PutMapping("/{id}")
-    public Reservation update(@PathVariable String id, @RequestBody Reservation entity) {
+    public Reservation update(@Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody Reservation entity) {
         return service.update(id, entity);
     }
 
+    @Operation(summary = "Supprimer une réservation",
+            description = "Supprime définitivement une réservation. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Réservation supprimée"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -65,6 +112,13 @@ public class ReservationController {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    @Operation(summary = "Lister les réservations non confirmées",
+            description = "Retourne les réservations en attente de confirmation. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservations non confirmées"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping("/non-confirmees")
     @PreAuthorize("hasRole('ADMIN')")
 public ResponseEntity<List<Reservation>> getReservationsNonConfirmees() {
@@ -73,16 +127,31 @@ public ResponseEntity<List<Reservation>> getReservationsNonConfirmees() {
     );
 }
 
+    @Operation(summary = "Confirmer une réservation",
+            description = "Passe la réservation au statut confirmé. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation confirmée"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
 @PutMapping("/{id}/confirmer")
 @PreAuthorize("hasRole('ADMIN')")
 public ResponseEntity<Reservation> confirmerReservation(
-        @PathVariable String id) {
+        @Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
 
     Reservation reservation = service.confirmerReservation(id);
 
     return ResponseEntity.ok(reservation);
 }
 
+    @Operation(summary = "Lister les réservations confirmées",
+            description = "Retourne les réservations confirmées. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservations confirmées"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
 @GetMapping("/confirmees")
 @PreAuthorize("hasRole('ADMIN')")
 public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
@@ -91,10 +160,18 @@ public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
     );
 }
 
+    @Operation(summary = "Annuler une réservation",
+            description = "Passe la réservation au statut annulé. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation annulée"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
 @PutMapping("/{id}/annuler")
 @PreAuthorize("hasRole('ADMIN')")
 public ResponseEntity<Reservation> annulerReservation(
-        @PathVariable String id) {
+        @Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
 
     Reservation reservation = service.annulerReservation(id);
 

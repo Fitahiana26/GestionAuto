@@ -1,14 +1,17 @@
 
 package mg.rkmadagascar.gestionautomobile.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Schema(description = "Données de création d'une dépense")
 public record ExpenseRequest(
-    BigDecimal amount,
-    LocalDate expenceDate,
-    String description,
-    String noticed,
-    String idCar,
-    String idExpenseCategory
+    @Schema(description = "Montant de la dépense", example = "150000") BigDecimal amount,
+    @Schema(description = "Date de la dépense", example = "2025-03-10") LocalDate expenceDate,
+    @Schema(description = "Description de la dépense", example = "Remplacement des plaquettes de frein") String description,
+    @Schema(description = "Remarque", example = "Garage Rakoto") String noticed,
+    @Schema(description = "Identifiant du véhicule concerné") String idCar,
+    @Schema(description = "Identifiant de la catégorie de dépense") String idExpenseCategory
 ) {}

@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -12,10 +13,12 @@ import lombok.Setter;
 @Table(name = "movement_type")
 @Getter
 @Setter
+@Schema(description = "Type de mouvement de stock")
 public class MovementType {
 
     @Id
     @Column(name = "id", length = 50)
+    @Schema(description = "Identifiant unique, généré par le serveur à la création", example = "b1f0c9a2-0000-0000-0000-000000000000")
     private String id;
 
     @Column(name = "movement_type", length = 20)

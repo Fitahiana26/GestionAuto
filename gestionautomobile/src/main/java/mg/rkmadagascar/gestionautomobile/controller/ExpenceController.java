@@ -1,5 +1,11 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.ExpenseCarTotal;
 import mg.rkmadagascar.gestionautomobile.dto.ExpenseRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Expence;
@@ -13,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+@Tag(name = "Dépenses", description = "Suivi des dépenses liées aux véhicules (administrateurs)")
 @RestController
 @RequestMapping("/api/expences")
 @RequiredArgsConstructor
@@ -21,16 +28,23 @@ public class ExpenceController {
     private final ExpenceService service;
 
     
+    @Operation(summary = "Rechercher des dépenses",
+            description = "Retourne les dépenses correspondant aux filtres fournis ; tous les filtres sont optionnels et se cumulent. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Dépenses correspondant aux filtres"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
 @GetMapping
 public List<Expence> findByFilters(
-        @RequestParam(required = false) String id,
-        @RequestParam(required = false) BigDecimal amount,
-        @RequestParam(required = false) LocalDate dateStart,
-        @RequestParam(required = false) LocalDate dateEnd,
-        @RequestParam(required = false) String description,
-        @RequestParam(required = false) String noticed,
-        @RequestParam(required = false) String idCar,
-        @RequestParam(required = false) String idExpenseCategory
+        @Parameter(description = "Identifiant de la dépense") @RequestParam(required = false) String id,
+        @Parameter(description = "Montant exact", example = "150000") @RequestParam(required = false) BigDecimal amount,
+        @Parameter(description = "Date de début (AAAA-MM-JJ)", example = "2025-01-01") @RequestParam(required = false) LocalDate dateStart,
+        @Parameter(description = "Date de fin (AAAA-MM-JJ)", example = "2025-12-31") @RequestParam(required = false) LocalDate dateEnd,
+        @Parameter(description = "Texte contenu dans la description") @RequestParam(required = false) String description,
+        @Parameter(description = "Remarque associée") @RequestParam(required = false) String noticed,
+        @Parameter(description = "Identifiant du véhicule") @RequestParam(required = false) String idCar,
+        @Parameter(description = "Identifiant de la catégorie de dépense") @RequestParam(required = false) String idExpenseCategory
 ) {
     return service.findByFilters(
             id, amount, dateStart, dateEnd,
@@ -39,22 +53,55 @@ public List<Expence> findByFilters(
 }
 
 
+    @Operation(summary = "Consulter une dépense",
+            description = "Retourne une dépense à partir de son identifiant. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Dépense retournée"),
+            @ApiResponse(responseCode = "404", description = "Dépense introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping("/{id}")
-    public Expence getById(@PathVariable String id) {
+    public Expence getById(@Parameter(description = "Identifiant de la dépense", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         return service.findById(id);
     }
 
+    @Operation(summary = "Modifier une dépense",
+            description = "Remplace les données d'une dépense. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Dépense mise à jour"),
+            @ApiResponse(responseCode = "404", description = "Dépense introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PutMapping("/{id}")
-    public Expence update(@PathVariable String id, @RequestBody Expence entity) {
+    public Expence update(@Parameter(description = "Identifiant de la dépense", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody Expence entity) {
         return service.update(id, entity);
     }
 
+    @Operation(summary = "Supprimer une dépense",
+            description = "Supprime définitivement une dépense. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Dépense supprimée"),
+            @ApiResponse(responseCode = "404", description = "Dépense introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de la dépense", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Enregistrer une dépense",
+            description = "Crée une dépense rattachée à un véhicule et à une catégorie de dépense. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Dépense créée"),
+            @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou catégorie introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Expence create(@RequestBody ExpenseRequest request) {
@@ -62,6 +109,13 @@ public List<Expence> findByFilters(
     }
 
     //cout total d'un depense par voiture
+    @Operation(summary = "Total des dépenses par véhicule",
+            description = "Retourne, pour chaque véhicule, le coût total de ses dépenses. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Totaux des dépenses par véhicule"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping("/total-by-car")
 public List<ExpenseCarTotal> getTotalExpenseByCar() {
     return service.getTotalExpenseByCar();

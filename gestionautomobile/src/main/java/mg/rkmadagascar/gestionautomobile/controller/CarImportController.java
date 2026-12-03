@@ -1,5 +1,11 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.CarImportResult;
@@ -11,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+@Tag(name = "Véhicules", description = "Catalogue des véhicules : consultation publique, recherche, tri et gestion (ADMIN)")
 @RestController
 @RequestMapping("/api/cars")
 @RequiredArgsConstructor
@@ -18,10 +25,18 @@ public class CarImportController {
 
     private final CarImportService carImportService;
 
+    @Operation(summary = "Importer des véhicules depuis un fichier",
+            description = "Importe en masse des véhicules depuis un fichier .csv ou .xlsx (10 Mo maximum). Les lignes valides sont enregistrées avec un mouvement de stock d'entrée ; les lignes en erreur sont listées dans la réponse. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Import terminé : nombre de lignes importées et erreurs par ligne"),
+            @ApiResponse(responseCode = "400", description = "Fichier absent, trop volumineux, vide, illisible ou format non accepté", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CarImportResult importCars(
-            @RequestPart("file") MultipartFile file,
-            Principal principal) {
+            @Parameter(description = "Fichier .csv ou .xlsx contenant les véhicules (10 Mo maximum)") @RequestPart("file") MultipartFile file,
+            @Parameter(hidden = true) Principal principal) {
         return carImportService.importCars(file, principal.getName());
     }
 }

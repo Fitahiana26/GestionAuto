@@ -1,5 +1,11 @@
 package mg.rkmadagascar.gestionautomobile.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.service.UserService;
@@ -11,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Utilisateurs", description = "Gestion des comptes utilisateurs (administrateurs)")
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -18,32 +25,80 @@ public class UserController {
 
     private final UserService service;
 
+    @Operation(summary = "Lister les utilisateurs",
+            description = "Retourne tous les utilisateurs. Le mot de passe n'est jamais retourné. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des utilisateurs"),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping
     public List<User> getAll() {
         return service.findAll();
     }
 
+    @Operation(summary = "Consulter un utilisateur",
+            description = "Retourne un utilisateur à partir de son identifiant. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Utilisateur retourné"),
+            @ApiResponse(responseCode = "404", description = "Utilisateur introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @GetMapping("/{id}")
-    public User getById(@PathVariable String id) {
+    public User getById(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         return service.findById(id);
     }
 
+    @Operation(summary = "Créer un utilisateur",
+            description = "Crée un utilisateur avec le rôle indiqué. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Utilisateur créé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PostMapping
     public ResponseEntity<User> create(@RequestBody User entity) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity));
     }
 
+    @Operation(summary = "Modifier un utilisateur",
+            description = "Remplace les données d'un utilisateur. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Utilisateur mis à jour"),
+            @ApiResponse(responseCode = "404", description = "Utilisateur introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PutMapping("/{id}")
-    public User update(@PathVariable String id, @RequestBody User entity) {
+    public User update(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody User entity) {
         return service.update(id, entity);
     }
 
+    @Operation(summary = "Supprimer un utilisateur",
+            description = "Supprime définitivement un utilisateur. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Utilisateur supprimé"),
+            @ApiResponse(responseCode = "404", description = "Utilisateur introuvable", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Enregistrer un client",
+            description = "Crée un compte client (rôle CLIENT) à la demande d'un administrateur. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Client enregistré"),
+            @ApiResponse(responseCode = "400", description = "Nom, email ou mot de passe manquant", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Email déjà utilisé", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
     @PostMapping("/clients")
 @PreAuthorize("hasRole('ADMIN')")
 public ResponseEntity<User> enregistrerClient(

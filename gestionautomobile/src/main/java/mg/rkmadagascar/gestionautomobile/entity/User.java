@@ -1,5 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -13,40 +15,51 @@ import lombok.Setter;
 @Table(name = "users")
 @Getter
 @Setter
+@Schema(description = "Utilisateur de l'application (administrateur ou client)")
 public class User {
 
     @Id
     @Column(name = "id", length = 50)
+    @Schema(description = "Identifiant unique, généré par le serveur")
     private String id;
 
     @Column(name = "name", length = 50)
+    @Schema(description = "Nom de famille", example = "Rakoto")
     private String name;
 
     @Column(name = "first_name", length = 50)
+    @Schema(description = "Prénom", example = "Jean")
     private String firstName;
 
     @Column(name = "email", length = 50)
+    @Schema(description = "Adresse email (unique)", example = "jean.rakoto@example.com")
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "password", length = 100)
+    @Schema(description = "Mot de passe (écriture seule, jamais retourné)", example = "MotDePasse123!")
     private String password;
 
     @Column(name = "contact", length = 50)
+    @Schema(description = "Numéro de téléphone", example = "034 00 000 00")
     private String contact;
 
     @Column(name = "picture", length = 100)
+    @Schema(description = "URL de la photo de profil")
     private String picture;
 
     @Column(name = "CIN", length = 50)
+    @Schema(description = "Numéro de CIN", example = "101 234 567 890")
     private String cin;
 
     @Column(name = "address", length = 255)
+    @Schema(description = "Adresse postale")
     private String address;
 
 
     @ManyToOne
     @JoinColumn(name = "id_role", nullable = false)
+    @Schema(description = "Rôle de l'utilisateur (ADMIN ou CLIENT)")
     private Role role;
 
     @JsonIgnore
