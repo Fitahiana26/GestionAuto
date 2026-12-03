@@ -1,0 +1,146 @@
+.admin-reservations-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-reservations-header,
+.admin-reservations-grid,
+.admin-reservations-error,
+.admin-reservations-empty {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-reservations-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-reservations-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-reservations-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-reservations-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-reservations-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-reservations-actions button,
+.admin-reservations-actions a {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-reservations-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-reservations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
+.admin-reservation-card {
+  padding: 22px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-reservation-status {
+  margin: 0 0 8px;
+  color: #8a5a16;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-reservation-card h2 {
+  margin: 0 0 16px;
+  color: #142f66;
+}
+
+.admin-reservation-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.admin-reservation-card dl div {
+  padding: 10px;
+  border-radius: 8px;
+  background: #f7f8fb;
+}
+
+.admin-reservation-card dt {
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.admin-reservation-card dd {
+  margin: 4px 0 0;
+  color: #142f66;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-reservation-card > a {
+  color: #1f4695;
+  font-weight: 600;
+}
+
+.admin-reservations-error {
+  color: #a52e2e;
+}
+
+.admin-reservations-empty {
+  padding: 24px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .admin-reservations-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

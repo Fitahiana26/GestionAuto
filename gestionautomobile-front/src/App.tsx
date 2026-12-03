@@ -12,6 +12,7 @@ import DashboardPage from "./pages/backoffice/DashboardPage";
 import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
 import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
 import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
+import AdminReservationListPage from "./pages/backoffice/AdminReservationListPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
       <Route path="/admin/import-voitures" element={<ProtectedRoute role="ADMIN"><CarImportPage /></ProtectedRoute>} />
       <Route path="/admin/medias/videos" element={<ProtectedRoute role="ADMIN"><VideoMediaPage /></ProtectedRoute>} />
       <Route path="/admin/messages" element={<ProtectedRoute role="ADMIN"><AdminMessageListPage /></ProtectedRoute>} />
+      <Route path="/admin/reservations/non-confirmees" element={<ProtectedRoute role="ADMIN"><AdminReservationListPage /></ProtectedRoute>} />
     </Routes>
   );
 }
