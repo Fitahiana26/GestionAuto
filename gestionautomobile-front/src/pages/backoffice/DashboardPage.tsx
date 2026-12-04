@@ -104,8 +104,11 @@ export default function DashboardPage() {
           <Link to="/admin/voitures">Gérer les voitures</Link>
           <Link to="/admin/import-voitures">Importer des voitures</Link>
           <Link to="/admin/medias/videos">Ajouter une vidéo</Link>
+          <Link to="/admin/depenses">Gérer les dépenses</Link>
+          <Link to="/admin/depenses?ajouter=1">Ajouter une dépense</Link>
           <Link to="/admin/messages">Consulter les messages</Link>
           <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
+          <Link to="/admin/reservations/avec-acompte">Réservations avec acompte</Link>
         </div>
       </header>
 

@@ -1,0 +1,262 @@
+.admin-expenses-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-expenses-header,
+.admin-expense-filters,
+.admin-expense-form,
+.admin-expenses-status,
+.admin-expenses-error,
+.admin-expenses-success,
+.admin-expenses-empty,
+.admin-expenses-table-wrap {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-expenses-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-expenses-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-expenses-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-expenses-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-expenses-actions,
+.admin-expense-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-expenses-actions button,
+.admin-expenses-actions a,
+.admin-expense-form-actions button {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-expenses-actions .admin-expenses-secondary,
+.admin-expense-form-actions .admin-expenses-secondary {
+  border-color: #cbd4e4;
+  background: #fff;
+  color: #1f4695;
+}
+
+.admin-expenses-actions button:disabled,
+.admin-expense-form-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-expense-form {
+  margin-bottom: 28px;
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-expense-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-expense-filters label {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 7px;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-expense-filters select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-expense-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-expense-filter-actions button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-expense-filter-actions .admin-expenses-secondary {
+  border-color: #cbd4e4;
+  background: #fff;
+  color: #1f4695;
+}
+
+.admin-expense-form h2 {
+  margin: 0 0 20px;
+  color: #142f66;
+}
+
+.admin-expense-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-expense-form-grid label {
+  display: grid;
+  gap: 7px;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-expense-form-grid label span {
+  display: inline;
+  color: #70757d;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.admin-expense-form-grid input,
+.admin-expense-form-grid select,
+.admin-expense-form-grid textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-expense-form-grid textarea {
+  resize: vertical;
+}
+
+.admin-expense-description {
+  grid-column: 1 / -1;
+}
+
+.admin-expense-form-actions {
+  margin-top: 20px;
+}
+
+.admin-expenses-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-expenses-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-expenses-table th,
+.admin-expenses-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e8ebf2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-expenses-table th {
+  color: #142f66;
+  background: #f7f8fb;
+  font-size: 14px;
+}
+
+.admin-expenses-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-expenses-error {
+  color: #a52e2e;
+}
+
+.admin-expenses-success {
+  color: #236942;
+}
+
+.admin-expenses-empty {
+  padding: 24px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .admin-expenses-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-expense-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-expense-description {
+    grid-column: auto;
+  }
+}
