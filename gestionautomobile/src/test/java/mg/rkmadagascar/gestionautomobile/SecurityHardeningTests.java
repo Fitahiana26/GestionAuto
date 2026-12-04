@@ -153,7 +153,8 @@ class SecurityHardeningTests {
     @Test
     void emailsAreCaseInsensitiveAndUnique() throws Exception {
         register("Mixed.Case@Example.test", "client-password-1");
-        assertTrue(userRepository.findByEmail("mixed.case@example.test").isPresent());
+        User registeredUser = userRepository.findByEmail("mixed.case@example.test").orElseThrow();
+        assertTrue(registeredUser.getId().matches("USR\\d+"));
 
         mockMvc.perform(post("/api/auth/register").with(freshIp())
                         .contentType(MediaType.APPLICATION_JSON)

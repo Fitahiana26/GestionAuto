@@ -32,7 +32,7 @@ public class ReservationService {
     private static final List<String> ACTIVE_STATUS_IDS = List.of(PENDING_STATUS_ID, CONFIRMED_STATUS_ID);
     /** Nombre maximal de réservations en cours (en attente ou confirmées) par utilisateur. */
     static final int MAX_ACTIVE_RESERVATIONS_PER_USER = 3;
-    private static final String CREATION_MOVEMENT_ID = "MVT-RESERVATION-CREATION";
+    private static final String CREATION_MOVEMENT_TYPE = "CREATION_RESERVATION";
 
     private final ReservationRepository repository;
     private final UserRepository userRepository;
@@ -84,6 +84,7 @@ public class ReservationService {
                         "Statut de réservation non confirmé introuvable : " + PENDING_STATUS_ID));
 
         Reservation reservation = new Reservation();
+        reservation.setId(String.format("RES%03d", repository.nextIdNumber()));
         reservation.setReservationDate(LocalDate.now());
         reservation.setCar(car);
         reservation.setStatus(pendingStatus);
@@ -111,10 +112,10 @@ public class ReservationService {
     }
 
     private MouvementReservation getCreationMovement() {
-        return mouvementReservationRepository.findById(CREATION_MOVEMENT_ID).orElseGet(() -> {
+        return mouvementReservationRepository.findFirstByTypeMvtOrderByIdAsc(CREATION_MOVEMENT_TYPE).orElseGet(() -> {
             MouvementReservation movement = new MouvementReservation();
-            movement.setId(CREATION_MOVEMENT_ID);
-            movement.setTypeMvt("CREATION");
+            movement.setId(String.format("MR%03d", mouvementReservationRepository.nextIdNumber()));
+            movement.setTypeMvt(CREATION_MOVEMENT_TYPE);
             return mouvementReservationRepository.save(movement);
         });
     }

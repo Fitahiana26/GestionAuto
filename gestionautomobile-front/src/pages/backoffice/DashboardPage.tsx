@@ -109,6 +109,7 @@ export default function DashboardPage() {
           <Link to="/admin/messages">Consulter les messages</Link>
           <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
           <Link to="/admin/reservations/avec-acompte">Réservations avec acompte</Link>
+          <Link to="/admin/ventes-paiements">Ventes et paiements</Link>
         </div>
       </header>
 

@@ -16,6 +16,7 @@ import AdminReservationListPage from "./pages/backoffice/AdminReservationListPag
 import AdminReservationDepositListPage from "./pages/backoffice/AdminReservationDepositListPage";
 import AdminReservationSalePage from "./pages/backoffice/AdminReservationSalePage";
 import AdminReservationPaymentPage from "./pages/backoffice/AdminReservationPaymentPage";
+import AdminSalePaymentListPage from "./pages/backoffice/AdminSalePaymentListPage";
 import AdminExpenseListPage from "./pages/backoffice/AdminExpenseListPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -43,6 +44,7 @@ export default function App() {
       <Route path="/admin/reservations/avec-acompte" element={<ProtectedRoute role="ADMIN"><AdminReservationDepositListPage /></ProtectedRoute>} />
       <Route path="/admin/ventes/nouvelle" element={<ProtectedRoute role="ADMIN"><AdminReservationSalePage /></ProtectedRoute>} />
       <Route path="/admin/paiement" element={<ProtectedRoute role="ADMIN"><AdminReservationPaymentPage /></ProtectedRoute>} />
+      <Route path="/admin/ventes-paiements" element={<ProtectedRoute role="ADMIN"><AdminSalePaymentListPage /></ProtectedRoute>} />
     </Routes>
   );
 }

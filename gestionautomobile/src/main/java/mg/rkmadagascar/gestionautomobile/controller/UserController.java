@@ -48,7 +48,7 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @GetMapping("/{id}")
-    public User getById(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
+    public User getById(@Parameter(description = "Identifiant de l'utilisateur", example = "USR001") @PathVariable String id) {
         return service.findById(id);
     }
 
@@ -74,7 +74,7 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PutMapping("/{id}")
-    public User update(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody UserRequest request) {
+    public User update(@Parameter(description = "Identifiant de l'utilisateur", example = "USR001") @PathVariable String id, @RequestBody UserRequest request) {
         return service.update(id, request);
     }
 
@@ -87,7 +87,7 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de l'utilisateur", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
+    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de l'utilisateur", example = "USR001") @PathVariable String id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

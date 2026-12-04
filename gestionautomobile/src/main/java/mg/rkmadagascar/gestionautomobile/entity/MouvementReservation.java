@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,7 +17,7 @@ public class MouvementReservation {
 
     @Id
     @Column(name = "id_mvt_reservation", length = 50)
-    @Schema(description = "Identifiant unique, généré par le serveur à la création", example = "b1f0c9a2-0000-0000-0000-000000000000")
+    @Schema(description = "Identifiant unique généré par le service", example = "MR001")
     private String id;
 
     @Column(name = "type_mvt", length = 50)
@@ -29,9 +28,10 @@ public class MouvementReservation {
     private List<Reservation> reservations = new ArrayList<>();
 
     @PrePersist
-    void generateId() {
-        if (id == null) {
-            id = UUID.randomUUID().toString();
+    void validateId() {
+        if (id == null || !id.matches("MR\\d+")) {
+            throw new IllegalStateException(
+                    "Un nouveau mouvement de réservation doit avoir un identifiant MR généré par le service");
         }
     }
 }

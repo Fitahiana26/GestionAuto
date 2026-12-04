@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,7 +18,7 @@ public class User {
 
     @Id
     @Column(name = "id", length = 50)
-    @Schema(description = "Identifiant unique, généré par le serveur")
+    @Schema(description = "Identifiant unique généré par le service", example = "USR001")
     private String id;
 
     @Column(name = "name", length = 50)
@@ -75,9 +74,10 @@ public class User {
     private List<Message> messages = new ArrayList<>();
 
     @PrePersist
-    void generateId() {
-        if (id == null) {
-            id = UUID.randomUUID().toString();
+    void validateId() {
+        if (id == null || !id.matches("USR\\d+")) {
+            throw new IllegalStateException(
+                    "Un nouvel utilisateur doit avoir un identifiant USR généré par le service");
         }
     }
 }

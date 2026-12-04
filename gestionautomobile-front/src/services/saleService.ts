@@ -27,3 +27,8 @@ export async function getSale(saleId: string): Promise<Sale> {
   const { data } = await api.get<Sale>(`/sales/${encodeURIComponent(saleId)}`);
   return data;
 }
+
+export async function getSales(): Promise<Sale[]> {
+  const { data } = await api.get<Sale[]>("/sales");
+  return data;
+}

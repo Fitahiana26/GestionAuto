@@ -1,5 +1,5 @@
 -- PostgreSQL schema matching the JPA entities in src/main/java/.../entity.
--- Run against an empty database. IDs are supplied by the application's UUID callbacks.
+-- Run against an empty database. Application services generate prefixed IDs where required.
 
 CREATE TABLE role (
     id          VARCHAR(50) PRIMARY KEY,
@@ -35,6 +35,8 @@ CREATE TABLE mouvement_reservation (
     id_mvt_reservation   VARCHAR(50) PRIMARY KEY,
     type_mvt             VARCHAR(50)
 );
+
+CREATE SEQUENCE mouvement_reservation_id_seq START WITH 1;
 
 CREATE TABLE payment_status (
     id          VARCHAR(50) PRIMARY KEY,
@@ -90,6 +92,8 @@ CREATE TABLE users (
     id_role     VARCHAR(50) NOT NULL REFERENCES role(id)
 );
 
+CREATE SEQUENCE user_id_seq START WITH 1;
+
 CREATE TABLE car (
     id                  VARCHAR(50) PRIMARY KEY,
     model               VARCHAR(50),
@@ -117,7 +121,7 @@ CREATE TABLE sale (
     selling_price    NUMERIC(15, 2),
     date_of_sale     DATE,
     id_car           VARCHAR(50) NOT NULL REFERENCES car(id),
-    id_user          VARCHAR(50) NOT NULL REFERENCES users(id)
+    id_user          VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE
 );
 
 CREATE TABLE payment (
@@ -136,9 +140,11 @@ CREATE TABLE reservation (
     expiration_date     DATE,
     id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
     id_status           VARCHAR(50) NOT NULL REFERENCES status(id),
-    id_mvt_reservation  VARCHAR(50) NOT NULL REFERENCES mouvement_reservation(id_mvt_reservation),
-    id_user             VARCHAR(50) NOT NULL REFERENCES users(id)
+    id_mvt_reservation  VARCHAR(50) NOT NULL REFERENCES mouvement_reservation(id_mvt_reservation) ON UPDATE CASCADE,
+    id_user             VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE
 );
+
+CREATE SEQUENCE reservation_id_seq START WITH 1;
 
 CREATE TABLE stock_movement (
     id              VARCHAR(50) PRIMARY KEY,
@@ -146,7 +152,7 @@ CREATE TABLE stock_movement (
     movement_date   DATE,
     observation     VARCHAR(100),
     id_car          VARCHAR(50) NOT NULL REFERENCES car(id),
-    id_user         VARCHAR(50) NOT NULL REFERENCES users(id),
+    id_user         VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE,
     id_movement_type VARCHAR(50) NOT NULL REFERENCES movement_type(id)
 );
 
@@ -154,7 +160,7 @@ CREATE TABLE message (
     id       VARCHAR(50) PRIMARY KEY,
     message  TEXT,
     date     TIMESTAMP,
-    id_user  VARCHAR(50) NOT NULL REFERENCES users(id)
+    id_user  VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE
 );
 
 CREATE TABLE noticed (

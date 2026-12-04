@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -71,7 +72,10 @@ class ReservationServiceTests {
         when(reservationRepository.countByUserEmailAndStatusIdIn(
                 eq("client@example.com"), anyCollection())).thenReturn(0L);
         when(statusRepository.findById("ST009")).thenReturn(Optional.of(pending));
-        when(mouvementReservationRepository.findById("MVT-RESERVATION-CREATION")).thenReturn(Optional.empty());
+        when(reservationRepository.nextIdNumber()).thenReturn(8L);
+        when(mouvementReservationRepository
+                .findFirstByTypeMvtOrderByIdAsc("CREATION_RESERVATION")).thenReturn(Optional.empty());
+        when(mouvementReservationRepository.nextIdNumber()).thenReturn(5L);
         when(mouvementReservationRepository.save(any(MouvementReservation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(reservationRepository.save(any(Reservation.class)))
@@ -79,6 +83,8 @@ class ReservationServiceTests {
 
         Reservation reservation = reservationService.createForClient("car-1", "client-1");
 
+        assertEquals("RES008", reservation.getId());
+        assertEquals("MR005", reservation.getMouvementReservation().getId());
         assertSame(client, reservation.getUser());
         assertSame(car, reservation.getCar());
         assertSame(pending, reservation.getStatus());
