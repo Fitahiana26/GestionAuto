@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { getReservationsWithDeposit } from "../../services/reservationService";
+import { getSales } from "../../services/saleService";
 import type { Reservation } from "../../types/Reservation";
+import type { Sale } from "../../types/Sale";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationListPage.css";
 
@@ -25,6 +27,7 @@ function formatDate(value: string | null | undefined): string {
 
 export default function AdminReservationDepositListPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -36,8 +39,11 @@ export default function AdminReservationDepositListPage() {
       setLoading(true);
       setError("");
       try {
-        const data = await getReservationsWithDeposit();
-        if (active) setReservations(data);
+        const [data, loadedSales] = await Promise.all([getReservationsWithDeposit(), getSales()]);
+        if (active) {
+          setReservations(data);
+          setSales(loadedSales);
+        }
       } catch (requestError: unknown) {
         if (active) {
           setError(
@@ -56,6 +62,10 @@ export default function AdminReservationDepositListPage() {
       active = false;
     };
   }, [reloadKey]);
+
+  function saleFor(reservation: Reservation): Sale | undefined {
+    return sales.find((sale) => sale.car.id === reservation.car.id && sale.user?.id === reservation.user?.id);
+  }
 
   return (
     <main className="admin-reservations-page">
@@ -116,6 +126,15 @@ export default function AdminReservationDepositListPage() {
               <Link to={`/voitures/${encodeURIComponent(reservation.car.id)}`}>
                 Voir la fiche de la voiture
               </Link>
+              {(() => {
+                const sale = saleFor(reservation);
+                if (!sale || sale.remainingAmount === 0) return null;
+                return (
+                  <Link className="admin-reservation-pay-link" to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}>
+                    Payer
+                  </Link>
+                );
+              })()}
             </article>
           ))}
         </section>

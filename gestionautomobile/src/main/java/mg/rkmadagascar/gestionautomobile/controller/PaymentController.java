@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
+import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.service.PaymentService;
@@ -105,18 +106,18 @@ public class PaymentController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @GetMapping("lister")
-    public ResponseEntity<List<Payment>> listerPaiements() {
+    public ResponseEntity<List<PaymentListItemDTO>> listerPaiements() {
         return ResponseEntity.ok(service.listerPaiements());
     }
 
     @Operation(summary = "Détail des paiements d'une vente",
             description = "Retourne le client, le véhicule, le montant payé, le reste à payer et la liste des paiements d'une vente. Réservé aux administrateurs.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Détail des paiements de la vente"),
-            @ApiResponse(responseCode = "404", description = "Vente introuvable", content = @Content),
-            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
-            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
-    })
+    //@ApiResponses({
+      //      @ApiResponse(responseCode = "200", description = "Détail des paiements de la vente"),
+//    @ApiResponse(responseCode = "404", description = "Vente introuvable", content = @Content),
+  //          @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+    //        @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    // })
     @GetMapping("/vente/{saleId}")
     public ResponseEntity<PaymentDetailDTO> getDetailPaiementVente(
     @Parameter(description = "Identifiant de la vente") @PathVariable String saleId) {

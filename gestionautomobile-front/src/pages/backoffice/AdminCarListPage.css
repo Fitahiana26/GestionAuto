@@ -130,6 +130,23 @@
   font: inherit;
 }
 
+.admin-car-action-form button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.admin-car-action-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .admin-cars-error {
   color: #a52e2e;
 }

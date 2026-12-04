@@ -110,6 +110,7 @@ export default function VoitureDetailPage() {
   const title = [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ");
   const detailRows: [string, string | null | undefined][] = [
     ["Année", car.years?.toString()],
+    ["Puissance", car.puissance],
     ["Kilométrage", formatMileage(car.mileage)],
     ["Catégorie", car.category?.libelle],
     ["Carburant", car.fuelType?.libelle],

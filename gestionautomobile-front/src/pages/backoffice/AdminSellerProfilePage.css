@@ -1,0 +1,137 @@
+.admin-seller-profile-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-seller-profile-header,
+.admin-seller-profile-form,
+.admin-seller-profile-error,
+.admin-seller-profile-success {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-seller-profile-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-seller-profile-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-seller-profile-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-seller-profile-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-seller-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-seller-profile-actions a,
+.admin-seller-profile-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-seller-profile-form {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-seller-profile-form label {
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-seller-profile-form input,
+.admin-seller-profile-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-seller-profile-form textarea {
+  resize: vertical;
+}
+
+.admin-seller-profile-form button {
+  margin-top: 8px;
+}
+
+.admin-seller-profile-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-seller-logo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-seller-logo-preview img {
+  max-width: 180px;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+.admin-seller-profile-error {
+  color: #a52e2e;
+}
+
+.admin-seller-profile-success {
+  color: #236942;
+}
+
+@media (max-width: 700px) {
+  .admin-seller-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

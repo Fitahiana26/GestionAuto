@@ -3,7 +3,7 @@ import { api } from "./apiClient";
 
 export interface ReservationDepositRequest {
   saleId: string;
-  reservationId: string;
+  reservationId?: string;
   montant: number;
   referencePayment: string;
   paymentCategoryId: string;

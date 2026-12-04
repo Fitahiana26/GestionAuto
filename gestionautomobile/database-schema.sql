@@ -102,6 +102,7 @@ CREATE TABLE car (
     purchase_price      NUMERIC(15, 2),
     name_car            VARCHAR(50),
     years               INTEGER,
+    puissance           VARCHAR(50),
     mileage             NUMERIC(15, 2),
     color               VARCHAR(50),
     chassis_number      VARCHAR(50),
@@ -192,6 +193,15 @@ CREATE TABLE document (
     content_type VARCHAR(100),
     date_doc    DATE,
     id_sale     VARCHAR(50) NOT NULL REFERENCES sale(id)
+);
+
+CREATE TABLE entreprise (
+    id      VARCHAR(50) PRIMARY KEY,
+    name    VARCHAR(150) NOT NULL,
+    nif     VARCHAR(50),
+    stat    VARCHAR(50),
+    logo    TEXT,
+    address VARCHAR(255)
 );
 
 

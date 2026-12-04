@@ -66,6 +66,7 @@ export default function AdminReservationListPage() {
           <p>Liste des réservations actuellement en attente de confirmation.</p>
         </div>
         <div className="admin-reservations-actions">
+          <Link to="/admin/reservations/nouvelle">Créer une réservation</Link>
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>

@@ -7,7 +7,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
+import mg.rkmadagascar.gestionautomobile.dto.UpdateCarPowerRequest;
 import mg.rkmadagascar.gestionautomobile.service.CarService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -96,6 +98,13 @@ public class CarController {
             @Parameter(description = "Identifiant du véhicule") @PathVariable("carId") String carId,
             @Parameter(description = "Identifiant du nouveau statut") @RequestParam("statusId") String statusId) {
         return service.updateStatus(carId, statusId);
+    }
+
+    @PatchMapping("/{carId}/puissance")
+    public Car updatePower(
+            @PathVariable String carId,
+            @Valid @RequestBody UpdateCarPowerRequest request) {
+        return service.updatePower(carId, request.puissance());
     }
 
     @Operation(summary = "Supprimer un véhicule",

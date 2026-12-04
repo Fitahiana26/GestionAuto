@@ -1,6 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
+import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
@@ -260,8 +261,18 @@ private final ReservationService reservationService;
     }
 
     @Transactional(readOnly = true)
-    public List<Payment> listerPaiements() {
-        return repository.findAllByOrderByDatePaymentDesc();
+    public List<PaymentListItemDTO> listerPaiements() {
+        return repository.findAllByOrderByDatePaymentDesc().stream()
+                .map(payment -> new PaymentListItemDTO(
+                        payment.getId(),
+                        payment.getSale().getId(),
+                        payment.getMontant(),
+                        payment.getDatePayment(),
+                        payment.getReferencePayment(),
+                        payment.getPaymentStatus().getLibelle(),
+                        payment.getPaymentCategory().getPaymentCategory()
+                ))
+                .toList();
     }
 
     @Transactional(readOnly = true)
