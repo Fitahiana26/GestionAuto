@@ -181,8 +181,10 @@ public List<PublicCarResponse> sortCars(
     return toPublic(service.sortCars(sort));
 }
 
-private static List<PublicCarResponse> toPublic(List<Car> cars) {
-    return cars.stream().map(PublicCarResponse::from).toList();
+private List<PublicCarResponse> toPublic(List<Car> cars) {
+    return service.filterForCatalog(cars).stream()
+            .map(PublicCarResponse::from)
+            .toList();
 }
 
 }

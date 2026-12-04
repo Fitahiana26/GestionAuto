@@ -36,7 +36,7 @@ public class Expence {
     private String noticed;
 
     @ManyToOne
-    @JoinColumn(name = "id_car", nullable = false)
+    @JoinColumn(name = "id_car")
     @Schema(description = "Véhicule concerné")
     private Car car;
 

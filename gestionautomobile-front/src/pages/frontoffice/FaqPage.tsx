@@ -24,7 +24,7 @@ export default function FaqPage() {
       try {
         const data = await getFaqs();
         if (active) {
-          setFaqs(data.filter((faq) => faq.statut?.trim().toUpperCase() === "ACTIF"));
+          setFaqs(data);
         }
       } catch (requestError: unknown) {
         if (active) {

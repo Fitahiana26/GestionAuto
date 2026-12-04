@@ -1,0 +1,106 @@
+.admin-reservation-payment-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-reservation-payment-page > header,
+.admin-reservation-payment-form,
+.admin-reservation-payment-success,
+.admin-reservation-payment-error {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-reservation-payment-eyebrow {
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-reservation-payment-page h1 {
+  color: #1f4695;
+}
+
+.admin-reservation-payment-form,
+.admin-reservation-payment-success {
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-reservation-payment-form {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-reservation-payment-form dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.admin-reservation-payment-form dl div {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f7f8fb;
+}
+
+.admin-reservation-payment-form dt {
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.admin-reservation-payment-form dd {
+  margin: 4px 0 0;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-reservation-payment-form input,
+.admin-reservation-payment-form select {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.admin-reservation-payment-form button {
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-reservation-payment-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-reservation-payment-error {
+  color: #a52e2e;
+}
+
+.admin-reservation-payment-success {
+  color: #236942;
+}
+
+.admin-reservation-payment-success a {
+  color: #1f4695;
+  font-weight: 600;
+}

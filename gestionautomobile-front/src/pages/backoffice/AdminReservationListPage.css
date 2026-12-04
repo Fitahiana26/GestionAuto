@@ -126,8 +126,35 @@
   font-weight: 600;
 }
 
+.admin-reservation-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .admin-reservations-error {
   color: #a52e2e;
+}
+
+.admin-reservations-success,
+.admin-reservations-error {
+  max-width: 1200px;
+  margin: 0 auto 16px;
+}
+
+.admin-reservations-success {
+  color: #236942;
 }
 
 .admin-reservations-empty {

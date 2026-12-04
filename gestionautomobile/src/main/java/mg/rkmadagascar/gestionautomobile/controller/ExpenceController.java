@@ -94,7 +94,7 @@ public List<Expence> findByFilters(
     }
 
     @Operation(summary = "Enregistrer une dépense",
-            description = "Crée une dépense rattachée à un véhicule et à une catégorie de dépense. Réservé aux administrateurs.")
+            description = "Crée une dépense avec une catégorie obligatoire et un véhicule facultatif. Réservé aux administrateurs.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Dépense créée"),
             @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),

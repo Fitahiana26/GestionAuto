@@ -47,7 +47,7 @@ public class SaleService {
 
     @Transactional
     public Sale create(Sale entity) {
-        entity.setId(null);
+        entity.setId(String.format("SAL%03d", repository.nextIdNumber()));
         return repository.save(entity);
     }
 
@@ -105,6 +105,11 @@ public class SaleService {
 
     @Transactional
     public Sale creerVente(String carId, String clientId, LocalDate dueDate) {
+        return creerVente(carId, clientId, dueDate, null);
+    }
+
+    @Transactional
+    public Sale creerVente(String carId, String clientId, LocalDate dueDate, BigDecimal sellingPrice) {
         if (carId == null || carId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant de la voiture est obligatoire");
         }
@@ -133,16 +138,28 @@ public class SaleService {
                 || !"Disponible".equalsIgnoreCase(car.getStatus().getLibelle().trim())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est pas disponible à la vente");
         }
-        if (repository.existsByCarId(carId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Une vente existe déjà pour cette voiture");
-        }
-        if (car.getPrice() == null || car.getPrice().signum() <= 0) {
+        BigDecimal finalSellingPrice = sellingPrice == null ? car.getPrice() : sellingPrice;
+        if (finalSellingPrice == null || finalSellingPrice.signum() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le prix de vente de la voiture doit être défini");
         }
 
+        Sale existingSale = repository.findFirstByCarIdAndUserId(carId, clientId).orElse(null);
+        if (existingSale != null) {
+            if (paymentRepository.sumMontantBySaleId(existingSale.getId()).signum() == 0) {
+                existingSale.setSellingPrice(finalSellingPrice);
+                existingSale.setDueDate(dueDate);
+                return repository.save(existingSale);
+            }
+            return existingSale;
+        }
+        if (repository.existsByCarId(carId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Une vente existe déjà pour cette voiture");
+        }
+
         Sale sale = new Sale();
+        sale.setId(String.format("SAL%03d", repository.nextIdNumber()));
         sale.setCar(car);
-        sale.setSellingPrice(car.getPrice());
+        sale.setSellingPrice(finalSellingPrice);
         sale.setDateOfSale(LocalDate.now());
         sale.setDueDate(dueDate);
         sale.setRemainingAmount(null);

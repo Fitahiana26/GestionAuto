@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -48,9 +47,9 @@ public class Payment {
     private PaymentCategory paymentCategory;
 
     @PrePersist
-    void generateId() {
-        if (id == null) {
-            id = UUID.randomUUID().toString();
+    void validateId() {
+        if (id == null || !id.matches("PAY\\d+")) {
+            throw new IllegalStateException("Un nouveau paiement doit avoir un identifiant PAY généré par le service");
         }
     }
 }

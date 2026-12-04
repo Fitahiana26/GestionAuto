@@ -116,6 +116,12 @@ export default function AdminReservationListPage() {
               <Link to={`/voitures/${encodeURIComponent(reservation.car.id)}`}>
                 Voir la fiche de la voiture
               </Link>
+              <Link
+                className="admin-reservation-confirm"
+                to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
+              >
+                Confirmer la réservation et créer la vente
+              </Link>
             </article>
           ))}
         </section>

@@ -13,6 +13,8 @@ import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
 import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
 import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
 import AdminReservationListPage from "./pages/backoffice/AdminReservationListPage";
+import AdminReservationSalePage from "./pages/backoffice/AdminReservationSalePage";
+import AdminReservationPaymentPage from "./pages/backoffice/AdminReservationPaymentPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -35,6 +37,8 @@ export default function App() {
       <Route path="/admin/medias/videos" element={<ProtectedRoute role="ADMIN"><VideoMediaPage /></ProtectedRoute>} />
       <Route path="/admin/messages" element={<ProtectedRoute role="ADMIN"><AdminMessageListPage /></ProtectedRoute>} />
       <Route path="/admin/reservations/non-confirmees" element={<ProtectedRoute role="ADMIN"><AdminReservationListPage /></ProtectedRoute>} />
+      <Route path="/admin/ventes/nouvelle" element={<ProtectedRoute role="ADMIN"><AdminReservationSalePage /></ProtectedRoute>} />
+      <Route path="/admin/paiement" element={<ProtectedRoute role="ADMIN"><AdminReservationPaymentPage /></ProtectedRoute>} />
     </Routes>
   );
 }

@@ -60,6 +60,7 @@ class SaleServiceTests {
         when(userRepository.findById("client-1")).thenReturn(Optional.of(client));
         when(carRepository.findById("car-1")).thenReturn(Optional.of(car));
         when(saleRepository.existsByCarId("car-1")).thenReturn(false);
+        when(saleRepository.nextIdNumber()).thenReturn(7L);
         when(saleRepository.save(any(Sale.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         LocalDate dueDate = LocalDate.now().plusDays(7);
@@ -68,5 +69,6 @@ class SaleServiceTests {
         assertSame(client, sale.getUser());
         assertSame(car, sale.getCar());
         assertEquals(dueDate, sale.getDueDate());
+        assertEquals("SAL007", sale.getId());
     }
 }

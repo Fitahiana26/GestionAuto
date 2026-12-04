@@ -16,7 +16,11 @@ import java.util.Optional;
 @Repository
 public interface SaleRepository extends JpaRepository<Sale, String> {
 
+    @Query(value = "SELECT nextval('sale_id_seq')", nativeQuery = true)
+    long nextIdNumber();
+
     List<Sale> findByCarId(String carId);
+    Optional<Sale> findFirstByCarIdAndUserId(String carId, String userId);
 
     /** Lit la vente en la verrouillant jusqu'à la fin de la transaction (SELECT ... FOR UPDATE). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

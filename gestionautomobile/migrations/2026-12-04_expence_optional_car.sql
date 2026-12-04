@@ -1,0 +1,2 @@
+ALTER TABLE expence
+    ALTER COLUMN id_car DROP NOT NULL;

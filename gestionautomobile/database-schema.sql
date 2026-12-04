@@ -169,7 +169,7 @@ CREATE TABLE expence (
     expence_date        DATE,
     description         VARCHAR(100),
     noticed             VARCHAR(50),
-    id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_car              VARCHAR(50) REFERENCES car(id),
     id_expense_category VARCHAR(50) NOT NULL REFERENCES expense_category(id)
 );
 

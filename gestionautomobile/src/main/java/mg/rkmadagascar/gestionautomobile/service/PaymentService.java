@@ -4,6 +4,7 @@ import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
+import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentStatus;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.entity.User;
@@ -15,6 +16,7 @@ import mg.rkmadagascar.gestionautomobile.repository.MovementTypeRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentCategoryRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentStatusRepository;
+import mg.rkmadagascar.gestionautomobile.repository.ReservationRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,8 @@ public class PaymentService {
     private final StatusRepository statusRepository;
     private final StockMovementRepository stockMovementRepository;
 private final MovementTypeRepository movementTypeRepository;
+private final ReservationRepository reservationRepository;
+private final ReservationService reservationService;
 
 
     @Transactional(readOnly = true)
@@ -53,7 +57,7 @@ private final MovementTypeRepository movementTypeRepository;
 
     @Transactional
     public Payment create(Payment entity) {
-        entity.setId(null);
+        entity.setId(String.format("PAY%03d", repository.nextIdNumber()));
         return repository.save(entity);
     }
 
@@ -124,6 +128,21 @@ private final MovementTypeRepository movementTypeRepository;
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable"));
 
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            Reservation reservation = reservationRepository.findById(request.reservationId())
+                    .orElseThrow(() ->
+                            new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+            if (reservation.getStatus() == null || !"ST009".equals(reservation.getStatus().getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Cette réservation n'est plus en attente de paiement");
+            }
+            if (!reservation.getCar().getId().equals(sale.getCar().getId())
+                    || !reservation.getUser().getId().equals(sale.getUser().getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La vente ne correspond pas à la réservation");
+            }
+        }
+
         // 2. Vérifier le montant
         if (request.montant() == null ||
                 request.montant().compareTo(BigDecimal.ZERO) <= 0) {
@@ -172,6 +191,7 @@ private final MovementTypeRepository movementTypeRepository;
 
         // 8. Créer le paiement
         Payment payment = new Payment();
+        payment.setId(String.format("PAY%03d", repository.nextIdNumber()));
 
         payment.setSale(sale);
         payment.setMontant(request.montant());
@@ -187,10 +207,17 @@ private final MovementTypeRepository movementTypeRepository;
         payment.setPaymentCategory(paymentCategory);
 
         repository.save(payment);
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            repository.flush();
+        }
 
         // 9. Mettre à jour le reste à payer
         sale.setRemainingAmount(nouveauReste);
         saleRepository.save(sale);
+
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            reservationService.confirmerReservation(request.reservationId());
+        }
 
         // 10. Si le paiement est intégral
             if (nouveauReste.compareTo(BigDecimal.ZERO) == 0) {

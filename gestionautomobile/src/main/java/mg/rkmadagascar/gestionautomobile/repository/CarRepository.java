@@ -40,6 +40,7 @@ public interface CarRepository extends JpaRepository<Car, String>, JpaSpecificat
     SELECT c.*
     FROM car c
     INNER JOIN sale s ON s.id_car = c.id
+    WHERE c.id_status IN ('ST001', 'ST004', 'ST008', 'ST009')
     GROUP BY c.id
     ORDER BY COUNT(s.id) DESC, c.id ASC
     LIMIT 5

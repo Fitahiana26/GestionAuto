@@ -5,9 +5,12 @@ import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.entity.Status;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.MouvementReservation;
+import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
 import mg.rkmadagascar.gestionautomobile.repository.MouvementReservationRepository;
+import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.ReservationRepository;
+import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +39,8 @@ public class ReservationService {
     private final StatusRepository statusRepository;
     private final CarRepository carRepository;
     private final MouvementReservationRepository mouvementReservationRepository;
+    private final SaleRepository saleRepository;
+    private final PaymentRepository paymentRepository;
 
     @Transactional(readOnly = true)
     public List<Reservation> findAllForUser(String email, boolean administrator) {
@@ -128,42 +133,52 @@ public class ReservationService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation introuvable : " + id));
         repository.deleteById(id);
     }
+    @Transactional(readOnly = true)
     public List<Reservation> getReservationsNonConfirmees() {
-    return repository.findByStatusId("ST009");
-}
-
-public Reservation confirmerReservation(String id) {
-
-    // Rechercher la réservation
-    Reservation reservation = repository.findById(id)
-            .orElseThrow(() ->
-                    new RuntimeException("Réservation introuvable"));
-
-    // Vérifier que la réservation est non confirmée
-    if (!reservation.getStatus().getId().equals("ST009")) {
-        throw new RuntimeException(
-                "Cette réservation n'est pas en attente de confirmation"
-        );
+        return repository.findByStatusId(PENDING_STATUS_ID);
     }
 
-    // Rechercher le statut confirmé
-    Status statusConfirme = statusRepository.findById("ST002")
-            .orElseThrow(() ->
-                    new RuntimeException("Statut confirmé introuvable"));
+    @Transactional
+    public Reservation confirmerReservation(String id) {
+        Reservation reservation = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
 
-    // Modifier le statut de la réservation
-    reservation.setStatus(statusConfirme);
+        if (reservation.getStatus() == null
+                || !PENDING_STATUS_ID.equals(reservation.getStatus().getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cette réservation n'est pas en attente de confirmation");
+        }
+        if (reservation.getCar() == null || reservation.getUser() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La réservation doit avoir un client et une voiture");
+        }
 
-    // Enregistrer la modification
-    return repository.save(reservation);
-}
+        Sale sale = saleRepository.findFirstByCarIdAndUserId(
+                        reservation.getCar().getId(), reservation.getUser().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Une vente doit être créée avant la confirmation de la réservation"));
+        if (!paymentRepository.existsBySaleId(sale.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La réservation sera confirmée après l'enregistrement de l'acompte");
+        }
 
-public List<Reservation> getReservationsConfirmees() {
-    return repository.findByStatusId("ST002");
-}
+        Status statusConfirme = statusRepository.findById(CONFIRMED_STATUS_ID)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                                "Statut confirmé introuvable"));
 
-@Transactional
-public Reservation annulerReservation(String id) {
+        reservation.setStatus(statusConfirme);
+        return repository.save(reservation);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Reservation> getReservationsConfirmees() {
+        return repository.findByStatusId(CONFIRMED_STATUS_ID);
+    }
+
+    @Transactional
+    public Reservation annulerReservation(String id) {
 
     // Rechercher la réservation
     Reservation reservation = repository.findById(id)

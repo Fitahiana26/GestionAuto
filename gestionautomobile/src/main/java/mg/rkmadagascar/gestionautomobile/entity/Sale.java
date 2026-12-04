@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -60,9 +59,9 @@ public class Sale {
 
 
     @PrePersist
-    void generateId() {
-        if (id == null) {
-            id = UUID.randomUUID().toString();
+    void validateId() {
+        if (id == null || !id.matches("SAL\\d+")) {
+            throw new IllegalStateException("Une nouvelle vente doit avoir un identifiant SAL généré par le service");
         }
     }
 }

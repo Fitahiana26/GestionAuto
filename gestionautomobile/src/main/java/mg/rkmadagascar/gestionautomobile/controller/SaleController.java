@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Ventes", description = "Gestion des ventes de véhicules (administrateurs)")
@@ -101,9 +102,12 @@ public class SaleController {
         @Parameter(description = "Identifiant du client acheteur") @RequestParam String clientId,
         @RequestParam
         @Parameter(description = "Date d'échéance du paiement (AAAA-MM-JJ)", example = "2025-06-30") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-        LocalDate dueDate) {
+        LocalDate dueDate,
+        @RequestParam(required = false)
+        @Parameter(description = "Prix de vente modifiable, par défaut le prix de la voiture", example = "25000000")
+        BigDecimal sellingPrice) {
 
-    Sale sale = service.creerVente(carId, clientId, dueDate);
+    Sale sale = service.creerVente(carId, clientId, dueDate, sellingPrice);
 
     return ResponseEntity.status(HttpStatus.CREATED).body(sale);
     }

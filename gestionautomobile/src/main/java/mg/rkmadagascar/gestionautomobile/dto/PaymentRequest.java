@@ -11,5 +11,7 @@ public record PaymentRequest(
     @Schema(description = "Montant payé", example = "5000000") BigDecimal montant,
     @Schema(description = "Date et heure du paiement", example = "2025-03-10T14:30:00") LocalDateTime datePayment,
     @Schema(description = "Référence du paiement", example = "REF-2025-001") String referencePayment,
-    @Schema(description = "Identifiant de la catégorie de paiement") String paymentCategoryId
+    @Schema(description = "Identifiant de la catégorie de paiement") String paymentCategoryId,
+    @Schema(description = "Identifiant de la réservation à confirmer après enregistrement de l'acompte")
+    String reservationId
 ) {}
