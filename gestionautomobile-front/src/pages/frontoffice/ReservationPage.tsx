@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, getAccessToken, setAccessToken } from "../../services/apiClient";
+import { api, hasSession, setSessionActive } from "../../services/apiClient";
 import { getVoitures } from "../../services/carService";
 import type { Car } from "../../types/Car";
 import "./ReservationPage.css";
@@ -40,7 +40,7 @@ function formatPrice(price: number | null): string {
 export default function ReservationPage() {
   const [searchParams] = useSearchParams();
   const [accessState, setAccessState] = useState<AccessState>(
-    () => getAccessToken() ? "checking" : "anonymous",
+    () => hasSession() ? "checking" : "anonymous",
   );
   const [authError, setAuthError] = useState("");
   const [authAttempt, setAuthAttempt] = useState(0);
@@ -56,7 +56,7 @@ export default function ReservationPage() {
     let active = true;
 
     async function verifyClient() {
-      if (!getAccessToken()) {
+      if (!hasSession()) {
         return;
       }
 
@@ -68,7 +68,7 @@ export default function ReservationPage() {
       } catch (error: unknown) {
         if (!active) return;
         if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setAccessToken(null);
+          setSessionActive(false);
           setAccessState("anonymous");
         } else {
           setAuthError(getErrorMessage(error, "Impossible de vérifier votre connexion."));
@@ -123,8 +123,11 @@ export default function ReservationPage() {
       setReservation(data);
     } catch (error: unknown) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
-        setAccessToken(null);
+        setSessionActive(false);
         setAccessState("anonymous");
+      } else if (axios.isAxiosError(error) && error.response?.status === 409) {
+        setSubmitError(getErrorMessage(error,
+          "Réservation impossible : la voiture est déjà vendue ou réservée, vous avez déjà une réservation en cours pour elle, ou vous avez atteint le maximum de 3 réservations en cours."));
       } else {
         setSubmitError(getErrorMessage(error, "La réservation n’a pas pu être créée."));
       }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { getAccessToken } from "../../services/apiClient";
+import { hasSession } from "../../services/apiClient";
 import { getDashboardStats } from "../../services/dashboardService";
 import type { DashboardStats } from "../../types/DashboardStats";
 import "./DashboardPage.css";
@@ -73,7 +73,7 @@ export default function DashboardPage() {
     };
   }, [period, reloadKey]);
 
-  if (!getAccessToken()) {
+  if (!hasSession()) {
     return (
       <main className="dashboard-page">
         <h1>Tableau de bord</h1>

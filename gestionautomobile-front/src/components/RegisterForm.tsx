@@ -36,7 +36,7 @@ export default function RegisterForm({ onSubmit }: Props) {
       <input type="email" placeholder="Email" required value={form.email} onChange={set("email")} />
       <input placeholder="Téléphone" value={form.contact} onChange={set("contact")} />
       <input placeholder="Adresse" value={form.address} onChange={set("address")} />
-      <input type="password" placeholder="Mot de passe" required minLength={6}
+      <input type="password" placeholder="Mot de passe" required minLength={8}
         value={form.password} onChange={set("password")} />
       {error && <p style={{ color: "red" }}>{error}</p>}
       <button type="submit" disabled={loading}>{loading ? "Inscription..." : "S'inscrire"}</button>

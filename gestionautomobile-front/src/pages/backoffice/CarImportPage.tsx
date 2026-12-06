@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { api, getAccessToken } from "../../services/apiClient";
+import { api, hasSession } from "../../services/apiClient";
 
 type ImportResult = {
   imported: number;
@@ -65,7 +65,7 @@ export default function CarImportPage() {
     URL.revokeObjectURL(url);
   };
 
-  if (!getAccessToken()) {
+  if (!hasSession()) {
     return (
       <main>
         <h1>Import de voitures</h1>
