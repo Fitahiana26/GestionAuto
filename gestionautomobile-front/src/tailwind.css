@@ -1,0 +1,44 @@
+/*
+ * Tailwind CSS compilé localement (aucun CDN) : seuls le thème et les utilitaires sont chargés.
+ * Le « preflight » (reset global) est volontairement omis pour ne pas casser le back office ;
+ * un reset équivalent, limité au site public, est défini plus bas sous la classe .fo.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-brand: #1f4695;
+  --color-navy: #142f66;
+  --color-deep: #0b1a3d;
+  --color-gold: #9c8565;
+  --color-gold-dark: #7a6548;
+  --color-mist: #f7f8fb;
+  --color-ink: #1a1d23;
+  --color-line: #dce2ee;
+  --color-muted: #5f6368;
+  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  .fo {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-mist);
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .fo *, .fo *::before, .fo *::after {
+    box-sizing: border-box;
+    border: 0 solid var(--color-line);
+  }
+  .fo h1, .fo h2, .fo h3, .fo p, .fo dl, .fo dd, .fo figure { margin: 0; }
+  .fo h1, .fo h2, .fo h3 { font-size: inherit; font-weight: inherit; letter-spacing: inherit; color: inherit; }
+  .fo a { color: inherit; text-decoration: none; }
+  .fo button, .fo input, .fo select, .fo textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  .fo button { background: none; cursor: pointer; }
+  .fo img, .fo svg { display: block; max-width: 100%; }
+  .fo ul { margin: 0; padding: 0; list-style: none; }
+  .fo :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+}

@@ -1,10 +1,10 @@
 .reservation-page {
   box-sizing: border-box;
   display: grid;
-  min-height: 100vh;
+  min-height: 60vh;
   place-items: start center;
   padding: 56px 20px;
-  background: #f7f8fb;
+  background: transparent;
   color: #1a1d23;
 }
 

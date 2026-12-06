@@ -1,0 +1,318 @@
+.adm-shell {
+  --adm-blue: #1f4695;
+  --adm-blue-dark: #142f66;
+  --adm-blue-soft: #e8eefb;
+  --adm-gold: #9c8565;
+  --adm-bg: #f7f8fb;
+  --adm-border: #e3e8f1;
+  --adm-text: #1a1d23;
+  --adm-muted: #5f6368;
+  --adm-sidebar: 248px;
+
+  display: flex;
+  min-height: 100vh;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+}
+
+/* ---------- Barre latérale ---------- */
+.adm-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  display: flex;
+  width: var(--adm-sidebar);
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 16px 12px;
+  border-right: 1px solid var(--adm-border);
+  background: #fff;
+}
+
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 18px;
+  color: var(--adm-blue-dark);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.adm-brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--adm-blue);
+  color: #fff;
+  font-size: 16px;
+}
+
+.adm-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.adm-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #3c4250;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.adm-link:hover {
+  background: #f1f4fa;
+}
+
+.adm-link.active {
+  background: var(--adm-blue-soft);
+  color: var(--adm-blue);
+}
+
+.adm-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.adm-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--adm-border);
+}
+
+.adm-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+.adm-user-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.adm-user-text strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-user-text small {
+  overflow: hidden;
+  color: var(--adm-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--adm-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm-avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* ---------- Zone principale ---------- */
+.adm-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-left: var(--adm-sidebar);
+}
+
+.adm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 0 clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid var(--adm-border);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.adm-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-muted);
+}
+
+.adm-crumbs strong {
+  color: var(--adm-text);
+  font-weight: 600;
+}
+
+.adm-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-logout {
+  padding: 7px 14px;
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--adm-text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+}
+
+.adm-logout:hover {
+  border-color: var(--adm-blue);
+  color: var(--adm-blue);
+}
+
+.adm-burger {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--adm-text);
+  cursor: pointer;
+}
+
+.adm-burger:hover {
+  border-color: var(--adm-blue);
+  color: var(--adm-blue);
+}
+
+.adm-backdrop {
+  display: none;
+}
+
+.adm-crumbs {
+  flex: 1;
+}
+
+/* ---------- Barre réduite (bureau) ---------- */
+.adm-sidebar,
+.adm-main {
+  transition: width 0.2s ease, margin-left 0.2s ease, transform 0.2s ease;
+}
+
+.adm-shell--collapsed {
+  --adm-sidebar: 72px;
+}
+
+.adm-shell--collapsed .adm-link span,
+.adm-shell--collapsed .adm-brand span:last-child,
+.adm-shell--collapsed .adm-user-text {
+  display: none;
+}
+
+.adm-shell--collapsed .adm-link,
+.adm-shell--collapsed .adm-brand,
+.adm-shell--collapsed .adm-user {
+  justify-content: center;
+}
+
+.adm-shell--collapsed .adm-brand,
+.adm-shell--collapsed .adm-user {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.adm-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Les pages admin existantes gardent leur contenu, mais s'insèrent dans le layout. */
+.adm-content main {
+  min-height: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: transparent;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .adm-shell--collapsed {
+    --adm-sidebar: 248px;
+  }
+
+  .adm-shell--collapsed .adm-link span,
+  .adm-shell--collapsed .adm-brand span:last-child {
+    display: inline;
+  }
+
+  .adm-shell--collapsed .adm-user-text {
+    display: flex;
+  }
+
+  .adm-shell--collapsed .adm-link,
+  .adm-shell--collapsed .adm-brand,
+  .adm-shell--collapsed .adm-user {
+    justify-content: flex-start;
+  }
+
+  .adm-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .adm-sidebar--open {
+    transform: none;
+    box-shadow: 0 0 40px rgba(20, 47, 102, 0.25);
+  }
+
+  .adm-main {
+    margin-left: 0;
+  }
+
+  .adm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    border: 0;
+    background: rgba(15, 23, 42, 0.4);
+  }
+
+  .adm-logout {
+    display: none;
+  }
+}

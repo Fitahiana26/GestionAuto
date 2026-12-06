@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import LoginForm from "../../components/LoginForm";
 import { useAuth } from "../../hooks/useAuth";
+import AuthCard from "../../components/AuthCard";
 
 export default function LoginPage({ adminLogin = false }: { adminLogin?: boolean }) {
   const { login } = useAuth();
@@ -15,12 +16,18 @@ export default function LoginPage({ adminLogin = false }: { adminLogin?: boolean
       : "/home";
 
   return (
-    <div style={{ maxWidth: 400, margin: "0 auto" }}>
-      <h2>{adminLogin ? "Connexion administrateur" : "Connexion"}</h2>
+    <AuthCard
+      standalone={adminLogin}
+      eyebrow={adminLogin ? "Administration" : "Ride Korea"}
+      title={adminLogin ? "Connexion administrateur" : "Connexion"}
+    >
       <LoginForm onSubmit={async (data) => { await login(data); navigate(destination, { replace: true }); }} />
       {!adminLogin && (
-        <p>Pas de compte ? <Link to={`/register?redirect=${encodeURIComponent(destination)}`}>S'inscrire</Link></p>
+        <p className="mt-8 text-sm text-muted">
+          Pas de compte ?{" "}
+          <Link className="font-semibold text-brand underline underline-offset-4" to={`/register?redirect=${encodeURIComponent(destination)}`}>S'inscrire</Link>
+        </p>
       )}
-    </div>
+    </AuthCard>
   );
 }

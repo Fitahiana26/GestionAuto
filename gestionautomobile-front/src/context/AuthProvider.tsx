@@ -24,7 +24,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Session expirée ou refusée par le serveur sur un appel protégé : on repasse en anonyme.
-  useEffect(() => onUnauthorized(() => setUser(null)), []);
+  useEffect(() => {
+    return onUnauthorized(() => setUser(null));
+  }, []);
 
   const login = useCallback(async (data: LoginData) => {
     setUser(await loginUser(data));

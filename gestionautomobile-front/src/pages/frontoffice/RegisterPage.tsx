@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import RegisterForm from "../../components/RegisterForm";
 import { useAuth } from "../../hooks/useAuth";
+import AuthCard from "../../components/AuthCard";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -13,10 +14,12 @@ export default function RegisterPage() {
     : "/home";
 
   return (
-    <div style={{ maxWidth: 400, margin: "0 auto" }}>
-      <h2>Inscription</h2>
+    <AuthCard eyebrow="Ride Korea" title="Inscription">
       <RegisterForm onSubmit={async (data) => { await register(data); navigate(destination, { replace: true }); }} />
-      <p>Déjà un compte ? <Link to={`/login?redirect=${encodeURIComponent(destination)}`}>Se connecter</Link></p>
-    </div>
+      <p className="mt-8 text-sm text-muted">
+        Déjà un compte ?{" "}
+        <Link className="font-semibold text-brand underline underline-offset-4" to={`/login?redirect=${encodeURIComponent(destination)}`}>Se connecter</Link>
+      </p>
+    </AuthCard>
   );
 }

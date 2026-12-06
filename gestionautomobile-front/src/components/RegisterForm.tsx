@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { authErrorMessage } from "../utils/errors";
 import type { RegisterData } from "../types/Auth";
+import { fieldClass, primaryButtonClass } from "./AuthCard";
 
 interface Props {
   onSubmit: (data: RegisterData) => Promise<void>;
@@ -35,18 +36,18 @@ export default function RegisterForm({ onSubmit }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "grid", gap: 8 }}>
-      <input placeholder="Nom" required maxLength={50} autoComplete="family-name" value={form.name} onChange={set("name")} />
-      <input placeholder="Prénom" maxLength={50} autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
-      <input type="email" placeholder="Email" required maxLength={50} autoComplete="email" value={form.email} onChange={set("email")} />
-      <input type="tel" placeholder="Téléphone" maxLength={50} autoComplete="tel" value={form.contact} onChange={set("contact")} />
-      <input placeholder="Adresse" maxLength={255} autoComplete="street-address" value={form.address} onChange={set("address")} />
-      <input type="password" placeholder="Mot de passe (8 caractères minimum)" required minLength={8} maxLength={72}
+    <form onSubmit={handleSubmit} className="grid gap-3">
+      <input className={fieldClass} placeholder="Nom" required maxLength={50} autoComplete="family-name" value={form.name} onChange={set("name")} />
+      <input className={fieldClass} placeholder="Prénom" maxLength={50} autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+      <input className={fieldClass} type="email" placeholder="Email" required maxLength={50} autoComplete="email" value={form.email} onChange={set("email")} />
+      <input className={fieldClass} type="tel" placeholder="Téléphone" maxLength={50} autoComplete="tel" value={form.contact} onChange={set("contact")} />
+      <input className={fieldClass} placeholder="Adresse" maxLength={255} autoComplete="street-address" value={form.address} onChange={set("address")} />
+      <input className={fieldClass} type="password" placeholder="Mot de passe (8 caractères minimum)" required minLength={8} maxLength={72}
         autoComplete="new-password" value={form.password} onChange={set("password")} />
-      <input type="password" placeholder="Confirmer le mot de passe" required minLength={8} maxLength={72}
+      <input className={fieldClass} type="password" placeholder="Confirmer le mot de passe" required minLength={8} maxLength={72}
         autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <button type="submit" disabled={loading}>{loading ? "Inscription..." : "S'inscrire"}</button>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <button type="submit" className={primaryButtonClass} disabled={loading}>{loading ? "Inscription..." : "S'inscrire"}</button>
     </form>
   );
 }
