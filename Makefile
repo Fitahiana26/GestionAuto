@@ -1,4 +1,6 @@
 COMPOSE := docker compose
+ADMIN_EMAIL ?= admin@gestionauto.local
+ADMIN_PASSWORD ?= Admin12345!
 DB_USER := $(shell grep -s '^DB_USERNAME=' .env | cut -d= -f2)
 DB_NAME := $(shell grep -s '^DB_NAME=' .env | cut -d= -f2)
 FRONT_PORT := $(shell grep -s '^FRONT_PORT=' .env | cut -d= -f2)
@@ -6,7 +8,7 @@ BACKEND_PORT := $(shell grep -s '^BACKEND_PORT=' .env | cut -d= -f2)
 PSQL := $(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(or $(DB_USER),postgres) -d $(or $(DB_NAME),gestion_automobile)
 
 .DEFAULT_GOAL := help
-.PHONY: help env start db migrate build stop restart logs status psql reset clean
+.PHONY: help env start db migrate build stop restart logs status psql reset clean admin
 
 help: ## Affiche les commandes
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -56,3 +58,10 @@ reset: ## Supprime la base (volume) et repart de zéro
 
 clean: ## Arrête tout et supprime conteneurs, volumes et images du projet
 	$(COMPOSE) down -v --rmi local
+
+admin: ## Crée un compte administrateur (ADMIN_EMAIL=... ADMIN_PASSWORD=... pour personnaliser)
+	@curl -s -o /dev/null -w "inscription : HTTP %{http_code}\n" -X POST http://localhost:$(or $(BACKEND_PORT),8080)/api/auth/register \
+		-H 'Content-Type: application/json' -H 'X-Requested-With: XMLHttpRequest' \
+		-d '{"name":"Admin","email":"$(ADMIN_EMAIL)","password":"$(ADMIN_PASSWORD)"}'
+	@$(PSQL) -q -c "INSERT INTO role (id, libelle) SELECT gen_random_uuid()::text, 'ADMIN' WHERE NOT EXISTS (SELECT 1 FROM role WHERE UPPER(libelle)='ADMIN'); UPDATE users SET id_role=(SELECT id FROM role WHERE UPPER(libelle)='ADMIN' LIMIT 1) WHERE email=LOWER('$(ADMIN_EMAIL)');"
+	@$(PSQL) -t -c "SELECT u.email, r.libelle FROM users u JOIN role r ON r.id=u.id_role WHERE u.email=LOWER('$(ADMIN_EMAIL)');"

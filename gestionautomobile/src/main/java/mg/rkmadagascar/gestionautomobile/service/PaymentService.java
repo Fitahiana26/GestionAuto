@@ -231,7 +231,7 @@ private final ReservationService reservationService;
 
         // Récupérer le type de mouvement SORTIE
             MovementType mouvementSortie =
-            movementTypeRepository.findByMovementTypeIgnoreCase("MVT002")
+            movementTypeRepository.findById("MVT002")
                     .orElseThrow(() ->
                             new RuntimeException("Type de mouvement SORTIE introuvable"));
 
