@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: gestionauto-backend
+    runtime: docker
+    dockerfilePath: ./gestionautomobile/Dockerfile
+    dockerContext: ./gestionautomobile
+    branch: deploy
+    autoDeploy: true
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: SERVER_PORT
+        value: "8080"
+      - key: PORT
+        value: "8080"
+      # Neon : jdbc:postgresql://<hôte>/<base>?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JPA_DDL_AUTO
+        value: validate
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      # Limite la mémoire de la JVM (plan gratuit 512 Mo)
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx350m"
