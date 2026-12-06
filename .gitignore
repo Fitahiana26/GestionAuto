@@ -1,3 +1,6 @@
 
 # Archive du projet (contient une ancienne copie du backend et sa configuration)
 *.zip
+
+# Secrets Docker locaux
+.env
