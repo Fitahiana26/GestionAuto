@@ -1,0 +1,83 @@
+.admin-reservation-sale-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-reservation-sale-page > header,
+.admin-reservation-sale-form {
+  max-width: 760px;
+  margin: 0 auto 24px;
+}
+
+.admin-reservation-sale-eyebrow {
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-reservation-sale-page h1 {
+  color: #1f4695;
+}
+
+.admin-reservation-sale-page a {
+  color: #1f4695;
+  font-weight: 600;
+}
+
+.admin-reservation-sale-form {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-reservation-sale-summary {
+  margin-bottom: 8px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #f7f8fb;
+}
+
+.admin-reservation-sale-summary h2,
+.admin-reservation-sale-summary p {
+  margin: 4px 0;
+}
+
+.admin-reservation-sale-form input {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.admin-reservation-sale-form button {
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-reservation-sale-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-reservation-sale-error {
+  max-width: 760px;
+  margin: 0 auto 16px;
+  color: #a52e2e;
+}

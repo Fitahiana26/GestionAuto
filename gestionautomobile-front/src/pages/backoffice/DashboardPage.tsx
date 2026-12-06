@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { getAccessToken } from "../../services/apiClient";
 import { getDashboardStats } from "../../services/dashboardService";
 import type { DashboardStats } from "../../types/DashboardStats";
+import { getApiErrorMessage } from "../../utils/errors";
 import "./DashboardPage.css";
 
 function getErrorMessage(error: unknown): string {
@@ -14,8 +14,7 @@ function getErrorMessage(error: unknown): string {
     if (error.response?.status === 403) {
       return "L’accès au tableau de bord est réservé aux administrateurs.";
     }
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? "Vérifiez que le serveur est démarré.";
+    return getApiErrorMessage(error, "Impossible de charger les statistiques pour le moment.");
   }
   if (error instanceof Error) {
     return error.message;
@@ -73,16 +72,6 @@ export default function DashboardPage() {
     };
   }, [period, reloadKey]);
 
-  if (!getAccessToken()) {
-    return (
-      <main className="dashboard-page">
-        <h1>Tableau de bord</h1>
-        <p>Connectez-vous avec un compte administrateur pour consulter les statistiques.</p>
-        <Link to="/login?redirect=%2Fadmin%2Fdashboard">Se connecter</Link>
-      </main>
-    );
-  }
-
   const cards = stats
     ? [
         { label: "Nombre total de voitures", value: stats.totalVoitures.toLocaleString("fr-FR"), tone: "blue" },
@@ -112,7 +101,11 @@ export default function DashboardPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
+          <Link to="/admin/voitures">Gérer les voitures</Link>
           <Link to="/admin/import-voitures">Importer des voitures</Link>
+          <Link to="/admin/medias/videos">Ajouter une vidéo</Link>
+          <Link to="/admin/messages">Consulter les messages</Link>
+          <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
         </div>
       </header>
 

@@ -1,40 +1,45 @@
-
 import axios from "axios";
 
-const TOKEN_KEY = "accessToken";
 const API_BASE_URL = "/api";
 
-
-let accessToken: string | null = localStorage.getItem(TOKEN_KEY);
-
-
+/**
+ * Le JWT est porté par un cookie HttpOnly posé par le backend : le JavaScript de la page
+ * ne peut ni le lire ni le voler (contrairement à localStorage). Le navigateur l'envoie
+ * automatiquement ; il suffit d'activer `withCredentials`.
+ *
+ * Le backend exige aussi l'en-tête X-Requested-With sur toute écriture authentifiée par cookie
+ * (protection CSRF) : un site tiers ne peut pas l'ajouter sans autorisation CORS.
+ */
 export const api = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    "X-Requested-With": "XMLHttpRequest",
   },
 });
 
-export const setAccessToken = (token: string | null): void => {
-  accessToken = token;
+type UnauthorizedListener = () => void;
+const unauthorizedListeners = new Set<UnauthorizedListener>();
 
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-  }
-};
+/** Appelle `listener` quand une requête protégée est refusée (session absente ou expirée). */
+export function onUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
 
-export const getAccessToken = (): string | null => {
-  return accessToken;
-};
-
-
-
-api.interceptors.request.use((config) => {
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
-
-  return config;
-});
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      // /auth/* : un 401 y est attendu (connexion refusée, pas encore connecté).
+      const url = error.config?.url ?? "";
+      if (!url.startsWith("/auth/")) {
+        unauthorizedListeners.forEach((listener) => listener());
+      }
+    }
+    return Promise.reject(error);
+  },
+);

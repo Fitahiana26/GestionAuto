@@ -7,6 +7,8 @@ export interface MessageUser {
   id: string;
   name?: string;
   firstName?: string;
+  email?: string;
+  contact?: string;
   role?: MessageRole;
 }
 

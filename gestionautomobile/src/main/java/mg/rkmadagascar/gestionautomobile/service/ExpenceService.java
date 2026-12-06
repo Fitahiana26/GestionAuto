@@ -63,9 +63,12 @@ public class ExpenceService {
     @Transactional
     public Expence create(ExpenseRequest request) {
 
-        Car car = carRepository.findById(request.idCar())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Voiture introuvable"));
+        Car car = null;
+        if (request.idCar() != null && !request.idCar().isBlank()) {
+            car = carRepository.findById(request.idCar())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Voiture introuvable"));
+        }
 
         ExpenseCategory category = categoryRepository
                 .findById(request.idExpenseCategory())

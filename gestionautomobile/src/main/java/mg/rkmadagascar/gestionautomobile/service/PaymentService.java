@@ -4,6 +4,7 @@ import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
+import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentStatus;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.entity.User;
@@ -15,6 +16,7 @@ import mg.rkmadagascar.gestionautomobile.repository.MovementTypeRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentCategoryRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentStatusRepository;
+import mg.rkmadagascar.gestionautomobile.repository.ReservationRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,8 @@ public class PaymentService {
     private final StatusRepository statusRepository;
     private final StockMovementRepository stockMovementRepository;
 private final MovementTypeRepository movementTypeRepository;
+private final ReservationRepository reservationRepository;
+private final ReservationService reservationService;
 
 
     @Transactional(readOnly = true)
@@ -53,36 +57,96 @@ private final MovementTypeRepository movementTypeRepository;
 
     @Transactional
     public Payment create(Payment entity) {
-        entity.setId(null);
+        entity.setId(String.format("PAY%03d", repository.nextIdNumber()));
         return repository.save(entity);
     }
 
+    /**
+     * Seuls la référence, la date et la catégorie se modifient. Le montant et la vente
+     * sont figés, sinon le reste à payer deviendrait faux : pour corriger un montant,
+     * supprimer le paiement puis en enregistrer un nouveau.
+     */
     @Transactional
     public Payment update(String id, Payment entity) {
-        findById(id);
-        entity.setId(id);
-        return repository.save(entity);
+        Payment existing = findById(id);
+        if (entity.getMontant() != null
+                && (existing.getMontant() == null || entity.getMontant().compareTo(existing.getMontant()) != 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le montant d'un paiement ne se modifie pas : supprimez-le et enregistrez-en un nouveau");
+        }
+        if (entity.getSale() != null && entity.getSale().getId() != null
+                && !entity.getSale().getId().equals(existing.getSale().getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La vente d'un paiement ne se modifie pas");
+        }
+        if (entity.getReferencePayment() != null) {
+            existing.setReferencePayment(entity.getReferencePayment());
+        }
+        if (entity.getDatePayment() != null) {
+            existing.setDatePayment(entity.getDatePayment());
+        }
+        if (entity.getPaymentCategory() != null && entity.getPaymentCategory().getId() != null) {
+            existing.setPaymentCategory(paymentCategoryRepository.findById(entity.getPaymentCategory().getId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "Catégorie de paiement introuvable")));
+        }
+        return repository.save(existing);
     }
 
+    /** Supprime un paiement et remet à jour le reste à payer de la vente. */
     @Transactional
     public void delete(String id) {
-        findById(id);
-        repository.deleteById(id);
+        Payment payment = findById(id);
+        Sale sale = saleRepository.findByIdForUpdate(payment.getSale().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable"));
+        if (sale.getRemainingAmount() != null && sale.getRemainingAmount().signum() == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Vente soldée : ses paiements ne peuvent plus être supprimés");
+        }
+        BigDecimal paidWithoutThisOne = repository.sumMontantBySaleId(sale.getId())
+                .subtract(payment.getMontant() == null ? BigDecimal.ZERO : payment.getMontant());
+        repository.delete(payment);
+        if (sale.getSellingPrice() != null) {
+            sale.setRemainingAmount(paidWithoutThisOne.signum() == 0
+                    ? null
+                    : sale.getSellingPrice().subtract(paidWithoutThisOne));
+            saleRepository.save(sale);
+        }
     }
 
 
     @Transactional
     public Payment enregistrerPaiement(PaymentRequest request) {
 
-        // 1. Récupérer la vente
-        Sale sale = saleRepository.findById(request.saleId())
+        if (request == null || isBlank(request.saleId()) || isBlank(request.paymentCategoryId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La vente et la catégorie de paiement sont obligatoires");
+        }
+
+        // 1. Récupérer la vente en la verrouillant : deux paiements simultanés sur la
+        //    même vente sont traités l'un après l'autre (pas de double encaissement du reste).
+        Sale sale = saleRepository.findByIdForUpdate(request.saleId())
                 .orElseThrow(() ->
-                        new RuntimeException("Vente introuvable"));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable"));
+
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            Reservation reservation = reservationRepository.findById(request.reservationId())
+                    .orElseThrow(() ->
+                            new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+            if (reservation.getStatus() == null || !"ST009".equals(reservation.getStatus().getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Cette réservation n'est plus en attente de paiement");
+            }
+            if (!reservation.getCar().getId().equals(sale.getCar().getId())
+                    || !reservation.getUser().getId().equals(sale.getUser().getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La vente ne correspond pas à la réservation");
+            }
+        }
 
         // 2. Vérifier le montant
         if (request.montant() == null ||
                 request.montant().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException(
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Le montant doit être supérieur à zéro");
         }
 
@@ -94,8 +158,11 @@ private final MovementTypeRepository movementTypeRepository;
         }
 
         // 4. Vérifier que le paiement ne dépasse pas le reste
+        if (remaining == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le prix de vente n'est pas renseigné");
+        }
         if (request.montant().compareTo(remaining) > 0) {
-            throw new RuntimeException(
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Le montant dépasse le reste à payer : " + remaining);
         }
 
@@ -124,6 +191,7 @@ private final MovementTypeRepository movementTypeRepository;
 
         // 8. Créer le paiement
         Payment payment = new Payment();
+        payment.setId(String.format("PAY%03d", repository.nextIdNumber()));
 
         payment.setSale(sale);
         payment.setMontant(request.montant());
@@ -139,10 +207,17 @@ private final MovementTypeRepository movementTypeRepository;
         payment.setPaymentCategory(paymentCategory);
 
         repository.save(payment);
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            repository.flush();
+        }
 
         // 9. Mettre à jour le reste à payer
         sale.setRemainingAmount(nouveauReste);
         saleRepository.save(sale);
+
+        if (request.reservationId() != null && !request.reservationId().isBlank()) {
+            reservationService.confirmerReservation(request.reservationId());
+        }
 
         // 10. Si le paiement est intégral
             if (nouveauReste.compareTo(BigDecimal.ZERO) == 0) {
@@ -178,6 +253,10 @@ private final MovementTypeRepository movementTypeRepository;
         }
 
         return payment;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     @Transactional(readOnly = true)

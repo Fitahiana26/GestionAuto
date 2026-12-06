@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -12,10 +13,12 @@ import lombok.Setter;
 @Table(name = "expense_category")
 @Getter
 @Setter
+@Schema(description = "Catégorie de dépense")
 public class ExpenseCategory {
 
     @Id
     @Column(name = "id", length = 50)
+    @Schema(description = "Identifiant unique, généré par le serveur à la création", example = "b1f0c9a2-0000-0000-0000-000000000000")
     private String id;
 
     @Column(name = "name_category", length = 50)

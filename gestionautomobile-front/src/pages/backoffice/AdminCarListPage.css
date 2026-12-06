@@ -1,0 +1,139 @@
+.admin-cars-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-cars-header,
+.admin-cars-grid {
+  max-width: 1200px;
+  margin: 0 auto 28px;
+}
+
+.admin-cars-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+}
+
+.admin-cars-header > a,
+.admin-car-actions a {
+  color: #1f4695;
+  font-weight: 600;
+}
+
+.admin-cars-eyebrow,
+.admin-car-category {
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-cars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
+.admin-car-card {
+  padding: 22px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-car-card h2 {
+  margin: 8px 0;
+  color: #142f66;
+}
+
+.admin-car-price {
+  color: #7a6548;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.admin-car-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.admin-car-details div {
+  padding: 10px;
+  border-radius: 8px;
+  background: #f7f8fb;
+}
+
+.admin-car-details dt {
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.admin-car-details dd {
+  margin: 4px 0 0;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-car-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-car-actions button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.admin-car-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.admin-car-unavailable,
+.admin-cars-warning {
+  color: #8a5a16;
+}
+
+.admin-car-action-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #dce2ee;
+  border-radius: 10px;
+  background: #f7f8fb;
+}
+
+.admin-car-action-form input,
+.admin-car-action-form select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.admin-cars-error {
+  color: #a52e2e;
+}
+
+.admin-cars-success {
+  color: #236942;
+}

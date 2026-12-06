@@ -71,16 +71,17 @@ CREATE TABLE contact (
 );
 
 CREATE TABLE media (
-    id      VARCHAR(50) PRIMARY KEY,
-    url     VARCHAR(4096),
-    date    DATE
+    id          VARCHAR(50) PRIMARY KEY,
+    url         VARCHAR(8192),
+    date        DATE,
+    description TEXT
 );
 
 CREATE TABLE users (
     id          VARCHAR(50) PRIMARY KEY,
     name        VARCHAR(50),
     first_name  VARCHAR(50),
-    email       VARCHAR(50),
+    email       VARCHAR(50) UNIQUE,  -- toujours en minuscules
     password    VARCHAR(100),
     contact     VARCHAR(50),
     picture     VARCHAR(100),
@@ -168,7 +169,7 @@ CREATE TABLE expence (
     expence_date        DATE,
     description         VARCHAR(100),
     noticed             VARCHAR(50),
-    id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_car              VARCHAR(50) REFERENCES car(id),
     id_expense_category VARCHAR(50) NOT NULL REFERENCES expense_category(id)
 );
 

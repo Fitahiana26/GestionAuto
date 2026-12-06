@@ -1,17 +1,30 @@
-import type { AuthResponse, LoginData, RegisterData } from "../types/Auth";
-import { api, setAccessToken } from "./apiClient";
+import type { AuthResponse, AuthUser, LoginData, RegisterData } from "../types/Auth";
+import { api } from "./apiClient";
 
-export const registerUser = async (payload: RegisterData): Promise<AuthResponse> => {
+// Le token JWT arrive dans un cookie HttpOnly (Set-Cookie) : on ne le lit ni ne le stocke.
+// Le corps de la réponse contient aussi l'utilisateur, seule donnée utilisée ici.
+
+export const registerUser = async (payload: RegisterData): Promise<AuthUser> => {
   const { data } = await api.post<AuthResponse>("/auth/register", payload);
-  return data;
+  return data.user;
 };
 
+export const loginUser = async (payload: LoginData): Promise<AuthUser> => {
+  const { data } = await api.post<AuthResponse>("/auth/login", payload);
+  return data.user;
+};
 
+/** Utilisateur de la session en cours, ou null si personne n'est connecté. */
+export const fetchCurrentUser = async (): Promise<AuthUser | null> => {
+  try {
+    const { data } = await api.get<AuthUser>("/auth/me");
+    return data;
+  } catch {
+    return null;
+  }
+};
 
-export const loginUser = async (payload: LoginData) => {
-  const { data } = await api.post("/auth/login", payload);
-
-  setAccessToken(data.accessToken);
-
-  return data;
+/** Demande au serveur de supprimer le cookie de session. */
+export const logoutUser = async (): Promise<void> => {
+  await api.post("/auth/logout");
 };

@@ -13,14 +13,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class MessageService {
 
+    static final int MAX_MESSAGE_LENGTH = 2000;
+    static final int MAX_MESSAGES_PER_HOUR = 20;
+
     private final MessageRepository repository;
     private final UserRepository userRepository;
+    private final RateLimiter rateLimiter;
 
     // Récupérer tous les messages
     @Transactional(readOnly = true)
@@ -76,6 +81,14 @@ public class MessageService {
                     "Le message est obligatoire"
             );
         }
+        if (request.getMessage().trim().length() > MAX_MESSAGE_LENGTH) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le message ne peut pas dépasser " + MAX_MESSAGE_LENGTH + " caractères"
+            );
+        }
+        rateLimiter.consumeOrThrow("message:user:" + email, MAX_MESSAGES_PER_HOUR, Duration.ofHours(1),
+                "Trop de messages envoyés. Réessayez plus tard.");
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(

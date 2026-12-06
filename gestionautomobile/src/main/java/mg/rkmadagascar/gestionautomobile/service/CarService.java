@@ -10,16 +10,26 @@ import org.springframework.web.server.ResponseStatusException;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import mg.rkmadagascar.gestionautomobile.entity.Status;
 
-import java.util.List;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class CarService {
 
-    
+    private static final Set<String> CATALOG_STATUS_IDS = Set.of("ST001", "ST004", "ST008", "ST009");
+
     private final CarRepository carRepository;
     private final StatusRepository statusRepository;
+
+    @Transactional(readOnly = true)
+    public List<Car> filterForCatalog(List<Car> cars) {
+        return cars.stream()
+                .filter(car -> car.getStatus() != null
+                        && CATALOG_STATUS_IDS.contains(car.getStatus().getId()))
+                .toList();
+    }
 
     @Transactional(readOnly = true)
     public List<Car> findAll() {

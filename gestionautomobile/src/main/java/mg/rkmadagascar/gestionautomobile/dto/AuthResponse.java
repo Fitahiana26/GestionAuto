@@ -1,7 +1,15 @@
 package mg.rkmadagascar.gestionautomobile.dto;
 
-public record AuthResponse(String accessToken, String tokenType, long expiresIn, AuthUser user) {
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Schema(description = "Réponse d'authentification contenant le token JWT et l'utilisateur")
+public record AuthResponse(
+        @Schema(description = "Token JWT à envoyer dans Authorization: Bearer <token>") String accessToken,
+        @Schema(description = "Type de token", example = "Bearer") String tokenType,
+        @Schema(description = "Durée de validité du token en secondes", example = "900") long expiresIn,
+        @Schema(description = "Utilisateur authentifié") AuthUser user) {
+
+    @Schema(description = "Utilisateur authentifié")
     public record AuthUser(
             String id,
             String name,
@@ -11,5 +19,6 @@ public record AuthResponse(String accessToken, String tokenType, long expiresIn,
             String address,
             RoleInfo role) {}
 
+    @Schema(description = "Rôle de l'utilisateur (ADMIN ou CLIENT)")
     public record RoleInfo(String id, String libelle) {}
 }

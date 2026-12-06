@@ -9,6 +9,14 @@ import ReservationPage from "./pages/frontoffice/ReservationPage";
 import FaqPage from "./pages/frontoffice/FaqPage";
 import CarImportPage from "./pages/backoffice/CarImportPage";
 import DashboardPage from "./pages/backoffice/DashboardPage";
+import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
+import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
+import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
+import AdminReservationListPage from "./pages/backoffice/AdminReservationListPage";
+import AdminReservationSalePage from "./pages/backoffice/AdminReservationSalePage";
+import AdminReservationPaymentPage from "./pages/backoffice/AdminReservationPaymentPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 export default function App() {
   return (
     <Routes>
@@ -19,12 +27,18 @@ export default function App() {
       <Route path="/voitures/:id" element={<VoitureDetailPage />} />
       <Route path="/voitures" element={<VoituresPage />} />
       <Route path="/catalogue-html" element={<SiteVoituresPage />} />
-      <Route path="/messages" element={<MessagePage />} />
+      <Route path="/messages" element={<ProtectedRoute role="CLIENT"><MessagePage /></ProtectedRoute>} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/reservation" element={<ReservationPage />} />
-      <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-      <Route path="/admin/dashboard" element={<DashboardPage />} />
-      <Route path="/admin/import-voitures" element={<CarImportPage />} />
+      <Route path="/admin" element={<LoginPage adminLogin />} />
+      <Route path="/admin/dashboard" element={<ProtectedRoute role="ADMIN"><DashboardPage /></ProtectedRoute>} />
+      <Route path="/admin/voitures" element={<ProtectedRoute role="ADMIN"><AdminCarListPage /></ProtectedRoute>} />
+      <Route path="/admin/import-voitures" element={<ProtectedRoute role="ADMIN"><CarImportPage /></ProtectedRoute>} />
+      <Route path="/admin/medias/videos" element={<ProtectedRoute role="ADMIN"><VideoMediaPage /></ProtectedRoute>} />
+      <Route path="/admin/messages" element={<ProtectedRoute role="ADMIN"><AdminMessageListPage /></ProtectedRoute>} />
+      <Route path="/admin/reservations/non-confirmees" element={<ProtectedRoute role="ADMIN"><AdminReservationListPage /></ProtectedRoute>} />
+      <Route path="/admin/ventes/nouvelle" element={<ProtectedRoute role="ADMIN"><AdminReservationSalePage /></ProtectedRoute>} />
+      <Route path="/admin/paiement" element={<ProtectedRoute role="ADMIN"><AdminReservationPaymentPage /></ProtectedRoute>} />
     </Routes>
   );
 }
