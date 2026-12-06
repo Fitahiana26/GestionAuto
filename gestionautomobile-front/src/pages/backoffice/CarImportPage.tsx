@@ -1,12 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-<<<<<<< HEAD
-import { api, hasSession } from "../../services/apiClient";
-=======
 import { api } from "../../services/apiClient";
 import { getApiErrorMessage } from "../../utils/errors";
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
 
 type ImportResult = {
   imported: number;
@@ -88,19 +84,6 @@ export default function CarImportPage() {
     URL.revokeObjectURL(url);
   };
 
-<<<<<<< HEAD
-  if (!hasSession()) {
-    return (
-      <main>
-        <h1>Import de voitures</h1>
-        <p>Connectez-vous avec un compte administrateur pour importer un fichier.</p>
-        <Link to="/login?redirect=%2Fadmin%2Fimport-voitures">Se connecter</Link>
-      </main>
-    );
-  }
-
-=======
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   return (
     <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
       <p><Link to="/admin/dashboard">Retour au tableau de bord</Link></p>

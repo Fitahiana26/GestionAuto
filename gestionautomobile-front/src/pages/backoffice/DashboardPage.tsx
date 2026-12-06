@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-<<<<<<< HEAD
-import { hasSession } from "../../services/apiClient";
-=======
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
 import { getDashboardStats } from "../../services/dashboardService";
 import type { DashboardStats } from "../../types/DashboardStats";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -76,19 +72,6 @@ export default function DashboardPage() {
     };
   }, [period, reloadKey]);
 
-<<<<<<< HEAD
-  if (!hasSession()) {
-    return (
-      <main className="dashboard-page">
-        <h1>Tableau de bord</h1>
-        <p>Connectez-vous avec un compte administrateur pour consulter les statistiques.</p>
-        <Link to="/login?redirect=%2Fadmin%2Fdashboard">Se connecter</Link>
-      </main>
-    );
-  }
-
-=======
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   const cards = stats
     ? [
         { label: "Nombre total de voitures", value: stats.totalVoitures.toLocaleString("fr-FR"), tone: "blue" },

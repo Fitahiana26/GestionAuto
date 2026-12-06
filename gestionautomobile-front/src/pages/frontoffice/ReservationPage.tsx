@@ -2,13 +2,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
-<<<<<<< HEAD
-import { api, hasSession, setSessionActive } from "../../services/apiClient";
-=======
 import { api } from "../../services/apiClient";
 import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
 import { getVoitures } from "../../services/carService";
 import type { Car } from "../../types/Car";
 import "./ReservationPage.css";
@@ -35,13 +31,6 @@ function formatPrice(price: number | null): string {
 
 export default function ReservationPage() {
   const [searchParams] = useSearchParams();
-<<<<<<< HEAD
-  const [accessState, setAccessState] = useState<AccessState>(
-    () => hasSession() ? "checking" : "anonymous",
-  );
-  const [authError, setAuthError] = useState("");
-  const [authAttempt, setAuthAttempt] = useState(0);
-=======
   const { user, role, loading: authLoading } = useAuth();
   // L'accès se déduit de la session (cookie HttpOnly vérifié par le serveur via /auth/me).
   const accessState: AccessState = authLoading
@@ -51,7 +40,6 @@ export default function ReservationPage() {
       : role === "CLIENT"
         ? "ready"
         : "not-client";
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   const [cars, setCars] = useState<Car[]>([]);
   const [carsLoading, setCarsLoading] = useState(true);
   const [carsError, setCarsError] = useState("");
@@ -61,40 +49,6 @@ export default function ReservationPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-<<<<<<< HEAD
-    let active = true;
-
-    async function verifyClient() {
-      if (!hasSession()) {
-        return;
-      }
-
-      try {
-        const { data } = await api.get<CurrentUser>("/auth/me");
-        if (!active) return;
-        const role = data.role?.libelle?.trim().toUpperCase();
-        setAccessState(role === "CLIENT" ? "ready" : "not-client");
-      } catch (error: unknown) {
-        if (!active) return;
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setSessionActive(false);
-          setAccessState("anonymous");
-        } else {
-          setAuthError(getErrorMessage(error, "Impossible de vérifier votre connexion."));
-          setAccessState("error");
-        }
-      }
-    }
-
-    void verifyClient();
-    return () => {
-      active = false;
-    };
-  }, [authAttempt]);
-
-  useEffect(() => {
-=======
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
     if (accessState !== "ready") return;
     let active = true;
 
@@ -133,18 +87,8 @@ export default function ReservationPage() {
       const { data } = await api.post<ReservationCreated>("/reservations", { carId: selectedCarId });
       setReservation(data);
     } catch (error: unknown) {
-<<<<<<< HEAD
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        setSessionActive(false);
-        setAccessState("anonymous");
-      } else if (axios.isAxiosError(error) && error.response?.status === 409) {
-        setSubmitError(getErrorMessage(error,
-          "Réservation impossible : la voiture est déjà vendue ou réservée, vous avez déjà une réservation en cours pour elle, ou vous avez atteint le maximum de 3 réservations en cours."));
-      } else {
-=======
       // Un 401 est géré globalement (apiClient) : la session repasse en anonyme.
       if (!(axios.isAxiosError(error) && error.response?.status === 401)) {
->>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
         setSubmitError(getErrorMessage(error, "La réservation n’a pas pu être créée."));
       }
     } finally {
