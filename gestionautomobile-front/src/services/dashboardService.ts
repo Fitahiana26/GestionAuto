@@ -13,11 +13,11 @@ export async function getDashboardStats(month?: number, year?: number): Promise<
     (data.mois !== month || data.annee !== year)
   ) {
     throw new Error(
-      "Le backend ne confirme pas la période demandée. Redémarrez Spring Boot avec le code à jour.",
+      "Les statistiques reçues ne correspondent pas à la période demandée. Réessayez plus tard.",
     );
   }
   if (month === undefined && year === undefined && (data.mois != null || data.annee != null)) {
-    throw new Error("Le backend a renvoyé des statistiques filtrées au lieu des totaux globaux.");
+    throw new Error("Les statistiques reçues ne correspondent pas aux totaux demandés. Réessayez plus tard.");
   }
 
   return data;

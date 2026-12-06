@@ -71,6 +71,7 @@ class SecurityHardeningTests {
     private static final Pattern COOKIE_TOKEN = Pattern.compile("access_token=([^;]*)");
     /** Une IP différente par inscription : les limites par IP ne se mélangent pas entre tests. */
     private static final AtomicInteger IP_COUNTER = new AtomicInteger(1);
+    private static final AtomicInteger SALE_ID_COUNTER = new AtomicInteger(1);
 
     @Autowired private WebApplicationContext webApplicationContext;
     @Autowired private UserRepository userRepository;
@@ -464,6 +465,7 @@ class SecurityHardeningTests {
         String buyerEmail = "buyer-" + IP_COUNTER.incrementAndGet() + "@example.test";
         register(buyerEmail, "buyer-password-1");
         Sale sale = new Sale();
+        sale.setId(String.format("SAL%03d", SALE_ID_COUNTER.getAndIncrement()));
         sale.setCar(car("ST001"));
         sale.setUser(userRepository.findByEmail(buyerEmail).orElseThrow());
         sale.setSellingPrice(price);

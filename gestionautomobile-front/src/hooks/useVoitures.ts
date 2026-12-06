@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { getVoitures } from "../services/carService";
 import type { Car } from "../types/Car";
+import { getApiErrorMessage } from "../utils/errors";
 
 function getErrorMessage(error: unknown): string {
-  if (axios.isAxiosError<{ detail?: string; message?: string }>(error)) {
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? "Vérifiez que le serveur Spring Boot est démarré.";
-  }
-  return "Une erreur inattendue est survenue pendant le chargement.";
+  return getApiErrorMessage(error, "Impossible de charger les voitures pour le moment.");
 }
 
 export function useVoitures() {

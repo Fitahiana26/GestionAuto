@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+<<<<<<< HEAD
 import { hasSession } from "../../services/apiClient";
+=======
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
 import { getDashboardStats } from "../../services/dashboardService";
 import type { DashboardStats } from "../../types/DashboardStats";
+import { getApiErrorMessage } from "../../utils/errors";
 import "./DashboardPage.css";
 
 function getErrorMessage(error: unknown): string {
@@ -14,8 +18,7 @@ function getErrorMessage(error: unknown): string {
     if (error.response?.status === 403) {
       return "L’accès au tableau de bord est réservé aux administrateurs.";
     }
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? "Vérifiez que le serveur est démarré.";
+    return getApiErrorMessage(error, "Impossible de charger les statistiques pour le moment.");
   }
   if (error instanceof Error) {
     return error.message;
@@ -73,6 +76,7 @@ export default function DashboardPage() {
     };
   }, [period, reloadKey]);
 
+<<<<<<< HEAD
   if (!hasSession()) {
     return (
       <main className="dashboard-page">
@@ -83,6 +87,8 @@ export default function DashboardPage() {
     );
   }
 
+=======
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   const cards = stats
     ? [
         { label: "Nombre total de voitures", value: stats.totalVoitures.toLocaleString("fr-FR"), tone: "blue" },
@@ -112,7 +118,11 @@ export default function DashboardPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
+          <Link to="/admin/voitures">Gérer les voitures</Link>
           <Link to="/admin/import-voitures">Importer des voitures</Link>
+          <Link to="/admin/medias/videos">Ajouter une vidéo</Link>
+          <Link to="/admin/messages">Consulter les messages</Link>
+          <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
         </div>
       </header>
 

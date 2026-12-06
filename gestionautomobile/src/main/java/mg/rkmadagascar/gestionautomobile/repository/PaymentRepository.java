@@ -11,7 +11,11 @@ import java.util.List;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, String> {
 
+    @Query(value = "SELECT nextval('payment_id_seq')", nativeQuery = true)
+    long nextIdNumber();
+
     List<Payment> findBySaleId(String saleId);
+    boolean existsBySaleId(String saleId);
     List<Payment> findByPaymentStatusId(String paymentStatusId);
     List<Payment> findByPaymentCategoryId(String paymentCategoryId);
     List<Payment> findAllByOrderByDatePaymentDesc();

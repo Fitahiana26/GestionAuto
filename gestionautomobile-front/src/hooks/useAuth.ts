@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState } from "react";
 import axios from "axios";
 import type { AuthResponse, AuthUser, LoginData, RegisterData } from "../types/Auth";
@@ -21,9 +22,20 @@ export function errorMessage(err: unknown, action: "login" | "register" = "login
         ? "Vérifiez le nom, l’email et le mot de passe (8 caractères minimum)."
         : "Veuillez remplir tous les champs obligatoires.";
     }
+=======
+import { useContext } from "react";
+import { AuthContext } from "../context/authContext";
+import type { AuthContextValue } from "../context/authContext";
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth doit être utilisé à l'intérieur de <AuthProvider>.");
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   }
-  return "Une erreur est survenue.";
+  return context;
 }
+<<<<<<< HEAD
 
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -42,3 +54,5 @@ export function useAuth() {
 
   return { user, login, register, logout };
 }
+=======
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa

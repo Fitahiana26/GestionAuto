@@ -1,12 +1,20 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+<<<<<<< HEAD
 import { api, hasSession } from "../../services/apiClient";
+=======
+import { api } from "../../services/apiClient";
+import { getApiErrorMessage } from "../../utils/errors";
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
 
 type ImportResult = {
   imported: number;
   errors: { row: number; message: string }[];
 };
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // même limite que le backend (10 Mo)
+const ALLOWED_EXTENSIONS = [".csv", ".xlsx"];
 
 const CSV_TEMPLATE =
   "nom;modele;description;date_ajout;prix_achat;annee;kilometrage;couleur;numero_chassis;immatriculation;consommation;prix_vente;marque;categorie;carburant;statut\r\n";
@@ -18,9 +26,23 @@ export default function CarImportPage() {
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setFile(event.target.files?.[0] ?? null);
+    const selected = event.target.files?.[0] ?? null;
     setResult(null);
     setError("");
+    if (selected) {
+      const lowerName = selected.name.toLowerCase();
+      if (!ALLOWED_EXTENSIONS.some((extension) => lowerName.endsWith(extension))) {
+        setFile(null);
+        setError("Format non accepté : choisissez un fichier .csv ou .xlsx.");
+        return;
+      }
+      if (selected.size > MAX_FILE_BYTES) {
+        setFile(null);
+        setError("Le fichier ne doit pas dépasser 10 Mo.");
+        return;
+      }
+    }
+    setFile(selected);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -43,9 +65,10 @@ export default function CarImportPage() {
     } catch (requestError: unknown) {
       if (axios.isAxiosError(requestError)) {
         setError(
-          requestError.response?.data?.detail ??
-            requestError.response?.data?.message ??
+          getApiErrorMessage(
+            requestError,
             "L’import a échoué. Vérifiez le fichier et votre accès administrateur.",
+          ),
         );
       } else {
         setError("L’import a échoué. Réessayez.");
@@ -65,6 +88,7 @@ export default function CarImportPage() {
     URL.revokeObjectURL(url);
   };
 
+<<<<<<< HEAD
   if (!hasSession()) {
     return (
       <main>
@@ -75,6 +99,8 @@ export default function CarImportPage() {
     );
   }
 
+=======
+>>>>>>> 4beba96291be76d3a5da2818137922fe476171aa
   return (
     <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
       <p><Link to="/admin/dashboard">Retour au tableau de bord</Link></p>

@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
 import { getCarMedias, getVoiture } from "../../services/carService";
 import type { Car, CarMedia } from "../../types/Car";
+import { getApiErrorMessage } from "../../utils/errors";
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError<{ detail?: string; message?: string }>(error)) {
-    const data = error.response?.data;
-    return data?.detail ?? data?.message ?? fallback;
-  }
-  return fallback;
-}
+const getErrorMessage = getApiErrorMessage;
 
 function formatPrice(price: number | null): string {
   return price == null ? "Prix sur demande" : `${price.toLocaleString("fr-FR")} Ar`;
@@ -20,8 +14,24 @@ function formatMileage(mileage: number | null): string {
   return mileage == null ? "Non renseigné" : `${mileage.toLocaleString("fr-FR")} km`;
 }
 
-function mediaUrl(url: string): string {
-  return /^https?:\/\//i.test(url) || url.startsWith("/") ? url : `/${url}`;
+/**
+ * URL d'image sûre, ou null si elle doit être ignorée :
+ * - chemins du site (« /images/a.jpg » ou « images/a.jpg ») acceptés ;
+ * - liens externes acceptés seulement en https ;
+ * - « //hote » (protocole relatif) et tout autre schéma (javascript:, data:, http:) refusés.
+ */
+function mediaUrl(url: string): string | null {
+  const value = url.trim();
+  if (value.startsWith("//") || value.includes("\\")) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  return value.startsWith("/") ? value : `/${value}`;
 }
 
 export default function VoitureDetailPage() {
@@ -110,9 +120,10 @@ export default function VoitureDetailPage() {
   const details = detailRows.filter(
     (detail): detail is [string, string] => typeof detail[1] === "string" && detail[1].length > 0,
   );
-  const photos = media.filter(
-    (item): item is CarMedia & { url: string } => Boolean(item.url),
-  );
+  const photos = media.flatMap((item) => {
+    const src = item.url ? mediaUrl(item.url) : null;
+    return src ? [{ id: item.id, src }] : [];
+  });
 
   return (
     <main className="car-detail-page">
@@ -124,8 +135,10 @@ export default function VoitureDetailPage() {
               {photos.map((item) => (
                 <img
                   key={item.id}
-                  src={mediaUrl(item.url)}
+                  src={item.src}
                   alt={title || "Photo de la voiture"}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
                 />
               ))}
             </div>

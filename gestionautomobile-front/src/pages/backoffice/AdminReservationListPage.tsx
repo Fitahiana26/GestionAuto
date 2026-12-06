@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { Link } from "react-router-dom";
+import { getPendingReservations } from "../../services/reservationService";
+import type { Reservation } from "../../types/Reservation";
+import { getApiErrorMessage } from "../../utils/errors";
+import "./AdminReservationListPage.css";
+
+function carName(reservation: Reservation): string {
+  const car = reservation.car;
+  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+}
+
+function userName(reservation: Reservation): string {
+  const name = [reservation.user?.firstName, reservation.user?.name].filter(Boolean).join(" ");
+  return name || reservation.user?.email || "Utilisateur inconnu";
+}
+
+function formatDate(value: string | null | undefined): string {
+  if (!value) return "Non renseignée";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "Date indisponible";
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(date);
+}
+
+export default function AdminReservationListPage() {
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadReservations() {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await getPendingReservations();
+        if (active) setReservations(data);
+      } catch (requestError: unknown) {
+        if (active) {
+          setError(
+            axios.isAxiosError(requestError)
+              ? getApiErrorMessage(requestError, "Impossible de charger les réservations.")
+              : "Une erreur inattendue est survenue pendant le chargement.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadReservations();
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  return (
+    <main className="admin-reservations-page">
+      <header className="admin-reservations-header">
+        <div>
+          <p className="admin-reservations-eyebrow">Administration</p>
+          <h1>Réservations non confirmées</h1>
+          <p>Liste des réservations actuellement en attente de confirmation.</p>
+        </div>
+        <div className="admin-reservations-actions">
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
+            {loading ? "Actualisation…" : "Actualiser"}
+          </button>
+          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+        </div>
+      </header>
+
+      {loading && <p role="status">Chargement des réservations…</p>}
+      {error && <p className="admin-reservations-error" role="alert">{error}</p>}
+      {!loading && !error && reservations.length === 0 && (
+        <p className="admin-reservations-empty">Aucune réservation non confirmée.</p>
+      )}
+
+      {!loading && !error && reservations.length > 0 && (
+        <section className="admin-reservations-grid" aria-label="Liste des réservations non confirmées">
+          {reservations.map((reservation) => (
+            <article className="admin-reservation-card" key={reservation.id}>
+              <p className="admin-reservation-status">{reservation.status?.libelle || "Non confirmé"}</p>
+              <h2>{carName(reservation)}</h2>
+
+              <dl>
+                <div>
+                  <dt>Client</dt>
+                  <dd>{userName(reservation)}</dd>
+                </div>
+                {reservation.user?.email && (
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{reservation.user.email}</dd>
+                  </div>
+                )}
+                {reservation.user?.contact && (
+                  <div>
+                    <dt>Téléphone</dt>
+                    <dd>{reservation.user.contact}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Date de réservation</dt>
+                  <dd>{formatDate(reservation.reservationDate)}</dd>
+                </div>
+                <div>
+                  <dt>Date d’expiration</dt>
+                  <dd>{formatDate(reservation.expirationDate)}</dd>
+                </div>
+              </dl>
+
+              <Link to={`/voitures/${encodeURIComponent(reservation.car.id)}`}>
+                Voir la fiche de la voiture
+              </Link>
+              <Link
+                className="admin-reservation-confirm"
+                to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
+              >
+                Confirmer la réservation et créer la vente
+              </Link>
+            </article>
+          ))}
+        </section>
+      )}
+    </main>
+  );
+}

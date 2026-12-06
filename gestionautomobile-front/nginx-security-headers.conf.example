@@ -1,0 +1,27 @@
+# En-têtes de sécurité à ajouter sur le serveur web de PRODUCTION (exemple Nginx).
+# Le fichier vite.config.ts ne les applique qu'au développement et à `vite preview`.
+#
+#   server {
+#       include /chemin/vers/nginx-security-headers.conf;
+#       ...
+#   }
+
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+# CSP de l'application React : à poser dans le bloc qui sert l'application (location /),
+# PAS sur /site-voitures 3/ qui définit sa propre CSP dans une balise <meta> (scripts WebAssembly,
+# polices Google, aperçus Facebook). Nginx n'héritant pas des add_header d'un bloc parent dès qu'un
+# bloc enfant en déclare un, répétez les en-têtes ci-dessus dans chaque location.
+#
+#   location / {
+#       include /chemin/vers/nginx-security-headers.conf;
+#       add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+#       try_files $uri /index.html;
+#   }
+#   location /site-voitures%203/ {
+#       include /chemin/vers/nginx-security-headers.conf;
+#   }

@@ -71,9 +71,10 @@ CREATE TABLE contact (
 );
 
 CREATE TABLE media (
-    id      VARCHAR(50) PRIMARY KEY,
-    url     VARCHAR(4096),
-    date    DATE
+    id          VARCHAR(50) PRIMARY KEY,
+    url         VARCHAR(8192),
+    date        DATE,
+    description TEXT
 );
 
 CREATE TABLE users (
@@ -168,7 +169,7 @@ CREATE TABLE expence (
     expence_date        DATE,
     description         VARCHAR(100),
     noticed             VARCHAR(50),
-    id_car              VARCHAR(50) NOT NULL REFERENCES car(id),
+    id_car              VARCHAR(50) REFERENCES car(id),
     id_expense_category VARCHAR(50) NOT NULL REFERENCES expense_category(id)
 );
 

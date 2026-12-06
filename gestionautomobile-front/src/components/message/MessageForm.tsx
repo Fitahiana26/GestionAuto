@@ -1,6 +1,9 @@
 
 import { useState } from "react";
 import { sendMessage } from "../../services/messageService";
+import { getApiErrorMessage } from "../../utils/errors";
+
+const MAX_MESSAGE_LENGTH = 2000;
 
 export default function MessageForm() {
   const [message, setMessage] = useState("");
@@ -15,6 +18,10 @@ export default function MessageForm() {
       setError("Veuillez saisir un message.");
       return;
     }
+    if (message.trim().length > MAX_MESSAGE_LENGTH) {
+      setError(`Le message ne peut pas dépasser ${MAX_MESSAGE_LENGTH} caractères.`);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -26,8 +33,8 @@ export default function MessageForm() {
       setMessage("");
       setSuccess("Votre message a été envoyé avec succès !");
     } catch (err) {
-      setError("Impossible d'envoyer votre message. Veuillez réessayer.");
-      console.error(err);
+      // Pas de console.error(err) : l'erreur Axios embarque la configuration de la requête.
+      setError(getApiErrorMessage(err, "Impossible d'envoyer votre message. Veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -43,6 +50,7 @@ export default function MessageForm() {
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Écrivez votre message ici..."
         rows={5}
+        maxLength={MAX_MESSAGE_LENGTH}
         disabled={loading}
       />
 

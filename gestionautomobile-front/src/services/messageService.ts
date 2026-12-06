@@ -9,6 +9,12 @@ export const getMessages = async (): Promise<Message[]> => {
   return data;
 };
 
+// Récupérer les messages d'un utilisateur
+export const getMessagesByUser = async (userId: string): Promise<Message[]> => {
+  const { data } = await api.get<Message[]>(`${API_URL}/user/${encodeURIComponent(userId)}`);
+  return data;
+};
+
 // Envoyer un message
 export const sendMessage = async (message: string): Promise<Message> => {
   const { data } = await api.post<Message>(API_URL, {
