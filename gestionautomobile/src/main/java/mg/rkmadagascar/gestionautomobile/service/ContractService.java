@@ -61,6 +61,7 @@ public class ContractService {
         Document document = documentRepository.findBySaleIdAndNameAndContentType(
                 saleId, fileName, PDF_CONTENT_TYPE).orElseGet(Document::new);
         document.setSale(sale);
+        document.setUser(sale.getUser());
         document.setName(fileName);
         document.setContentType(PDF_CONTENT_TYPE);
         document.setDateDoc(LocalDate.now());

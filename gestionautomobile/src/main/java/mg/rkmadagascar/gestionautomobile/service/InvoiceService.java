@@ -84,6 +84,7 @@ public class InvoiceService {
         Document invoice = documentRepository.findBySaleIdAndNameAndContentType(
                 saleId, fileName, PDF_CONTENT_TYPE).orElseGet(Document::new);
         invoice.setSale(sale);
+        invoice.setUser(sale.getUser());
         invoice.setName(fileName);
         invoice.setContentType(PDF_CONTENT_TYPE);
         invoice.setDateDoc(LocalDate.now());
