@@ -19,7 +19,7 @@ const appCsp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "connect-src 'self'",
-  "frame-src 'self'",
+  "frame-src 'self' blob:",  // blob: = aperçu des contrats et factures PDF
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",

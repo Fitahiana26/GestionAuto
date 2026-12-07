@@ -70,7 +70,8 @@ class ContractServiceTests {
         assertEquals("sale-1", contract.saleId());
         assertEquals("contrat-vente-sale-1.pdf", contract.name());
         verify(documentRepository).save(org.mockito.ArgumentMatchers.argThat(document ->
-                new String(Base64.getDecoder().decode(document.getDocument()))
+                document.getUser() == sale.getUser()
+                        && new String(Base64.getDecoder().decode(document.getDocument()))
                         .startsWith("%PDF-")));
     }
 

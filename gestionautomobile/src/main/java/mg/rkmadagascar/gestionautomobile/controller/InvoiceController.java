@@ -11,6 +11,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.InvoiceResponse;
 import mg.rkmadagascar.gestionautomobile.service.InvoiceService;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -90,9 +91,11 @@ public class InvoiceController {
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> download(@Parameter(description = "Identifiant de la facture", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
         byte[] pdf = invoiceService.download(id);
+        String fileName = invoiceService.findById(id).name();
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"facture.pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(fileName).build().toString())
                 .body(pdf);
     }
 }

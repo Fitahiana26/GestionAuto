@@ -32,6 +32,12 @@ class InvoiceServiceTests {
     @Mock
     private SaleRepository saleRepository;
 
+    @Mock
+    private mg.rkmadagascar.gestionautomobile.repository.PaymentRepository paymentRepository;
+
+    @Mock
+    private mg.rkmadagascar.gestionautomobile.repository.EntrepriseRepository entrepriseRepository;
+
     @InjectMocks
     private InvoiceService invoiceService;
 
@@ -39,6 +45,7 @@ class InvoiceServiceTests {
     void generatesPdfAndPersistsItAsSaleDocument() throws Exception {
         Sale sale = createSale();
         when(saleRepository.findById("sale-1")).thenReturn(Optional.of(sale));
+        when(entrepriseRepository.findById("ENT001")).thenReturn(Optional.of(createEntreprise()));
         when(documentRepository.findBySaleIdAndNameAndContentType(
                 "sale-1", "facture-sale-1.pdf", "application/pdf"))
                 .thenReturn(Optional.empty());
@@ -57,29 +64,31 @@ class InvoiceServiceTests {
         assertEquals("application/pdf", invoice.contentType());
         verify(documentRepository).save(org.mockito.ArgumentMatchers.argThat(document ->
                 document.getDocument() != null
+                        && document.getUser() == sale.getUser()
                         && new String(Base64.getDecoder().decode(document.getDocument()))
                                 .startsWith("%PDF-")));
     }
 
     @Test
-    void returnsExistingInvoiceInsteadOfCreatingADuplicate() {
+    void regeneratesTheExistingInvoiceInsteadOfCreatingADuplicate() {
         Sale sale = createSale();
         Document existing = new Document();
         existing.setId("invoice-1");
         existing.setSale(sale);
         existing.setName("facture-sale-1.pdf");
         existing.setContentType("application/pdf");
-        existing.setDateDoc(LocalDate.of(2026, 12, 1));
         when(saleRepository.findById("sale-1")).thenReturn(Optional.of(sale));
+        when(entrepriseRepository.findById("ENT001")).thenReturn(Optional.of(createEntreprise()));
         when(documentRepository.findBySaleIdAndNameAndContentType(
                 "sale-1", "facture-sale-1.pdf", "application/pdf"))
                 .thenReturn(Optional.of(existing));
+        when(documentRepository.save(org.mockito.ArgumentMatchers.any(Document.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         var invoice = invoiceService.generateForSale("sale-1");
 
         assertEquals("invoice-1", invoice.id());
-        verify(documentRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(Document.class));
+        verify(documentRepository).save(existing);
     }
 
     @Test
@@ -103,6 +112,13 @@ class InvoiceServiceTests {
         when(documentRepository.findById("invoice-1")).thenReturn(Optional.of(invoice));
 
         assertArrayEquals(pdf, invoiceService.download("invoice-1"));
+    }
+
+    private mg.rkmadagascar.gestionautomobile.entity.Entreprise createEntreprise() {
+        var entreprise = new mg.rkmadagascar.gestionautomobile.entity.Entreprise();
+        entreprise.setId("ENT001");
+        entreprise.setName("Auto Test");
+        return entreprise;
     }
 
     private Sale createSale() {

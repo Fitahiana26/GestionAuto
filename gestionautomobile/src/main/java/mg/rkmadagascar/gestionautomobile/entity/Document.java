@@ -1,6 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -43,6 +44,14 @@ public class Document {
     @JoinColumn(name = "id_sale", nullable = false)
     @Schema(description = "Vente à laquelle le document est rattaché")
     private Sale sale;
+
+    // Client de la vente : renseigné par le serveur, jamais lu depuis la requête.
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_user")
+    private User user;
+
+
 
     @PrePersist
     void generateId() {

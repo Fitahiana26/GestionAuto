@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { getSalePayments } from "../../services/paymentService";
@@ -44,6 +44,29 @@ function isOverdue(sale: Sale): boolean {
   return sale.dueDate.slice(0, 10) < todayKey;
 }
 
+function saleDocumentErrorMessage(error: unknown, kind: "invoice" | "contract"): string {
+  if (!axios.isAxiosError(error)) {
+    return "Une erreur inattendue est survenue pendant la génération du document.";
+  }
+
+  const status = error.response?.status;
+  if (status === 409) {
+    return "Enregistrez d’abord les informations de l’entreprise via « Configurer l’entreprise », puis réessayez.";
+  }
+  if (status === 404) {
+    return "La vente ou le document est introuvable.";
+  }
+  if (status === 401 || status === 403) {
+    return "Votre session administrateur a expiré ou n’a pas les droits requis.";
+  }
+  if (status != null && status >= 500) {
+    const label = kind === "invoice" ? "la facture" : "le contrat";
+    return `Le serveur n’a pas généré ${label}. Vérifiez que les migrations de la base ont été appliquées et consultez les journaux du backend.`;
+  }
+
+  return getApiErrorMessage(error, "Impossible de générer ou d’afficher le document.");
+}
+
 export default function AdminSalePaymentListPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [payments, setPayments] = useState<SalePayment[]>([]);
@@ -52,33 +75,30 @@ export default function AdminSalePaymentListPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [documentAction, setDocumentAction] = useState<{ saleId: string; kind: "invoice" | "contract" } | null>(null);
   const [documentError, setDocumentError] = useState("");
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
+  const previewDialog = useRef<HTMLDialogElement>(null);
 
-  async function openSalePdf(saleId: string, kind: "invoice" | "contract") {
-    const pdfWindow = window.open("about:blank", "_blank");
-    if (!pdfWindow) {
-      setDocumentError("Autorisez les fenêtres contextuelles pour ouvrir le document.");
-      return;
-    }
+  // Ouvre la fenêtre d'aperçu et libère le PDF quand elle se ferme (ou en quittant la page).
+  useEffect(() => {
+    if (!preview) return;
+    previewDialog.current?.showModal();
+    return () => URL.revokeObjectURL(preview.url);
+  }, [preview]);
 
+  async function previewSalePdf(saleId: string, kind: "invoice" | "contract") {
     setDocumentAction({ saleId, kind });
     setDocumentError("");
     try {
-      const document = kind === "invoice"
+      const saleDocument = kind === "invoice"
         ? await generateInvoice(saleId)
         : await generateSaleContract(saleId);
       const pdf = kind === "invoice"
-        ? await downloadInvoice(document.id)
-        : await downloadSaleDocument(document.id);
+        ? await downloadInvoice(saleDocument.id)
+        : await downloadSaleDocument(saleDocument.id);
       const pdfUrl = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
-      pdfWindow.location.assign(pdfUrl);
-      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 120_000);
+      setPreview({ url: pdfUrl, name: saleDocument.name });
     } catch (requestError: unknown) {
-      pdfWindow.close();
-      setDocumentError(
-        axios.isAxiosError(requestError)
-          ? getApiErrorMessage(requestError, "Impossible de générer ou d’ouvrir le document.")
-          : "Une erreur inattendue est survenue pendant la génération du document.",
-      );
+      setDocumentError(saleDocumentErrorMessage(requestError, kind));
     } finally {
       setDocumentAction(null);
     }
@@ -216,7 +236,7 @@ export default function AdminSalePaymentListPage() {
                         <button
                           type="button"
                           disabled={documentAction !== null}
-                          onClick={() => void openSalePdf(sale.id, "invoice")}
+                          onClick={() => void previewSalePdf(sale.id, "invoice")}
                         >
                           {documentAction?.saleId === sale.id && documentAction.kind === "invoice"
                             ? "Génération…"
@@ -225,7 +245,7 @@ export default function AdminSalePaymentListPage() {
                         <button
                           type="button"
                           disabled={documentAction !== null}
-                          onClick={() => void openSalePdf(sale.id, "contract")}
+                          onClick={() => void previewSalePdf(sale.id, "contract")}
                         >
                           {documentAction?.saleId === sale.id && documentAction.kind === "contract"
                             ? "Génération…"
@@ -239,6 +259,22 @@ export default function AdminSalePaymentListPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {preview && (
+        <dialog
+          ref={previewDialog}
+          className="admin-sale-preview"
+          aria-labelledby="admin-sale-preview-title"
+          onClose={() => setPreview(null)}
+        >
+          <h2 id="admin-sale-preview-title">Vérifiez le document : {preview.name}</h2>
+          <iframe src={preview.url} title={`Aperçu de ${preview.name}`} />
+          <div className="admin-sale-preview-actions">
+            <button type="button" onClick={() => previewDialog.current?.close()}>Fermer</button>
+            <a href={preview.url} download={preview.name}>Télécharger</a>
+          </div>
+        </dialog>
       )}
     </main>
   );

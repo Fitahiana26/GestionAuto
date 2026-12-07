@@ -192,7 +192,8 @@ CREATE TABLE document (
     file_name   VARCHAR(255),
     content_type VARCHAR(100),
     date_doc    DATE,
-    id_sale     VARCHAR(50) NOT NULL REFERENCES sale(id)
+    id_sale     VARCHAR(50) NOT NULL REFERENCES sale(id),
+    id_user     VARCHAR(50) REFERENCES users(id)
 );
 
 CREATE TABLE entreprise (
