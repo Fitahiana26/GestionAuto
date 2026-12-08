@@ -1,0 +1,95 @@
+/* Charte Ride Korea partagée par voitures (1).html et videos.html */
+/* =========================================================
+   Charte graphique Ride Korea
+   Règle 60 · 30 · 10 : 60 % fonds blancs et bleu glacier,
+   30 % bleu, 10 % or.
+   ========================================================= */
+:root {
+  /* Couleurs du logo */
+  --blue: #1F4695;        /* Bleu RK : menu, boutons, liens */
+  --gold: #9C8565;        /* Or RK : badges, icônes, petits traits */
+  --grey: #B8BAB9;        /* Gris logo : bordures et séparateurs */
+  /* Couleurs complémentaires */
+  --navy: #142F66;        /* Bleu nuit : pied de page, survol, fonds foncés */
+  --glacier: #EEF2FA;     /* Bleu glacier : fonds de sections */
+  --gold-light: #C9B48E;  /* Or clair : or sur fond foncé */
+  --gold-text: #7A6548;   /* Or texte : prix et textes dorés sur blanc */
+  --ink: #1A1D23;         /* Texte : titres et paragraphes */
+  --muted: #5F6368;       /* Texte doux : textes secondaires */
+  --white: #FFFFFF;       /* Blanc : fond principal */
+  /* Petites nuances dérivées */
+  --grey-strong: #8F9291; /* bordure des champs à remplir (plus visible) */
+  --navy-soft: #BCC6DC;   /* texte secondaire sur bleu nuit */
+  --line-soft: #DCE2EE;   /* séparateurs très légers */
+
+  /* Typographie */
+  --display: "Playfair Display", Georgia, "Times New Roman", serif;  /* titres */
+  --text: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* textes */
+
+  --pad: clamp(20px, 4vw, 56px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+svg { flex: none; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Petite étiquette dorée en majuscules (comme sur la charte) */
+.eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 18px; font-size: 13px; font-weight: 700; line-height: 1.2;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text);
+}
+.eyebrow::before { content: ""; width: 36px; height: 2px; border-radius: 1px; background: var(--gold); }
+/* Petit trait doré sous les grands titres (comme sur la charte) */
+.has-rule::after {
+  content: ""; display: block; width: 64px; height: 3px; margin-top: 20px;
+  border-radius: 2px; background: var(--gold);
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px;
+  border-radius: 999px; border: 2px solid transparent;
+  font-weight: 600; font-size: 16px; line-height: 1; letter-spacing: .01em; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+  transition: transform .15s ease, background-color .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 18px rgba(31, 70, 149, .22); }
+.btn-primary:hover { background: var(--navy); }
+.btn-line { background: transparent; color: var(--blue); border-color: var(--blue); }
+.btn-line:hover { background: var(--blue); color: #fff; }
+.btn-gold { background: var(--gold-light); color: var(--navy); }
+.btn-gold:hover { background: #D9C9A9; }
+.btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; background: transparent; cursor: pointer;
+  transition: background-color .2s;
+}
+
+/* ---------- Mise en page ---------- */
+.wrap { max-width: 1280px; margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
+}

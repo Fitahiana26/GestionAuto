@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -16,14 +17,18 @@ function getErrorMessage(error: unknown): string {
     }
     return getApiErrorMessage(error, "Impossible de charger les statistiques pour le moment.");
   }
+
   if (error instanceof Error) {
     return error.message;
   }
+
   return "Une erreur inattendue est survenue pendant le chargement.";
 }
 
 function formatAmount(amount: number): string {
-  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount)} Ar`;
+  return `${new Intl.NumberFormat("fr-FR", {
+    maximumFractionDigits: 2,
+  }).format(amount)} Ar`;
 }
 
 const ICONS: Record<string, string> = {
@@ -38,8 +43,17 @@ const ICONS: Record<string, string> = {
 
 function CardIcon({ name }: { name: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={ICONS[name]} />
     </svg>
   );
@@ -56,7 +70,10 @@ export default function DashboardPage() {
     let active = true;
 
     async function loadStats() {
-      const match = period ? /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period) : null;
+      const match = period
+        ? /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period)
+        : null;
+
       if (period && !match) {
         setStats(null);
         setError("Choisissez un mois et une année valides.");
@@ -66,11 +83,14 @@ export default function DashboardPage() {
 
       const year = match ? Number(match[1]) : undefined;
       const month = match ? Number(match[2]) : undefined;
+
       setLoading(true);
       setError(null);
       setStats(null);
+
       try {
         const data = await getDashboardStats(month, year);
+
         if (active) {
           setStats(data);
         }
@@ -86,6 +106,7 @@ export default function DashboardPage() {
     }
 
     void loadStats();
+
     return () => {
       active = false;
     };
@@ -93,26 +114,49 @@ export default function DashboardPage() {
 
   const cards = stats
     ? [
-        { label: "Voitures au total", value: stats.totalVoitures.toLocaleString("fr-FR"), tone: "blue", icon: "car" },
-        { label: "Voitures disponibles", value: stats.voituresDisponibles.toLocaleString("fr-FR"), tone: "green", icon: "check" },
-        { label: "Voitures en transit", value: stats.voituresEnTransit.toLocaleString("fr-FR"), tone: "gold", icon: "truck" },
-        { label: "Total des ventes", value: stats.totalVentes.toLocaleString("fr-FR"), tone: "blue", icon: "cart" },
-        { label: "Chiffre d’affaires", value: formatAmount(stats.chiffreAffaires), tone: "blue", icon: "coin" },
-        { label: "Dépenses totales", value: formatAmount(stats.depensesTotales), tone: "red", icon: "down" },
-        { label: "Bénéfice estimé", value: formatAmount(stats.benefice), tone: stats.benefice < 0 ? "red" : "green", icon: "up" },
-      ]
+      { label: "Voitures au total", value: stats.totalVoitures.toLocaleString("fr-FR"), tone: "blue", icon: "car" },
+      { label: "Voitures disponibles", value: stats.voituresDisponibles.toLocaleString("fr-FR"), tone: "green", icon: "check" },
+      { label: "Voitures en transit", value: stats.voituresEnTransit.toLocaleString("fr-FR"), tone: "gold", icon: "truck" },
+      { label: "Total des ventes", value: stats.totalVentes.toLocaleString("fr-FR"), tone: "blue", icon: "cart" },
+      { label: "Chiffre d’affaires", value: formatAmount(stats.chiffreAffaires), tone: "blue", icon: "coin" },
+      { label: "Dépenses totales", value: formatAmount(stats.depensesTotales), tone: "red", icon: "down" },
+      { label: "Bénéfice estimé", value: formatAmount(stats.benefice), tone: stats.benefice < 0 ? "red" : "green", icon: "up" },
+    ]
     : [];
+
   const periodLabel = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
-    ? new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(
-        new Date(Number(period.slice(0, 4)), Number(period.slice(5, 7)) - 1, 1),
+    ? new Intl.DateTimeFormat("fr-FR", {
+      month: "long",
+      year: "numeric",
+    }).format(
+      new Date(
+        Number(period.slice(0, 4)),
+        Number(period.slice(5, 7)) - 1,
+        1
       )
+    )
     : "";
 
-  const percent = (part: number, total: number) => (total > 0 ? Math.min(100, (part / total) * 100) : 0);
+  const percent = (part: number, total: number) =>
+    total > 0 ? Math.min(100, (part / total) * 100) : 0;
+
   const otherCars = stats
-    ? Math.max(0, stats.totalVoitures - stats.voituresDisponibles - stats.voituresEnTransit)
+    ? Math.max(
+      0,
+      stats.totalVoitures -
+      stats.voituresDisponibles -
+      stats.voituresEnTransit
+    )
     : 0;
-  const maxMoney = stats ? Math.max(stats.chiffreAffaires, stats.depensesTotales, Math.abs(stats.benefice), 1) : 1;
+
+  const maxMoney = stats
+    ? Math.max(
+      stats.chiffreAffaires,
+      stats.depensesTotales,
+      Math.abs(stats.benefice),
+      1
+    )
+    : 1;
 
   return (
     <div className="dashboard-page">
@@ -121,31 +165,61 @@ export default function DashboardPage() {
           <h1>Tableau de bord</h1>
           <p>Vue d’ensemble du stock et des résultats financiers.</p>
         </div>
-        <div className="dashboard-toolbar">
-          <label htmlFor="dashboard-period">Période</label>
-          <input
-            id="dashboard-period"
-            type="month"
-            value={period}
-            onChange={(event) => setPeriod(event.target.value)}
-          />
-          {period && (
-            <button className="dashboard-btn" type="button" onClick={() => setPeriod("")} disabled={loading}>
-              Toutes les périodes
-            </button>
-          )}
+
+        <div className="dashboard-actions">
           <button
-            className="dashboard-btn dashboard-btn--primary"
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
             disabled={loading}
           >
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
+
+          <Link to="/admin/voitures">Gérer les voitures</Link>
+          <Link to="/admin/voitures/nouvelle">Ajouter une voiture</Link>
+          <Link to="/admin/import-voitures">Importer des voitures</Link>
+          <Link to="/admin/medias/videos">Ajouter une vidéo</Link>
+          <Link to="/admin/depenses">Gérer les dépenses</Link>
+          <Link to="/admin/depenses?ajouter=1">Ajouter une dépense</Link>
+          <Link to="/admin/messages">Consulter les messages</Link>
+          <Link to="/admin/reservations/nouvelle">Créer une réservation</Link>
+          <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
+          <Link to="/admin/reservations/avec-acompte">Réservations avec acompte</Link>
+          <Link to="/admin/ventes-paiements">Ventes et paiements</Link>
+          <Link to="/admin/entreprise">Informations du vendeur</Link>
         </div>
       </header>
 
-      {loading && <p className="dashboard-status" role="status">Chargement des statistiques…</p>}
+      <div className="dashboard-period">
+        <label htmlFor="dashboard-period">
+          Filtrer par mois et année (facultatif)
+        </label>
+
+        <input
+          id="dashboard-period"
+          type="month"
+          value={period}
+          onChange={(event) => setPeriod(event.target.value)}
+        />
+
+        {period && (
+          <button
+            className="dashboard-btn"
+            type="button"
+            onClick={() => setPeriod("")}
+            disabled={loading}
+          >
+            Toutes les périodes
+          </button>
+        )}
+      </div>
+
+      {loading && (
+        <p className="dashboard-status" role="status">
+          Chargement des statistiques…
+        </p>
+      )}
+
       {error && (
         <p className="dashboard-error" role="alert">
           {error}
@@ -164,6 +238,7 @@ export default function DashboardPage() {
                   <h2>{card.label}</h2>
                   <p>{card.value}</p>
                 </div>
+
                 <span className={`dashboard-chip dashboard-chip--${card.tone}`}>
                   <CardIcon name={card.icon} />
                 </span>
@@ -174,38 +249,114 @@ export default function DashboardPage() {
           <section className="dashboard-panels">
             <article className="dashboard-panel">
               <h2>Répartition du stock</h2>
-              <p className="dashboard-panel-sub">{periodLabel ? `Voitures ajoutées en ${periodLabel}` : "Toutes les voitures"}</p>
+
+              <p className="dashboard-panel-sub">
+                {periodLabel
+                  ? `Voitures ajoutées en ${periodLabel}`
+                  : "Toutes les voitures"}
+              </p>
+
               <ul className="dashboard-bars">
                 <li>
-                  <div><span>Disponibles</span><strong>{stats.voituresDisponibles}</strong></div>
-                  <div className="dashboard-track"><i className="is-green" style={{ width: `${percent(stats.voituresDisponibles, stats.totalVoitures)}%` }} /></div>
+                  <div>
+                    <span>Disponibles</span>
+                    <strong>{stats.voituresDisponibles}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className="is-green"
+                      style={{
+                        width: `${percent(stats.voituresDisponibles, stats.totalVoitures)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
+
                 <li>
-                  <div><span>En transit</span><strong>{stats.voituresEnTransit}</strong></div>
-                  <div className="dashboard-track"><i className="is-gold" style={{ width: `${percent(stats.voituresEnTransit, stats.totalVoitures)}%` }} /></div>
+                  <div>
+                    <span>En transit</span>
+                    <strong>{stats.voituresEnTransit}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className="is-gold"
+                      style={{
+                        width: `${percent(stats.voituresEnTransit, stats.totalVoitures)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
+
                 <li>
-                  <div><span>Autres statuts</span><strong>{otherCars}</strong></div>
-                  <div className="dashboard-track"><i className="is-blue" style={{ width: `${percent(otherCars, stats.totalVoitures)}%` }} /></div>
+                  <div>
+                    <span>Autres statuts</span>
+                    <strong>{otherCars}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className="is-blue"
+                      style={{
+                        width: `${percent(otherCars, stats.totalVoitures)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
               </ul>
             </article>
 
             <article className="dashboard-panel">
               <h2>Résultats financiers</h2>
-              <p className="dashboard-panel-sub">{periodLabel ? `Ventes de ${periodLabel}` : "Toutes les ventes"}</p>
+
+              <p className="dashboard-panel-sub">
+                {periodLabel
+                  ? `Ventes de ${periodLabel}`
+                  : "Toutes les ventes"}
+              </p>
+
               <ul className="dashboard-bars">
                 <li>
-                  <div><span>Chiffre d’affaires</span><strong>{formatAmount(stats.chiffreAffaires)}</strong></div>
-                  <div className="dashboard-track"><i className="is-blue" style={{ width: `${percent(stats.chiffreAffaires, maxMoney)}%` }} /></div>
+                  <div>
+                    <span>Chiffre d’affaires</span>
+                    <strong>{formatAmount(stats.chiffreAffaires)}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className="is-blue"
+                      style={{
+                        width: `${percent(stats.chiffreAffaires, maxMoney)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
+
                 <li>
-                  <div><span>Dépenses</span><strong>{formatAmount(stats.depensesTotales)}</strong></div>
-                  <div className="dashboard-track"><i className="is-red" style={{ width: `${percent(stats.depensesTotales, maxMoney)}%` }} /></div>
+                  <div>
+                    <span>Dépenses</span>
+                    <strong>{formatAmount(stats.depensesTotales)}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className="is-red"
+                      style={{
+                        width: `${percent(stats.depensesTotales, maxMoney)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
+
                 <li>
-                  <div><span>Bénéfice</span><strong>{formatAmount(stats.benefice)}</strong></div>
-                  <div className="dashboard-track"><i className={stats.benefice < 0 ? "is-red" : "is-green"} style={{ width: `${percent(Math.abs(stats.benefice), maxMoney)}%` }} /></div>
+                  <div>
+                    <span>Bénéfice</span>
+                    <strong>{formatAmount(stats.benefice)}</strong>
+                  </div>
+                  <div className="dashboard-track">
+                    <i
+                      className={stats.benefice < 0 ? "is-red" : "is-green"}
+                      style={{
+                        width: `${percent(Math.abs(stats.benefice), maxMoney)}%`,
+                      }}
+                    />
+                  </div>
                 </li>
               </ul>
             </article>

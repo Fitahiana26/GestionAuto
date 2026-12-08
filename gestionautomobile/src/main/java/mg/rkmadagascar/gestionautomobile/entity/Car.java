@@ -47,6 +47,9 @@ public class Car {
     @Schema(description = "Année de mise en circulation", example = "2019")
     private Integer years;
 
+    @Column(name = "puissance", length = 50)
+    private String puissance;
+
     @Column(name = "mileage", precision = 15, scale = 2)
     @Schema(description = "Kilométrage", example = "85000")
     private BigDecimal mileage;

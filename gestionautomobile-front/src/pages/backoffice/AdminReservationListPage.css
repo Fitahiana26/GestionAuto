@@ -171,3 +171,16 @@
     flex-direction: column;
   }
 }
+
+.admin-reservation-card > a.admin-reservation-pay-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  text-decoration: none;
+}

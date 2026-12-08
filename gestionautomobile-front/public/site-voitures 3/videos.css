@@ -1,0 +1,67 @@
+/* ---------- Vidéos ---------- */
+.sell { position: relative; overflow: hidden; padding: 112px var(--pad); background: var(--blue); color: #fff; }
+.sell-mark {
+  position: absolute; left: -6%; bottom: -22%; width: min(760px, 95vw); height: auto;
+  fill: #fff; opacity: .06; pointer-events: none;
+}
+.sell-title {
+  margin: 0; font-family: var(--display); font-weight: 700;
+  font-size: clamp(40px, 5vw, 64px); line-height: 1.02; letter-spacing: -.015em;
+}
+.sell-title.has-rule::after { background: var(--gold-light); }
+.sell-text { margin: 22px 0 0; max-width: 26em; font-size: 19px; color: rgba(255, 255, 255, .88); }
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+.video-card {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 18px 48px rgba(10, 24, 56, .28);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.video-card:hover, .video-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 56px rgba(10, 24, 56, .38);
+}
+.video-card:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; }
+.video-card__preview {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  place-items: center;
+  background: linear-gradient(135deg, #142f66, #1f4695 58%, #9c8565);
+}
+.video-card__preview iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+.video-card__play {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  color: var(--blue);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .28);
+}
+.video-card__play svg { width: 25px; height: 25px; margin-left: 4px; }
+.video-card__details { padding: 18px 20px 20px; }
+.video-card__details strong { display: block; font-size: 18px; }
+.video-card__details time { display: block; margin-top: 6px; color: #656b75; font-size: 14px; }
+.media-status { margin: 28px 0 0; color: rgba(255, 255, 255, .88); }
+.media-error { margin: 20px 0 0; color: #ffe0e0; }
+.media-empty { margin: 28px 0 0; color: #fff; }
+.video-more { margin: 40px 0 0; text-align: center; }

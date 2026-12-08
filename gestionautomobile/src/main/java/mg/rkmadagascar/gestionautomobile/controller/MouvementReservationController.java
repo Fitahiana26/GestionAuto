@@ -44,7 +44,7 @@ public class MouvementReservationController {
             @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
     })
     @GetMapping("/{id}")
-    public MouvementReservation getById(@Parameter(description = "Identifiant du mouvement de réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
+    public MouvementReservation getById(@Parameter(description = "Identifiant du mouvement de réservation", example = "MR001") @PathVariable String id) {
         return service.findById(id);
     }
 
@@ -69,7 +69,7 @@ public class MouvementReservationController {
             @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
     })
     @PutMapping("/{id}")
-    public MouvementReservation update(@Parameter(description = "Identifiant du mouvement de réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody MouvementReservation entity) {
+    public MouvementReservation update(@Parameter(description = "Identifiant du mouvement de réservation", example = "MR001") @PathVariable String id, @RequestBody MouvementReservation entity) {
         return service.update(id, entity);
     }
 
@@ -82,7 +82,7 @@ public class MouvementReservationController {
             @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant du mouvement de réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
+    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant du mouvement de réservation", example = "MR001") @PathVariable String id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

@@ -8,10 +8,20 @@ export interface Sale {
   dueDate: string;
   dateOfSale: string;
   car: Car;
-  user: ReservationUser;
+  user: ReservationUser | null;
 }
 
 export interface PaymentCategory {
   id: string;
+  paymentCategory: string;
+}
+
+export interface SalePayment {
+  paymentId: string;
+  saleId: string;
+  montant: number | null;
+  datePayment: string | null;
+  referencePayment: string | null;
+  paymentStatus: string;
   paymentCategory: string;
 }

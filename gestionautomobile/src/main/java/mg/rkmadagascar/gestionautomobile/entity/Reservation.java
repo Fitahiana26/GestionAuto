@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -51,9 +50,10 @@ public class Reservation {
     private User user;
 
     @PrePersist
-    void generateId() {
-        if (id == null) {
-            id = UUID.randomUUID().toString();
+    void validateId() {
+        if (id == null || !id.matches("RES\\d+")) {
+            throw new IllegalStateException(
+                    "Une nouvelle réservation doit avoir un identifiant RES généré par le service");
         }
     }
 }

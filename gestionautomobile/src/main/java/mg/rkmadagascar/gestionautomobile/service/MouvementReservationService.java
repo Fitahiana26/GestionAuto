@@ -29,7 +29,7 @@ public class MouvementReservationService {
 
     @Transactional
     public MouvementReservation create(MouvementReservation entity) {
-        entity.setId(null);
+        entity.setId(String.format("MR%03d", repository.nextIdNumber()));
         return repository.save(entity);
     }
 

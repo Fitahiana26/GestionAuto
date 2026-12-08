@@ -131,6 +131,9 @@ public class UserService {
     }
 
     private User saveUser(User user) {
+        if (user.getId() == null) {
+            user.setId(String.format("USR%03d", repository.nextIdNumber()));
+        }
         try {
             return repository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {

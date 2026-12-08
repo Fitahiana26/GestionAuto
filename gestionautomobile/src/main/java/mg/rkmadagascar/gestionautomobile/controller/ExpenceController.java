@@ -13,6 +13,7 @@ import mg.rkmadagascar.gestionautomobile.service.ExpenceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -31,26 +32,47 @@ public class ExpenceController {
     @Operation(summary = "Rechercher des dépenses",
             description = "Retourne les dépenses correspondant aux filtres fournis ; tous les filtres sont optionnels et se cumulent. Réservé aux administrateurs.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Dépenses correspondant aux filtres"),
+            @ApiResponse(responseCode = "200", description = "Dépenses retournées"),
             @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
-@GetMapping
-public List<Expence> findByFilters(
-        @Parameter(description = "Identifiant de la dépense") @RequestParam(required = false) String id,
-        @Parameter(description = "Montant exact", example = "150000") @RequestParam(required = false) BigDecimal amount,
-        @Parameter(description = "Date de début (AAAA-MM-JJ)", example = "2025-01-01") @RequestParam(required = false) LocalDate dateStart,
-        @Parameter(description = "Date de fin (AAAA-MM-JJ)", example = "2025-12-31") @RequestParam(required = false) LocalDate dateEnd,
-        @Parameter(description = "Texte contenu dans la description") @RequestParam(required = false) String description,
-        @Parameter(description = "Remarque associée") @RequestParam(required = false) String noticed,
-        @Parameter(description = "Identifiant du véhicule") @RequestParam(required = false) String idCar,
-        @Parameter(description = "Identifiant de la catégorie de dépense") @RequestParam(required = false) String idExpenseCategory
-) {
-    return service.findByFilters(
-            id, amount, dateStart, dateEnd,
-            description, noticed, idCar, idExpenseCategory
-    );
-}
+    @GetMapping
+    public List<Expence> findByFilters(
+            @Parameter(description = "Identifiant de la dépense") @RequestParam(required = false) String id,
+            @Parameter(description = "Montant exact", example = "150000") @RequestParam(required = false) BigDecimal amount,
+            @Parameter(description = "Date de début (AAAA-MM-JJ)", example = "2025-01-01") @RequestParam(required = false) LocalDate dateStart,
+            @Parameter(description = "Date de fin (AAAA-MM-JJ)", example = "2025-12-31") @RequestParam(required = false) LocalDate dateEnd,
+            @Parameter(description = "Texte contenu dans la description") @RequestParam(required = false) String description,
+            @Parameter(description = "Remarque associée") @RequestParam(required = false) String noticed,
+            @Parameter(description = "Identifiant du véhicule") @RequestParam(required = false) String idCar,
+            @Parameter(description = "Identifiant de la catégorie de dépense") @RequestParam(required = false) String idExpenseCategory
+    ) {
+        id = normalize(id);
+        description = normalize(description);
+        noticed = normalize(noticed);
+        idCar = normalize(idCar);
+        idExpenseCategory = normalize(idExpenseCategory);
+
+        if (id == null
+                && amount == null
+                && dateStart == null
+                && dateEnd == null
+                && description == null
+                && noticed == null
+                && idCar == null
+                && idExpenseCategory == null) {
+            return service.findAll();
+        }
+
+        return service.findByFilters(
+                id, amount, dateStart, dateEnd,
+                description, noticed, idCar, idExpenseCategory
+        );
+    }
+
+    private String normalize(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
+    }
 
 
     @Operation(summary = "Consulter une dépense",
@@ -108,7 +130,6 @@ public List<Expence> findByFilters(
         return service.create(request);
     }
 
-    //cout total d'un depense par voiture
     @Operation(summary = "Total des dépenses par véhicule",
             description = "Retourne, pour chaque véhicule, le coût total de ses dépenses. Réservé aux administrateurs.")
     @ApiResponses({
@@ -117,7 +138,7 @@ public List<Expence> findByFilters(
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @GetMapping("/total-by-car")
-public List<ExpenseCarTotal> getTotalExpenseByCar() {
-    return service.getTotalExpenseByCar();
-}
+    public List<ExpenseCarTotal> getTotalExpenseByCar() {
+        return service.getTotalExpenseByCar();
+    }
 }

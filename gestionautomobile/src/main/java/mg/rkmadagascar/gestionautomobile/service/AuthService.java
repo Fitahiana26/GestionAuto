@@ -143,6 +143,7 @@ public class AuthService {
 
     /** L'index unique sur l'email tranche les inscriptions simultanées : la seconde reçoit 409. */
     private User saveNewUser(User user) {
+        user.setId(String.format("USR%03d", userRepository.nextIdNumber()));
         try {
             return userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {

@@ -1,0 +1,246 @@
+.admin-sale-payments-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-sale-payments-header,
+.admin-sale-payments-status,
+.admin-sale-payments-error,
+.admin-sale-payments-empty,
+.admin-sale-payments-table-wrap {
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-sale-payments-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-sale-payments-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-sale-payments-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-sale-payments-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-sale-payments-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-sale-payments-actions button,
+.admin-sale-payments-actions a {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-sale-payments-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-sale-payments-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-sale-payments-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-sale-payments-table th,
+.admin-sale-payments-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e8ebf2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-sale-payments-table th {
+  color: #142f66;
+  background: #f7f8fb;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.admin-sale-payments-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-sale-payments-table td span {
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.admin-sale-payment-details summary {
+  color: #1f4695;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-sale-payment-lines {
+  display: grid;
+  min-width: 240px;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.admin-sale-payment-lines article {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f7f8fb;
+}
+
+.admin-sale-payment-lines strong {
+  color: #142f66;
+}
+
+.admin-sale-document-actions {
+  display: grid;
+  min-width: 100px;
+  gap: 8px;
+}
+
+.admin-sale-document-actions button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #1f4695;
+  border-radius: 7px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-sale-document-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-sale-payments-error {
+  color: #a52e2e;
+}
+
+.admin-sale-preview {
+  box-sizing: border-box;
+  width: min(900px, 94vw);
+  height: 92vh;
+  padding: 20px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.admin-sale-preview[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-sale-preview::backdrop {
+  background: rgba(20, 29, 48, 0.6);
+}
+
+.admin-sale-preview h2 {
+  margin: 0;
+  color: #142f66;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.admin-sale-preview iframe {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px solid #dce2ee;
+}
+
+.admin-sale-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.admin-sale-preview-actions button,
+.admin-sale-preview-actions a {
+  padding: 10px 18px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f4695;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-sale-preview-actions a {
+  background: #1f4695;
+  color: #fff;
+}
+
+.admin-sale-payments-empty {
+  padding: 24px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .admin-sale-payments-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.admin-sale-payments-table tr.admin-sale-overdue td {
+  background: #fdecec;
+}
+
+.admin-sale-payments-table tr.admin-sale-overdue td.admin-sale-due,
+.admin-sale-payments-table tr.admin-sale-overdue td.admin-sale-due span {
+  color: #c0201b;
+  font-weight: 700;
+}

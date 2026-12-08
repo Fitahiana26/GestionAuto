@@ -36,7 +36,7 @@ public class AdminCarController {
     })
     @GetMapping
     public List<Car> getAll() {
-        return service.findAll();
+        return service.filterForCatalog(service.findAll());
     }
 
     @Operation(summary = "Consulter la fiche complète d'un véhicule",

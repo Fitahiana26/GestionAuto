@@ -78,6 +78,13 @@ public Car updateStatus(String carId, String statusId) {
     return carRepository.save(car);
 }
 
+    @Transactional
+    public Car updatePower(String carId, String puissance) {
+        Car car = findById(carId);
+        car.setPuissance(puissance == null || puissance.isBlank() ? null : puissance.trim());
+        return carRepository.save(car);
+    }
+
 
 public List<Car> searchCars(
         String keyword,

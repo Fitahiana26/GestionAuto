@@ -1,0 +1,130 @@
+.admin-reservation-form-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-reservation-form-header,
+.admin-reservation-form,
+.admin-reservation-form-status,
+.admin-reservation-form-error,
+.admin-reservation-form-success,
+.admin-reservation-form-notice {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-reservation-form-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-reservation-form-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-reservation-form-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-reservation-form-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-reservation-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-reservation-form-actions a,
+.admin-reservation-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-reservation-form {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-reservation-form label {
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-reservation-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-reservation-form button {
+  margin-top: 6px;
+}
+
+.admin-reservation-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-reservation-form-error {
+  color: #a52e2e;
+}
+
+.admin-reservation-form-success {
+  color: #236942;
+}
+
+.admin-reservation-form-notice {
+  padding: 18px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .admin-reservation-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

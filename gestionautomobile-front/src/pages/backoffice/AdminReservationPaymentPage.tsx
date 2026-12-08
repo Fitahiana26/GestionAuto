@@ -36,8 +36,8 @@ export default function AdminReservationPaymentPage() {
     let active = true;
 
     async function loadPaymentData() {
-      if (!saleId || !reservationId) {
-        setError("Vente ou réservation manquante. Reprenez le processus depuis la liste des réservations.");
+      if (!saleId) {
+        setError("Vente manquante. Reprenez le processus depuis la liste des réservations.");
         setLoading(false);
         return;
       }
@@ -69,8 +69,9 @@ export default function AdminReservationPaymentPage() {
     return () => {
       active = false;
     };
-  }, [saleId, reservationId]);
+  }, [saleId]);
 
+  const isDeposit = Boolean(reservationId);
   const remaining = sale ? sale.remainingAmount ?? sale.sellingPrice : 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -91,7 +92,7 @@ export default function AdminReservationPaymentPage() {
     try {
       await recordReservationDeposit({
         saleId,
-        reservationId,
+        reservationId: reservationId || undefined,
         montant: parsedAmount,
         referencePayment: reference.trim(),
         paymentCategoryId: categoryId,
@@ -100,7 +101,7 @@ export default function AdminReservationPaymentPage() {
     } catch (requestError: unknown) {
       setError(
         axios.isAxiosError(requestError)
-          ? getApiErrorMessage(requestError, "Impossible d’enregistrer l’acompte.")
+          ? getApiErrorMessage(requestError, isDeposit ? "Impossible d’enregistrer l’acompte." : "Impossible d’enregistrer le paiement.")
           : "Une erreur inattendue est survenue pendant l’enregistrement.",
       );
     } finally {
@@ -112,17 +113,21 @@ export default function AdminReservationPaymentPage() {
     <main className="admin-reservation-payment-page">
       <header>
         <p className="admin-reservation-payment-eyebrow">Administration · Paiement</p>
-        <h1>Enregistrer l’acompte</h1>
-        <p>La réservation sera confirmée uniquement après l’enregistrement réussi de ce paiement.</p>
+        <h1>{isDeposit ? "Enregistrer l’acompte" : "Payer"}</h1>
+        <p>
+          {isDeposit
+            ? "La réservation sera confirmée uniquement après l’enregistrement réussi de ce paiement."
+            : "Enregistrez un paiement sur le solde de cette vente."}
+        </p>
       </header>
 
       {loading && <p role="status">Chargement des informations de vente…</p>}
       {error && <p className="admin-reservation-payment-error" role="alert">{error}</p>}
       {success && (
         <section className="admin-reservation-payment-success" role="status">
-          <h2>Acompte enregistré</h2>
-          <p>Le paiement a été enregistré et la réservation est maintenant confirmée.</p>
-          <Link to="/admin/reservations/non-confirmees">Retour aux réservations</Link>
+          <h2>{isDeposit ? "Acompte enregistré" : "Paiement enregistré"}</h2>
+          <p>{isDeposit ? "Le paiement a été enregistré et la réservation est maintenant confirmée." : "Le paiement a été enregistré."}</p>
+          <Link to={isDeposit ? "/admin/reservations/non-confirmees" : "/admin/reservations/avec-acompte"}>Retour aux réservations</Link>
         </section>
       )}
 
@@ -130,12 +135,12 @@ export default function AdminReservationPaymentPage() {
         <form className="admin-reservation-payment-form" onSubmit={handleSubmit}>
           <dl>
             <div><dt>Voiture</dt><dd>{carName(sale)}</dd></div>
-            <div><dt>Client</dt><dd>{[sale.user.firstName, sale.user.name].filter(Boolean).join(" ") || sale.user.email}</dd></div>
+            <div><dt>Client</dt><dd>{[sale.user?.firstName, sale.user?.name].filter(Boolean).join(" ") || sale.user?.email}</dd></div>
             <div><dt>Prix de vente</dt><dd>{formatAmount(sale.sellingPrice)}</dd></div>
             <div><dt>Solde à payer</dt><dd>{formatAmount(remaining)}</dd></div>
           </dl>
 
-          <label htmlFor="deposit-amount">Montant de l’acompte (Ar)</label>
+          <label htmlFor="deposit-amount">{isDeposit ? "Montant de l’acompte (Ar)" : "Montant du paiement (Ar)"}</label>
           <input
             id="deposit-amount"
             type="number"
@@ -174,7 +179,7 @@ export default function AdminReservationPaymentPage() {
           />
 
           <button type="submit" disabled={submitting || categories.length === 0}>
-            {submitting ? "Enregistrement…" : "Enregistrer l’acompte et confirmer"}
+            {submitting ? "Enregistrement…" : isDeposit ? "Enregistrer l’acompte et confirmer" : "Payer"}
           </button>
         </form>
       )}

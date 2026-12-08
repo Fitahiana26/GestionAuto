@@ -62,6 +62,7 @@ public class DocumentService {
         Sale sale = requireSale(saleId);
         Document document = new Document();
         document.setSale(sale);
+        document.setUser(sale.getUser());
         applyContent(document, name, contentType, contentBase64);
         return repository.save(document);
     }
@@ -71,7 +72,9 @@ public class DocumentService {
     public Document update(String id, Document entity) {
         Document document = findById(id);
         if (entity.getSale() != null && entity.getSale().getId() != null) {
-            document.setSale(requireSale(entity.getSale().getId()));
+            Sale sale = requireSale(entity.getSale().getId());
+            document.setSale(sale);
+            document.setUser(sale.getUser());
         }
         applyContent(
                 document,
