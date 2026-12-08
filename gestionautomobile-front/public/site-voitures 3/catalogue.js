@@ -714,82 +714,6 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 4500);
   }
 
-  function decodeMediaUrl(value) {
-    if (typeof value !== "string" || !value.trim()) return null;
-    var decoded = value.trim();
-
-    try {
-      if (!/^https?:\/\//i.test(decoded)) {
-        decoded = decoded.replace(/^data:[^,]*;base64,/i, "")
-          .replace(/-/g, "+")
-          .replace(/_/g, "/")
-          .replace(/\s/g, "");
-        while (decoded.length % 4) decoded += "=";
-
-        var binary = window.atob(decoded);
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        decoded = new TextDecoder("utf-8").decode(bytes).trim();
-      }
-
-      var url = new URL(decoded);
-      var allowedHosts = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"];
-      if (url.protocol !== "https:" || allowedHosts.indexOf(url.hostname.toLowerCase()) < 0) return null;
-      return url.href;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function mediaDateLabel(value) {
-    if (!value) return "Date non renseignée";
-    var date = new Date(value + "T00:00:00");
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString("fr-FR");
-  }
-
-  function loadMedia() {
-    fetch("/api/medias")
-      .then(function (response) {
-        if (!response.ok) throw new Error("GET /api/medias — HTTP " + response.status);
-        return response.json();
-      })
-      .then(function (media) {
-        if (!Array.isArray(media)) throw new Error("La réponse de l’API Media n’est pas une liste.");
-
-        var invalidLinks = 0;
-        var videos = media.map(function (item) {
-          var url = decodeMediaUrl(item.url);
-          if (!url) invalidLinks++;
-          return { id: String(item.id || ""), url: url, date: item.date || "" };
-        }).filter(function (item) { return item.url; });
-
-        $("video-grid").innerHTML = videos.map(function (video) {
-          var embed = "https://www.facebook.com/plugins/video.php?" +
-            new URLSearchParams({ href: video.url, show_text: "false" }).toString();
-          var dateLabel = mediaDateLabel(video.date);
-          return '<a class="video-card" href="' + esc(video.url) + '" target="_top" aria-label="Regarder cette vidéo sur Facebook">' +
-            '<div class="video-card__preview">' +
-            '<iframe src="' + esc(embed) + '" title="Aperçu vidéo Facebook" loading="lazy" tabindex="-1" aria-hidden="true" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-            '<span class="video-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
-            '</div><div class="video-card__details"><strong>Vidéo Facebook</strong>' +
-            '<time datetime="' + esc(video.date) + '">' + esc(dateLabel) + "</time></div></a>";
-        }).join("");
-
-        $("media-loading").hidden = true;
-        $("media-empty").hidden = videos.length > 0;
-        $("media-error").hidden = invalidLinks === 0;
-        if (invalidLinks > 0) {
-          $("media-error").textContent = invalidLinks + " lien(s) vidéo ignoré(s) : URL Base64 invalide ou non Facebook.";
-        }
-      })
-      .catch(function (error) {
-        $("media-loading").hidden = true;
-        $("media-error").textContent = "Impossible de charger les vidéos : " + error.message;
-        $("media-error").hidden = false;
-        $("media-empty").hidden = true;
-      });
-  }
-
   function confetti(x, y, colors) {
     if (reduce) return;
     var cv = document.createElement("canvas"), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -906,5 +830,5 @@
   $("year").textContent = new Date().getFullYear();
   updateTray();
   loadCatalog();
-  loadMedia();
+  RKVideos.load({ limit: 6 });
 })();
