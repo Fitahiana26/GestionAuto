@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import { getPendingReservations } from "../../services/reservationService";
+import { expireReservation, getPendingReservations } from "../../services/reservationService";
 import type { Reservation } from "../../types/Reservation";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationListPage.css";
@@ -28,6 +28,25 @@ export default function AdminReservationListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [expiringId, setExpiringId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [actionSuccess, setActionSuccess] = useState("");
+
+  async function handleExpire(reservation: Reservation) {
+    if (!window.confirm(`Expirer la réservation ${reservation.id} (${carName(reservation)}) ?`)) return;
+    setExpiringId(reservation.id);
+    setActionError("");
+    setActionSuccess("");
+    try {
+      await expireReservation(reservation.id);
+      setActionSuccess(`La réservation ${reservation.id} a été expirée.`);
+      setReloadKey((key) => key + 1);
+    } catch (requestError: unknown) {
+      setActionError(getApiErrorMessage(requestError, "Impossible d’expirer la réservation."));
+    } finally {
+      setExpiringId(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -76,6 +95,8 @@ export default function AdminReservationListPage() {
 
       {loading && <p role="status">Chargement des réservations…</p>}
       {error && <p className="admin-reservations-error" role="alert">{error}</p>}
+      {actionError && <p className="admin-reservations-error" role="alert">{actionError}</p>}
+      {actionSuccess && <p className="admin-reservations-success" role="status">{actionSuccess}</p>}
       {!loading && !error && reservations.length === 0 && (
         <p className="admin-reservations-empty">Aucune réservation non confirmée.</p>
       )}
@@ -83,8 +104,13 @@ export default function AdminReservationListPage() {
       {!loading && !error && reservations.length > 0 && (
         <section className="admin-reservations-grid" aria-label="Liste des réservations non confirmées">
           {reservations.map((reservation) => (
-            <article className="admin-reservation-card" key={reservation.id}>
-              <p className="admin-reservation-status">{reservation.status?.libelle || "Non confirmé"}</p>
+            <article
+              className={`admin-reservation-card${reservation.expired ? " admin-reservation-card--expired" : ""}`}
+              key={reservation.id}
+            >
+              <p className="admin-reservation-status">
+                {reservation.expired ? "Expirée" : reservation.status?.libelle || "Non confirmé"}
+              </p>
               <h2>{carName(reservation)}</h2>
 
               <dl>
@@ -117,12 +143,28 @@ export default function AdminReservationListPage() {
               <Link to={`/voitures/${encodeURIComponent(reservation.car.id)}`}>
                 Voir la fiche de la voiture
               </Link>
-              <Link
-                className="admin-reservation-confirm"
-                to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
-              >
-                Confirmer la réservation et créer la vente
-              </Link>
+              {reservation.expired ? (
+                <>
+                  <p className="admin-reservation-expired-note">
+                    La date d’expiration est dépassée : cette réservation ne peut plus être confirmée.
+                  </p>
+                  <button
+                    type="button"
+                    className="admin-reservation-expire"
+                    onClick={() => void handleExpire(reservation)}
+                    disabled={expiringId !== null}
+                  >
+                    {expiringId === reservation.id ? "Expiration…" : "Expirer la réservation"}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  className="admin-reservation-confirm"
+                  to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
+                >
+                  Confirmer la réservation et créer la vente
+                </Link>
+              )}
             </article>
           ))}
         </section>

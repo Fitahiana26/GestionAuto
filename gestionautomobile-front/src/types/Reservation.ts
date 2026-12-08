@@ -17,6 +17,8 @@ export interface Reservation {
   id: string;
   reservationDate: string;
   expirationDate?: string | null;
+  /** Calculé par le serveur : la date d'expiration est dépassée. */
+  expired?: boolean;
   car: Car;
   status: ReservationStatus;
   user: ReservationUser;

@@ -6,6 +6,11 @@ export async function getPendingReservations(): Promise<Reservation[]> {
   return data;
 }
 
+export async function expireReservation(id: string): Promise<Reservation> {
+  const { data } = await api.put<Reservation>(`/reservations/${encodeURIComponent(id)}/expirer`);
+  return data;
+}
+
 export async function getReservationsWithDeposit(): Promise<Reservation[]> {
   const { data } = await api.get<Reservation[]>("/reservations/confirmees");
   return data;

@@ -1,7 +1,9 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import lombok.Getter;
@@ -48,6 +50,27 @@ public class Reservation {
     @JoinColumn(name = "id_user", nullable = false)
     @Schema(description = "Utilisateur ayant effectué la réservation")
     private User user;
+
+    /** Durée de validité d'une réservation en attente, en jours. */
+    public static final int VALIDITY_DAYS = 7;
+
+    /**
+     * Date d'expiration effective : expirationDate, ou reservationDate + VALIDITY_DAYS
+     * pour les anciennes réservations enregistrées sans date d'expiration.
+     */
+    @JsonIgnore
+    public LocalDate getEffectiveExpirationDate() {
+        if (expirationDate != null) return expirationDate;
+        return reservationDate == null ? null : reservationDate.plusDays(VALIDITY_DAYS);
+    }
+
+    /** Vrai si la date d'expiration est passée (calculé, non stocké). */
+    @JsonProperty(value = "expired", access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "Vrai si la date d'expiration est dépassée", accessMode = Schema.AccessMode.READ_ONLY)
+    public boolean isExpired() {
+        LocalDate effective = getEffectiveExpirationDate();
+        return effective != null && effective.isBefore(LocalDate.now());
+    }
 
     @PrePersist
     void validateId() {

@@ -108,7 +108,13 @@ export default function AdminReservationSalePage() {
       {loading && <p role="status">Chargement de la réservation…</p>}
       {error && <p className="admin-reservation-sale-error" role="alert">{error}</p>}
 
-      {reservation && !loading && (
+      {reservation?.expired && !loading && (
+        <p className="admin-reservation-sale-error" role="alert">
+          Cette réservation a expiré : elle ne peut plus être confirmée ni donner lieu à une vente.
+        </p>
+      )}
+
+      {reservation && !reservation.expired && !loading && (
         <form className="admin-reservation-sale-form" onSubmit={handleSubmit}>
           <div className="admin-reservation-sale-summary">
             <h2>{carName(reservation)}</h2>

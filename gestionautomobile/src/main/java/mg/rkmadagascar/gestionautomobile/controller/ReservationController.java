@@ -202,4 +202,21 @@ public ResponseEntity<Reservation> annulerReservation(
 
     return ResponseEntity.ok(reservation);
 }
+
+    @Operation(summary = "Expirer une réservation",
+            description = "Passe au statut annulé (mouvement EXPIRATION) une réservation en attente dont la date "
+                    + "d'expiration est dépassée. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation expirée"),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Réservation pas en attente ou pas encore expirée", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
+    @PutMapping("/{id}/expirer")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Reservation> expirerReservation(
+            @Parameter(description = "Identifiant de la réservation", example = "RES006") @PathVariable String id) {
+        return ResponseEntity.ok(service.expirerReservation(id));
+    }
 }

@@ -184,3 +184,47 @@
   color: #fff;
   text-decoration: none;
 }
+
+/* Réservation dont la date d'expiration est dépassée */
+.admin-reservation-card--expired {
+  border-color: #e3a3a3;
+  background: #fdf1f1;
+  box-shadow: 0 8px 24px rgba(165, 46, 46, 0.12);
+}
+
+.admin-reservation-card--expired .admin-reservation-status {
+  color: #a52e2e;
+}
+
+.admin-reservation-card--expired dl div {
+  background: #fff;
+}
+
+.admin-reservation-expired-note {
+  margin: 14px 0 0;
+  color: #a52e2e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-reservation-expire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: 1px solid #a52e2e;
+  border-radius: 8px;
+  background: #a52e2e;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-reservation-expire:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

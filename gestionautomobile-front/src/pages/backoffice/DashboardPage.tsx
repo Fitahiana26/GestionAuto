@@ -183,8 +183,6 @@ export default function DashboardPage() {
           <Link to="/admin/depenses?ajouter=1">Ajouter une dépense</Link>
           <Link to="/admin/messages">Consulter les messages</Link>
           <Link to="/admin/reservations/nouvelle">Créer une réservation</Link>
-          <Link to="/admin/reservations/non-confirmees">Réservations non confirmées</Link>
-          <Link to="/admin/reservations/avec-acompte">Réservations avec acompte</Link>
           <Link to="/admin/ventes-paiements">Ventes et paiements</Link>
           <Link to="/admin/entreprise">Informations du vendeur</Link>
         </div>

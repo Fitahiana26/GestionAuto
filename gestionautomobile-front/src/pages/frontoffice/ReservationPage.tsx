@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import axios from "axios";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../services/apiClient";
 import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -21,6 +21,9 @@ type AccessState = "checking" | "anonymous" | "not-client" | "ready";
 
 const getErrorMessage = getApiErrorMessage;
 
+/** Délai avant le retour à l'accueil, pour laisser lire le message de succès. */
+const REDIRECT_DELAY_MS = 2500;
+
 function carName(car: Car): string {
   return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
 }
@@ -31,6 +34,7 @@ function formatPrice(price: number | null): string {
 
 export default function ReservationPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { user, role, loading: authLoading } = useAuth();
   // L'accès se déduit de la session (cookie HttpOnly vérifié par le serveur via /auth/me).
   const accessState: AccessState = authLoading
@@ -72,6 +76,13 @@ export default function ReservationPage() {
       active = false;
     };
   }, [accessState]);
+
+  // Après une réservation réussie, retour à la page d'accueil.
+  useEffect(() => {
+    if (!reservation) return;
+    const timer = window.setTimeout(() => navigate("/home"), REDIRECT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [reservation, navigate]);
 
   async function submitReservation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -177,7 +188,7 @@ export default function ReservationPage() {
             )}
 
             {submitError && <p className="reservation-error" role="alert">{submitError}</p>}
-            <button className="reservation-submit" type="submit" disabled={submitting || !selectedCarId}>
+            <button className="reservation-submit" type="submit" disabled={submitting || !selectedCarId || reservation !== null}>
               {submitting ? "Enregistrement…" : "Confirmer la réservation"}
             </button>
           </form>
@@ -186,6 +197,7 @@ export default function ReservationPage() {
         {reservation && (
           <p className="reservation-success" role="status">
             Réservation créée avec succès. Statut : {reservation.statusLabel || "Non confirmé"}.
+            {" "}Retour à l’accueil…
           </p>
         )}
       </section>

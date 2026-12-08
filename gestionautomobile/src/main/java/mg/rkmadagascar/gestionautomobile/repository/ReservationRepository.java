@@ -3,8 +3,9 @@ package mg.rkmadagascar.gestionautomobile.repository;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import java.util.Collection;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +25,23 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
 
     boolean existsByCarIdAndStatusId(String carId, String statusId);
 
-    boolean existsByCarIdAndUserEmailAndStatusIdIn(String carId, String email, Collection<String> statusIds);
+    List<Reservation> findByCarIdAndStatusIdAndIdNot(String carId, String statusId, String id);
 
-    long countByUserEmailAndStatusIdIn(String email, Collection<String> statusIds);
+    /*
+     * Réservation "en cours" : confirmée, ou en attente et pas encore expirée.
+     * Une réservation en attente sans date d'expiration (anciennes données) est comptée comme en cours.
+     */
+    String ACTIVE_CONDITION = "(r.status.id = :confirmedId OR (r.status.id = :pendingId"
+            + " AND (r.expirationDate IS NULL OR r.expirationDate >= :today)))";
+
+    @Query("SELECT COUNT(r) > 0 FROM Reservation r WHERE r.car.id = :carId AND r.user.email = :email AND "
+            + ACTIVE_CONDITION)
+    boolean existsActiveByCarIdAndUserEmail(@Param("carId") String carId, @Param("email") String email,
+            @Param("pendingId") String pendingId, @Param("confirmedId") String confirmedId,
+            @Param("today") LocalDate today);
+
+    @Query("SELECT COUNT(r) FROM Reservation r WHERE r.user.email = :email AND " + ACTIVE_CONDITION)
+    long countActiveByUserEmail(@Param("email") String email,
+            @Param("pendingId") String pendingId, @Param("confirmedId") String confirmedId,
+            @Param("today") LocalDate today);
 }

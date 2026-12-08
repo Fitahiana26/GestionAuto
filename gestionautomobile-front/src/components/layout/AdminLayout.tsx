@@ -13,13 +13,23 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
-const NAV: { label: string; to: string; icon: ReactNode }[] = [
+const NAV: { label: string; to: string; icon: ReactNode; children?: { label: string; to: string }[] }[] = [
   { label: "Tableau de bord", to: "/admin/dashboard", icon: <><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></> },
   { label: "Voitures", to: "/admin/voitures", icon: <><path d="M5 17h14M3 13l2-6h14l2 6v4H3z" /><circle cx="7.5" cy="17" r="1.5" /><circle cx="16.5" cy="17" r="1.5" /></> },
   { label: "Importer des voitures", to: "/admin/import-voitures", icon: <><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></> },
-  { label: "Réservations", to: "/admin/reservations/non-confirmees", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></> },
+  {
+    label: "Réservations",
+    to: "/admin/reservations",
+    icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>,
+    children: [
+      { label: "Non confirmées", to: "/admin/reservations/non-confirmees" },
+      { label: "Avec acompte", to: "/admin/reservations/avec-acompte" },
+      { label: "Nouvelle réservation", to: "/admin/reservations/nouvelle" },
+    ],
+  },
   { label: "Nouvelle vente", to: "/admin/ventes/nouvelle", icon: <><path d="M6 6h15l-2 9H8zM6 6L5 3H2" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></> },
   { label: "Paiements", to: "/admin/paiement", icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
+  { label: "Dépenses", to: "/admin/depenses", icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
   { label: "Messages", to: "/admin/messages", icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></> },
   { label: "Vidéos", to: "/admin/medias/videos", icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9l5 3-5 3z" /></> },
 ];
@@ -60,7 +70,30 @@ export default function AdminLayout() {
           <span>GestionAuto</span>
         </Link>
         <nav className="adm-nav" aria-label="Navigation administration">
-          {NAV.map((item) => (
+          {NAV.map((item) => item.children ? (
+            <div
+              key={item.to}
+              className={`adm-nav-group${location.pathname.startsWith(item.to) ? " is-active" : ""}`}
+            >
+              <div className="adm-link adm-link--group" title={item.label}>
+                <Icon>{item.icon}</Icon>
+                <span>{item.label}</span>
+              </div>
+              <div className="adm-subnav">
+                {item.children.map((child) => (
+                  <NavLink
+                    key={child.to}
+                    to={child.to}
+                    className="adm-sub-link"
+                    title={child.label}
+                    onClick={() => setOpen(false)}
+                  >
+                    {child.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ) : (
             <NavLink key={item.to} to={item.to} className="adm-link" title={item.label} onClick={() => setOpen(false)}>
               <Icon>{item.icon}</Icon>
               <span>{item.label}</span>
