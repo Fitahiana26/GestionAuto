@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
+import mg.rkmadagascar.gestionautomobile.dto.ReservationDepositRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.service.PaymentService;
 import lombok.RequiredArgsConstructor;
@@ -96,6 +97,22 @@ public class PaymentController {
                 service.enregistrerPaiement(request);
 
         return ResponseEntity.ok(payment);
+    }
+
+    @Operation(summary = "Enregistrer l'acompte d'une réservation",
+            description = "Crée la vente et enregistre l'acompte en une seule opération, puis confirme la réservation. "
+                    + "Si le paiement est refusé, la vente n'est pas enregistrée. Réservé aux administrateurs.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Vente créée, acompte enregistré, réservation confirmée"),
+            @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Réservation introuvable", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Réservation expirée ou voiture déjà réservée/vendue", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
+    })
+    @PostMapping("/acompte")
+    public ResponseEntity<Payment> enregistrerAcompte(@RequestBody ReservationDepositRequest request) {
+        return ResponseEntity.ok(service.enregistrerAcompteAvecVente(request));
     }
 
     @Operation(summary = "Lister les paiements (vue détaillée)",

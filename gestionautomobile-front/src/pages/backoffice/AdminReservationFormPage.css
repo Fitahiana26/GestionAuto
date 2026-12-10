@@ -101,6 +101,56 @@
   margin-top: 6px;
 }
 
+.admin-reservation-form input:not([type="radio"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-reservation-form-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-reservation-form-mode legend {
+  margin-bottom: 8px;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-reservation-form-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.admin-reservation-form-client {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-reservation-form-hint {
+  margin: 4px 0 0;
+  color: #5f6368;
+  font-size: 13px;
+}
+
+.admin-reservation-form-success .admin-reservation-form-actions {
+  margin-top: 10px;
+}
+
 .admin-reservation-form button:disabled {
   cursor: wait;
   opacity: 0.7;

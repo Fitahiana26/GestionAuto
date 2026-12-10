@@ -12,6 +12,21 @@ export async function getAdminClients(): Promise<AuthUser[]> {
   return data.filter((user) => user.role?.libelle?.trim().toUpperCase() === "CLIENT");
 }
 
+/** Client venu directement à l'agence : seul le nom est obligatoire, avec un téléphone ou un CIN. */
+export interface DirectClientData {
+  name: string;
+  firstName?: string;
+  contact?: string;
+  cin?: string;
+  address?: string;
+  email?: string;
+}
+
+export async function createDirectClient(client: DirectClientData): Promise<AuthUser> {
+  const { data } = await api.post<AuthUser>("/users/clients", client);
+  return data;
+}
+
 export async function createSaleForClient(
   carId: string,
   clientId: string,

@@ -3,6 +3,7 @@ package mg.rkmadagascar.gestionautomobile.service;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
+import mg.rkmadagascar.gestionautomobile.dto.ReservationDepositRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
@@ -34,6 +35,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PaymentService {
 
+    /** Libellés acceptés pour un paiement qui solde la vente (le premier est créé s'il manque). */
+    private static final List<String> FULL_PAYMENT_LABELS = List.of("TOTALITE", "Paye", "Payé");
+    /** Libellés acceptés pour un paiement partiel (le premier est créé s'il manque). */
+    private static final List<String> PARTIAL_PAYMENT_LABELS = List.of("PARTIEL", "Partiel");
+
     private final PaymentRepository repository;
     private final SaleRepository saleRepository;
     private final PaymentStatusRepository paymentStatusRepository;
@@ -43,6 +49,7 @@ public class PaymentService {
 private final MovementTypeRepository movementTypeRepository;
 private final ReservationRepository reservationRepository;
 private final ReservationService reservationService;
+private final SaleService saleService;
 
 
     @Transactional(readOnly = true)
@@ -171,24 +178,17 @@ private final ReservationService reservationService;
         BigDecimal nouveauReste = remaining.subtract(request.montant());
 
         // 6. Déterminer le statut du paiement
-        String libelleStatut = nouveauReste.compareTo(BigDecimal.ZERO) == 0
-                ? "TOTALITE"
-                : "PARTIEL";
-
-        PaymentStatus paymentStatus =
-                paymentStatusRepository.findByLibelleIgnoreCase(libelleStatut)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Statut de paiement introuvable : "
-                                                + libelleStatut));
+        PaymentStatus paymentStatus = nouveauReste.compareTo(BigDecimal.ZERO) == 0
+                ? findOrCreatePaymentStatus(FULL_PAYMENT_LABELS)
+                : findOrCreatePaymentStatus(PARTIAL_PAYMENT_LABELS);
 
         // 7. Récupérer la catégorie de paiement
         PaymentCategory paymentCategory =
                 paymentCategoryRepository.findById(
                         request.paymentCategoryId())
                         .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Catégorie de paiement introuvable"));
+                                new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                        "Mode de paiement introuvable"));
 
         // 8. Créer le paiement
         Payment payment = new Payment();
@@ -220,13 +220,27 @@ private final ReservationService reservationService;
             reservationService.confirmerReservation(request.reservationId());
         }
 
+        // Acompte versé (paiement partiel) : la voiture passe "Réservé" (ST002) dans la table car,
+        // même si le paiement n'est pas lié à une réservation. Elle sort ainsi du catalogue.
+        if (nouveauReste.compareTo(BigDecimal.ZERO) > 0 && sale.getCar() != null) {
+            String carStatusId = sale.getCar().getStatus() == null ? null : sale.getCar().getStatus().getId();
+            if (!ReservationService.RESERVED_CAR_STATUS_ID.equals(carStatusId)
+                    && !"ST003".equals(carStatusId)) {
+                Status statusReserve = statusRepository.findById(ReservationService.RESERVED_CAR_STATUS_ID)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                                "Statut Réservé (ST002) introuvable dans la table status"));
+                sale.getCar().setStatus(statusReserve);
+            }
+        }
+
         // 10. Si le paiement est intégral
             if (nouveauReste.compareTo(BigDecimal.ZERO) == 0) {
 
         // Changer le statut de la voiture
             Status statusVendu = statusRepository.findById("ST003")
                 .orElseThrow(() ->
-                    new RuntimeException("Statut Vendu introuvable"));
+                    new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                            "Statut Vendu (ST003) introuvable dans la table status"));
 
                 sale.getCar().setStatus(statusVendu);
 
@@ -234,7 +248,8 @@ private final ReservationService reservationService;
             MovementType mouvementSortie =
             movementTypeRepository.findById("MVT002")
                     .orElseThrow(() ->
-                            new RuntimeException("Type de mouvement SORTIE introuvable"));
+                            new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                                    "Type de mouvement SORTIE (MVT002) introuvable"));
 
         // Créer le mouvement de stock
         StockMovement mouvement = new StockMovement();
@@ -256,8 +271,54 @@ private final ReservationService reservationService;
         return payment;
     }
 
+    /**
+     * Acompte d'une réservation : la vente et le paiement sont enregistrés dans la même transaction.
+     * Si le paiement échoue (montant invalide, réservation expirée, autre acompte déjà versé...),
+     * la vente est annulée avec lui : aucune vente sans paiement ne reste en base.
+     */
+    @Transactional
+    public Payment enregistrerAcompteAvecVente(ReservationDepositRequest request) {
+        if (request == null || isBlank(request.reservationId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La réservation est obligatoire");
+        }
+        if (isBlank(request.paymentCategoryId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le mode de paiement est obligatoire");
+        }
+        if (request.montant() == null || request.montant().signum() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le montant doit être supérieur à zéro");
+        }
+        Reservation reservation = reservationRepository.findById(request.reservationId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+        if (reservation.getCar() == null || reservation.getUser() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La réservation doit avoir un client et une voiture");
+        }
+
+        Sale sale = saleService.creerVente(reservation.getCar().getId(), reservation.getUser().getId(),
+                request.dueDate(), request.sellingPrice());
+
+        return enregistrerPaiement(new PaymentRequest(sale.getId(), request.montant(), request.datePayment(),
+                request.referencePayment(), request.paymentCategoryId(), reservation.getId()));
+    }
+
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    /**
+     * Statut de paiement retrouvé par son libellé. Les bases n'ont pas toutes les mêmes libellés
+     * ("TOTALITE" ou "Paye", "PARTIEL" ou "Partiel") : un statut absent est créé au lieu de
+     * provoquer une erreur 500 au moment d'encaisser.
+     */
+    private PaymentStatus findOrCreatePaymentStatus(List<String> labels) {
+        for (String label : labels) {
+            var existing = paymentStatusRepository.findByLibelleIgnoreCase(label);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+        }
+        PaymentStatus created = new PaymentStatus();
+        created.setLibelle(labels.get(0));
+        return paymentStatusRepository.save(created);
     }
 
     @Transactional(readOnly = true)
@@ -280,7 +341,11 @@ public PaymentDetailDTO getDetailPaiementVente(String saleId) {
 
     Sale sale = saleRepository.findById(saleId)
             .orElseThrow(() ->
-                    new RuntimeException("Vente introuvable"));
+                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
+    if (sale.getUser() == null || sale.getCar() == null) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "La vente " + saleId + " n'a pas de client ou de voiture associé");
+    }
 
     List<Payment> payments =
             repository.findBySaleIdOrderByDatePaymentAsc(saleId);
@@ -313,7 +378,8 @@ public PaymentDetailDTO getDetailPaiementVente(String saleId) {
             user.getEmail(),
 
             sale.getCar().getId(),
-            sale.getCar().getBrand() + " " + sale.getCar().getModel(),
+            ((sale.getCar().getBrand() == null ? "" : sale.getCar().getBrand().getLibelle() + " ")
+                    + (sale.getCar().getModel() == null ? "" : sale.getCar().getModel())).trim(),
             sale.getCar().getRegistrationNumber(),
 
             sale.getSellingPrice(),

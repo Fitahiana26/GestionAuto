@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 
@@ -31,6 +30,10 @@ public class ReservationService {
     private static final String CONFIRMED_STATUS_ID = "ST002";
     private static final String SOLD_CAR_STATUS_ID = "ST003";
     private static final String CANCELLED_STATUS_ID = "ST006";
+    private static final String ARCHIVED_CAR_STATUS_ID = "ST007";
+    /** Statut de la voiture une fois l'acompte versé (même identifiant que la réservation confirmée). */
+    static final String RESERVED_CAR_STATUS_ID = "ST002";
+    static final String AVAILABLE_CAR_STATUS_ID = "ST001";
     /** Nombre maximal de réservations en cours (en attente non expirées, ou confirmées) par utilisateur. */
     static final int MAX_ACTIVE_RESERVATIONS_PER_USER = 3;
 
@@ -65,7 +68,7 @@ public class ReservationService {
     public Reservation create(String carId, String userEmail) {
         User owner = userRepository.findByEmail(userEmail).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur authentifié introuvable"));
-        return createForUser(carId, owner, false);
+        return createForUser(carId, owner);
     }
 
     @Transactional
@@ -75,17 +78,17 @@ public class ReservationService {
         if (client.getRole() == null || !"CLIENT".equalsIgnoreCase(client.getRole().getLibelle())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La réservation doit être associée à un compte client");
         }
-        return createForUser(carId, client, true);
+        return createForUser(carId, client);
     }
 
-    private Reservation createForUser(String carId, User owner, boolean requireAvailableCar) {
+    /**
+     * Même règle pour un client du site et pour un client enregistré à l'agence.
+     * Une voiture peut être réservée par plusieurs clients : chaque réservation est indépendante.
+     */
+    private Reservation createForUser(String carId, User owner) {
         Car car = carRepository.findById(carId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable : " + carId));
-        if (requireAvailableCar && (car.getStatus() == null || car.getStatus().getLibelle() == null
-                || !"Disponible".equalsIgnoreCase(car.getStatus().getLibelle().trim()))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est pas disponible à la réservation");
-        }
-        ensureReservable(car, owner.getEmail());
+        ensureReservable(car, owner.getId());
         Status pendingStatus = findStatus(PENDING_STATUS_ID);
 
         LocalDate today = LocalDate.now();
@@ -100,23 +103,35 @@ public class ReservationService {
         return repository.save(reservation);
     }
 
-    private void ensureReservable(Car car, String userEmail) {
+    /**
+     * Une voiture vendue, archivée ou déjà réservée avec acompte ne se réserve plus. Avant l'acompte,
+     * plusieurs clients peuvent la réserver : seul le doublon du même client sur la même voiture est refusé.
+     */
+    private void ensureReservable(Car car, String userId) {
         LocalDate today = LocalDate.now();
-        if (car.getStatus() != null && SOLD_CAR_STATUS_ID.equals(car.getStatus().getId())) {
+        String carStatusId = car.getStatus() == null ? null : car.getStatus().getId();
+        if (SOLD_CAR_STATUS_ID.equals(carStatusId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà vendue");
         }
-        if (repository.existsByCarIdAndStatusId(car.getId(), CONFIRMED_STATUS_ID)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà réservée");
+        if (ARCHIVED_CAR_STATUS_ID.equals(carStatusId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est plus proposée à la vente");
         }
-        if (repository.existsActiveByCarIdAndUserEmail(
-                car.getId(), userEmail, PENDING_STATUS_ID, CONFIRMED_STATUS_ID, today)) {
+        // Le statut de la voiture peut être en retard (anciennes données) : une réservation
+        // confirmée sur la voiture suffit à la bloquer.
+        if (RESERVED_CAR_STATUS_ID.equals(carStatusId)
+                || repository.existsByCarIdAndStatusId(car.getId(), CONFIRMED_STATUS_ID)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Vous avez déjà une réservation en cours pour cette voiture");
+                    "Un acompte a déjà été versé pour cette voiture : elle n'est plus disponible à la réservation");
         }
-        if (repository.countActiveByUserEmail(userEmail, PENDING_STATUS_ID, CONFIRMED_STATUS_ID, today)
+        if (repository.existsActiveByCarIdAndUserId(
+                car.getId(), userId, PENDING_STATUS_ID, CONFIRMED_STATUS_ID, today)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ce client a déjà une réservation en cours pour cette voiture");
+        }
+        if (repository.countActiveByUserId(userId, PENDING_STATUS_ID, CONFIRMED_STATUS_ID, today)
                 >= MAX_ACTIVE_RESERVATIONS_PER_USER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Vous avez atteint le nombre maximal de réservations en cours ("
+                    "Nombre maximal de réservations en cours atteint pour ce client ("
                             + MAX_ACTIVE_RESERVATIONS_PER_USER + ")");
         }
     }
@@ -180,26 +195,13 @@ public class ReservationService {
     }
 
     /**
-     * Réservations en attente. Pour chacune, on regarde d'abord la date d'expiration :
-     * une réservation expirée reste dans la liste (marquée "expired") pour que l'administrateur l'expire.
-     * Sinon, si la voiture a déjà une réservation confirmée, la réservation en attente est annulée
-     * automatiquement et retirée de la liste.
+     * Réservations en attente, chacune avec son propre statut : la réservation d'un autre client sur
+     * la même voiture ne les modifie pas. Une réservation expirée reste dans la liste (marquée "expired")
+     * pour que l'administrateur l'expire ; les autres sont annulées par l'administrateur s'il le faut.
      */
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Reservation> getReservationsNonConfirmees() {
-        List<Reservation> pending = repository.findByStatusId(PENDING_STATUS_ID);
-        List<Reservation> result = new ArrayList<>();
-        for (Reservation reservation : pending) {
-            if (!reservation.isExpired()
-                    && reservation.getCar() != null
-                    && repository.existsByCarIdAndStatusId(reservation.getCar().getId(), CONFIRMED_STATUS_ID)) {
-                changeStatus(reservation, CANCELLED_STATUS_ID, CANCELLATION_MOVEMENT_TYPES);
-                repository.save(reservation);
-            } else {
-                result.add(reservation);
-            }
-        }
-        return result;
+        return repository.findByStatusId(PENDING_STATUS_ID);
     }
 
     @Transactional
@@ -219,9 +221,16 @@ public class ReservationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "La réservation doit avoir un client et une voiture");
         }
-        if (repository.existsByCarIdAndStatusId(reservation.getCar().getId(), CONFIRMED_STATUS_ID)) {
+        if (reservation.getCar().getStatus() != null
+                && SOLD_CAR_STATUS_ID.equals(reservation.getCar().getStatus().getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cette voiture a déjà une réservation confirmée");
+                    "Cette voiture est déjà vendue : la réservation ne peut plus être confirmée");
+        }
+        // Une voiture n'est vendue qu'une fois : le premier client qui verse l'acompte l'emporte.
+        if (repository.existsConfirmedByCarIdForOtherUser(
+                reservation.getCar().getId(), reservation.getUser().getId(), CONFIRMED_STATUS_ID)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Un autre client a déjà versé un acompte pour cette voiture");
         }
 
         Sale sale = saleRepository.findFirstByCarIdAndUserId(
@@ -233,15 +242,14 @@ public class ReservationService {
                     "La réservation sera confirmée après l'enregistrement de l'acompte");
         }
 
+        // Seule cette réservation change de statut : celles des autres clients restent inchangées.
         changeStatus(reservation, CONFIRMED_STATUS_ID, CONFIRMATION_MOVEMENT_TYPES);
         Reservation confirmed = repository.save(reservation);
 
-        // La voiture est désormais réservée : les autres demandes en attente sur cette voiture sont annulées.
-        for (Reservation other : repository.findByCarIdAndStatusIdAndIdNot(
-                reservation.getCar().getId(), PENDING_STATUS_ID, reservation.getId())) {
-            changeStatus(other, CANCELLED_STATUS_ID, CANCELLATION_MOVEMENT_TYPES);
-            repository.save(other);
-        }
+        // Acompte versé : la voiture passe "Réservé" et sort des listes de voitures proposées.
+        Car car = reservation.getCar();
+        car.setStatus(findStatus(RESERVED_CAR_STATUS_ID));
+        carRepository.saveAndFlush(car);
         return confirmed;
     }
 

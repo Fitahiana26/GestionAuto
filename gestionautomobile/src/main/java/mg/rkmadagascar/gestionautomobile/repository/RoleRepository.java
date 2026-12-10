@@ -12,5 +12,13 @@ import org.springframework.stereotype.Repository;
 public interface RoleRepository extends JpaRepository<Role, String> {
     Optional<Role> findByLibelle(String libelle);
 
-    Optional<Role> findByLibelleIgnoreCase(String libelle);
+    /**
+     * Premier rôle portant ce libellé (casse ignorée). Certaines bases contiennent le même rôle
+     * en double ("client" et "CLIENT") : une recherche "un seul résultat" lèverait une erreur 500.
+     */
+    Optional<Role> findFirstByLibelleIgnoreCaseOrderByIdAsc(String libelle);
+
+    default Optional<Role> findByLibelleIgnoreCase(String libelle) {
+        return findFirstByLibelleIgnoreCaseOrderByIdAsc(libelle);
+    }
 }

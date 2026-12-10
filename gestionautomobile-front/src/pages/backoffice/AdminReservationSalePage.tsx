@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { Reservation } from "../../types/Reservation";
-import { createSaleForReservation, getReservation } from "../../services/saleService";
+import { getReservation } from "../../services/saleService";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationSalePage.css";
 
@@ -30,7 +30,6 @@ export default function AdminReservationSalePage() {
   const [sellingPrice, setSellingPrice] = useState("");
   const [dueDate, setDueDate] = useState(() => dateAfterDays(30));
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -68,7 +67,9 @@ export default function AdminReservationSalePage() {
     };
   }, [reservationId]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Rien n'est enregistré ici : la vente est créée avec l'acompte, sur la page de paiement.
+  // Si l'acompte n'est pas enregistré, aucune vente n'existe.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!reservation) return;
 
@@ -77,23 +78,18 @@ export default function AdminReservationSalePage() {
       setError("Le prix de vente doit être supérieur à zéro.");
       return;
     }
-
-    setSubmitting(true);
-    setError("");
-    try {
-      const sale = await createSaleForReservation(reservation, dueDate, price);
-      navigate(
-        `/admin/paiement?saleId=${encodeURIComponent(sale.id)}&reservationId=${encodeURIComponent(reservation.id)}`,
-      );
-    } catch (requestError: unknown) {
-      setError(
-        axios.isAxiosError(requestError)
-          ? getApiErrorMessage(requestError, "Impossible de créer la vente.")
-          : "Une erreur inattendue est survenue pendant la création de la vente.",
-      );
-    } finally {
-      setSubmitting(false);
+    if (!dueDate || dueDate < dateAfterDays(0)) {
+      setError("La date limite ne peut pas être dans le passé.");
+      return;
     }
+
+    setError("");
+    const params = new URLSearchParams({
+      reservationId: reservation.id,
+      sellingPrice: String(price),
+      dueDate,
+    });
+    navigate(`/admin/paiement?${params.toString()}`);
   }
 
   return (
@@ -101,7 +97,7 @@ export default function AdminReservationSalePage() {
       <header>
         <p className="admin-reservation-sale-eyebrow">Administration · Vente</p>
         <h1>Créer une vente</h1>
-        <p>Vérifiez le prix puis passez à l’enregistrement de l’acompte.</p>
+        <p>Vérifiez le prix puis passez à l’enregistrement de l’acompte. La vente n’est enregistrée qu’avec l’acompte.</p>
         <Link to="/admin/reservations/non-confirmees">Retour aux réservations</Link>
       </header>
 
@@ -145,9 +141,7 @@ export default function AdminReservationSalePage() {
             required
           />
 
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Création de la vente…" : "Continuer vers le paiement"}
-          </button>
+          <button type="submit">Continuer vers le paiement</button>
         </form>
       )}
     </main>

@@ -4,6 +4,7 @@ export interface AuthUser {
   firstName?: string;
   email: string;
   contact?: string;
+  cin?: string;
   address?: string;
   role?: { id: string; libelle: string };
 }

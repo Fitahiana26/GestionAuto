@@ -3,9 +3,11 @@ import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   getPaymentCategories,
+  recordDepositWithSale,
   recordReservationDeposit,
 } from "../../services/paymentService";
-import { getSale } from "../../services/saleService";
+import { getReservation, getSale } from "../../services/saleService";
+import type { Reservation } from "../../types/Reservation";
 import type { PaymentCategory, Sale } from "../../types/Sale";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationPaymentPage.css";
@@ -14,15 +16,24 @@ function formatAmount(amount: number): string {
   return `${amount.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} Ar`;
 }
 
-function carName(sale: Sale): string {
-  return [sale.car.brand?.libelle, sale.car.nameCar, sale.car.model].filter(Boolean).join(" ") || "Voiture";
+function carName(car: Sale["car"] | Reservation["car"]): string {
+  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+}
+
+function clientName(user: Sale["user"] | Reservation["user"]): string {
+  return [user?.firstName, user?.name].filter(Boolean).join(" ") || user?.email || "";
 }
 
 export default function AdminReservationPaymentPage() {
   const [searchParams] = useSearchParams();
   const saleId = searchParams.get("saleId") ?? "";
   const reservationId = searchParams.get("reservationId") ?? "";
+  const dueDate = searchParams.get("dueDate") ?? "";
+  const plannedPrice = Number(searchParams.get("sellingPrice") ?? "");
+  // Acompte sans vente existante : la vente sera créée en même temps que le paiement.
+  const isNewSale = !saleId && Boolean(reservationId);
   const [sale, setSale] = useState<Sale | null>(null);
+  const [reservation, setReservation] = useState<Reservation | null>(null);
   const [categories, setCategories] = useState<PaymentCategory[]>([]);
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -36,19 +47,26 @@ export default function AdminReservationPaymentPage() {
     let active = true;
 
     async function loadPaymentData() {
-      if (!saleId) {
+      if (!saleId && !isNewSale) {
         setError("Vente manquante. Reprenez le processus depuis la liste des réservations.");
+        setLoading(false);
+        return;
+      }
+      if (isNewSale && (!dueDate || !Number.isFinite(plannedPrice) || plannedPrice <= 0)) {
+        setError("Prix ou date limite manquant. Reprenez le processus depuis la réservation.");
         setLoading(false);
         return;
       }
 
       try {
-        const [loadedSale, loadedCategories] = await Promise.all([
-          getSale(saleId),
+        const [loadedSale, loadedReservation, loadedCategories] = await Promise.all([
+          saleId ? getSale(saleId) : Promise.resolve(null),
+          isNewSale ? getReservation(reservationId) : Promise.resolve(null),
           getPaymentCategories(),
         ]);
         if (active) {
           setSale(loadedSale);
+          setReservation(loadedReservation);
           setCategories(loadedCategories);
           setCategoryId(loadedCategories[0]?.id ?? "");
         }
@@ -69,14 +87,19 @@ export default function AdminReservationPaymentPage() {
     return () => {
       active = false;
     };
-  }, [saleId]);
+  }, [saleId, isNewSale, reservationId, dueDate, plannedPrice]);
 
   const isDeposit = Boolean(reservationId);
-  const remaining = sale ? sale.remainingAmount ?? sale.sellingPrice : 0;
+  const remaining = sale ? sale.remainingAmount ?? sale.sellingPrice : isNewSale ? plannedPrice : 0;
+  const summary = sale
+    ? { car: carName(sale.car), client: clientName(sale.user), price: sale.sellingPrice }
+    : reservation
+      ? { car: carName(reservation.car), client: clientName(reservation.user), price: plannedPrice }
+      : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!sale) return;
+    if (!summary) return;
     const parsedAmount = Number(amount);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > remaining) {
       setError(`Entrez un montant supérieur à zéro et inférieur ou égal au solde (${formatAmount(remaining)}).`);
@@ -90,13 +113,25 @@ export default function AdminReservationPaymentPage() {
     setSubmitting(true);
     setError("");
     try {
-      await recordReservationDeposit({
-        saleId,
-        reservationId: reservationId || undefined,
-        montant: parsedAmount,
-        referencePayment: reference.trim(),
-        paymentCategoryId: categoryId,
-      });
+      if (isNewSale) {
+        // Vente et acompte enregistrés ensemble : si le paiement est refusé, aucune vente n'est créée.
+        await recordDepositWithSale({
+          reservationId,
+          sellingPrice: plannedPrice,
+          dueDate,
+          montant: parsedAmount,
+          referencePayment: reference.trim(),
+          paymentCategoryId: categoryId,
+        });
+      } else {
+        await recordReservationDeposit({
+          saleId,
+          reservationId: reservationId || undefined,
+          montant: parsedAmount,
+          referencePayment: reference.trim(),
+          paymentCategoryId: categoryId,
+        });
+      }
       setSuccess(true);
     } catch (requestError: unknown) {
       setError(
@@ -116,7 +151,7 @@ export default function AdminReservationPaymentPage() {
         <h1>{isDeposit ? "Enregistrer l’acompte" : "Payer"}</h1>
         <p>
           {isDeposit
-            ? "La réservation sera confirmée uniquement après l’enregistrement réussi de ce paiement."
+            ? "La vente est créée et la réservation confirmée uniquement après l’enregistrement réussi de ce paiement."
             : "Enregistrez un paiement sur le solde de cette vente."}
         </p>
       </header>
@@ -126,17 +161,18 @@ export default function AdminReservationPaymentPage() {
       {success && (
         <section className="admin-reservation-payment-success" role="status">
           <h2>{isDeposit ? "Acompte enregistré" : "Paiement enregistré"}</h2>
-          <p>{isDeposit ? "Le paiement a été enregistré et la réservation est maintenant confirmée." : "Le paiement a été enregistré."}</p>
+          <p>{isDeposit ? "La vente et le paiement ont été enregistrés, la réservation est maintenant confirmée." : "Le paiement a été enregistré."}</p>
           <Link to={isDeposit ? "/admin/reservations/non-confirmees" : "/admin/reservations/avec-acompte"}>Retour aux réservations</Link>
         </section>
       )}
 
-      {sale && !loading && !success && (
+      {summary && !loading && !success && (
         <form className="admin-reservation-payment-form" onSubmit={handleSubmit}>
           <dl>
-            <div><dt>Voiture</dt><dd>{carName(sale)}</dd></div>
-            <div><dt>Client</dt><dd>{[sale.user?.firstName, sale.user?.name].filter(Boolean).join(" ") || sale.user?.email}</dd></div>
-            <div><dt>Prix de vente</dt><dd>{formatAmount(sale.sellingPrice)}</dd></div>
+            <div><dt>Voiture</dt><dd>{summary.car}</dd></div>
+            <div><dt>Client</dt><dd>{summary.client}</dd></div>
+            <div><dt>Prix de vente</dt><dd>{formatAmount(summary.price)}</dd></div>
+            {isNewSale && <div><dt>Date limite du paiement</dt><dd>{dueDate}</dd></div>}
             <div><dt>Solde à payer</dt><dd>{formatAmount(remaining)}</dd></div>
           </dl>
 

@@ -7,22 +7,6 @@ export async function getReservation(reservationId: string): Promise<Reservation
   return data;
 }
 
-export async function createSaleForReservation(
-  reservation: Reservation,
-  dueDate: string,
-  sellingPrice: number,
-): Promise<Sale> {
-  const { data } = await api.post<Sale>("/sales", null, {
-    params: {
-      carId: reservation.car.id,
-      clientId: reservation.user.id,
-      dueDate,
-      sellingPrice,
-    },
-  });
-  return data;
-}
-
 export async function getSale(saleId: string): Promise<Sale> {
   const { data } = await api.get<Sale>(`/sales/${encodeURIComponent(saleId)}`);
   return data;

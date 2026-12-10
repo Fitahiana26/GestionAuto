@@ -27,7 +27,7 @@ const NAV: { label: string; to: string; icon: ReactNode; children?: { label: str
       { label: "Nouvelle réservation", to: "/admin/reservations/nouvelle" },
     ],
   },
-  { label: "Nouvelle vente", to: "/admin/ventes/nouvelle", icon: <><path d="M6 6h15l-2 9H8zM6 6L5 3H2" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></> },
+  { label: "Vente et paiements", to: "/admin/ventes-paiements", icon: <><path d="M6 6h15l-2 9H8zM6 6L5 3H2" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></> },
   { label: "Paiements", to: "/admin/paiement", icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
   { label: "Dépenses", to: "/admin/depenses", icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
   { label: "Messages", to: "/admin/messages", icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></> },

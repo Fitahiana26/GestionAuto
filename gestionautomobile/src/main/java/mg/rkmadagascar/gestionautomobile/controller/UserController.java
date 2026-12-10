@@ -93,11 +93,12 @@ public class UserController {
     }
 
     @Operation(summary = "Enregistrer un client",
-            description = "Crée un compte client (rôle CLIENT) à la demande d'un administrateur. Réservé aux administrateurs.")
+            description = "Enregistre un client venu à l'agence (rôle CLIENT). Nom obligatoire, avec un téléphone ou un CIN ; "
+                    + "email et mot de passe facultatifs (sans mot de passe, pas d'accès au site). Réservé aux administrateurs.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Client enregistré"),
-            @ApiResponse(responseCode = "400", description = "Nom, email ou mot de passe manquant", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Email déjà utilisé", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Nom manquant, ni téléphone ni CIN, ou champ invalide", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Client déjà enregistré (email, CIN, ou nom et téléphone identiques)", content = @Content),
             @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })

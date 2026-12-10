@@ -24,3 +24,19 @@ export async function recordReservationDeposit(
 ): Promise<void> {
   await api.post("/payments", request);
 }
+
+/** Acompte d'une réservation : le serveur crée la vente et le paiement ensemble, ou rien du tout. */
+export interface ReservationDepositWithSaleRequest {
+  reservationId: string;
+  sellingPrice: number;
+  dueDate: string;
+  montant: number;
+  referencePayment: string;
+  paymentCategoryId: string;
+}
+
+export async function recordDepositWithSale(
+  request: ReservationDepositWithSaleRequest,
+): Promise<void> {
+  await api.post("/payments/acompte", request);
+}

@@ -34,14 +34,21 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
     String ACTIVE_CONDITION = "(r.status.id = :confirmedId OR (r.status.id = :pendingId"
             + " AND (r.expirationDate IS NULL OR r.expirationDate >= :today)))";
 
-    @Query("SELECT COUNT(r) > 0 FROM Reservation r WHERE r.car.id = :carId AND r.user.email = :email AND "
+    // Recherches par identifiant du client : un client enregistré à l'agence peut ne pas avoir d'email.
+    @Query("SELECT COUNT(r) > 0 FROM Reservation r WHERE r.car.id = :carId AND r.user.id = :userId AND "
             + ACTIVE_CONDITION)
-    boolean existsActiveByCarIdAndUserEmail(@Param("carId") String carId, @Param("email") String email,
+    boolean existsActiveByCarIdAndUserId(@Param("carId") String carId, @Param("userId") String userId,
             @Param("pendingId") String pendingId, @Param("confirmedId") String confirmedId,
             @Param("today") LocalDate today);
 
-    @Query("SELECT COUNT(r) FROM Reservation r WHERE r.user.email = :email AND " + ACTIVE_CONDITION)
-    long countActiveByUserEmail(@Param("email") String email,
+    @Query("SELECT COUNT(r) FROM Reservation r WHERE r.user.id = :userId AND " + ACTIVE_CONDITION)
+    long countActiveByUserId(@Param("userId") String userId,
             @Param("pendingId") String pendingId, @Param("confirmedId") String confirmedId,
             @Param("today") LocalDate today);
+
+    /** Vrai si un AUTRE client a une réservation confirmée (acompte versé) sur cette voiture. */
+    @Query("SELECT COUNT(r) > 0 FROM Reservation r WHERE r.car.id = :carId AND r.status.id = :confirmedId"
+            + " AND r.user.id <> :userId")
+    boolean existsConfirmedByCarIdForOtherUser(@Param("carId") String carId, @Param("userId") String userId,
+            @Param("confirmedId") String confirmedId);
 }

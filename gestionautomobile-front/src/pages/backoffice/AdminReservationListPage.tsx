@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import { expireReservation, getPendingReservations } from "../../services/reservationService";
+import { cancelReservation, expireReservation, getPendingReservations } from "../../services/reservationService";
 import type { Reservation } from "../../types/Reservation";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationListPage.css";
@@ -14,6 +14,10 @@ function carName(reservation: Reservation): string {
 function userName(reservation: Reservation): string {
   const name = [reservation.user?.firstName, reservation.user?.name].filter(Boolean).join(" ");
   return name || reservation.user?.email || "Utilisateur inconnu";
+}
+
+function isSoldCar(reservation: Reservation): boolean {
+  return reservation.car.status?.id === "ST003";
 }
 
 function formatDate(value: string | null | undefined): string {
@@ -43,6 +47,22 @@ export default function AdminReservationListPage() {
       setReloadKey((key) => key + 1);
     } catch (requestError: unknown) {
       setActionError(getApiErrorMessage(requestError, "Impossible d’expirer la réservation."));
+    } finally {
+      setExpiringId(null);
+    }
+  }
+
+  async function handleCancel(reservation: Reservation) {
+    if (!window.confirm(`Annuler la réservation ${reservation.id} de ${userName(reservation)} (${carName(reservation)}) ?`)) return;
+    setExpiringId(reservation.id);
+    setActionError("");
+    setActionSuccess("");
+    try {
+      await cancelReservation(reservation.id);
+      setActionSuccess(`La réservation ${reservation.id} a été annulée.`);
+      setReloadKey((key) => key + 1);
+    } catch (requestError: unknown) {
+      setActionError(getApiErrorMessage(requestError, "Impossible d’annuler la réservation."));
     } finally {
       setExpiringId(null);
     }
@@ -157,13 +177,37 @@ export default function AdminReservationListPage() {
                     {expiringId === reservation.id ? "Expiration…" : "Expirer la réservation"}
                   </button>
                 </>
+              ) : isSoldCar(reservation) ? (
+                <>
+                  <p className="admin-reservation-expired-note">
+                    Cette voiture est déjà vendue : la réservation ne peut plus être confirmée.
+                  </p>
+                  <button
+                    type="button"
+                    className="admin-reservation-expire"
+                    onClick={() => void handleCancel(reservation)}
+                    disabled={expiringId !== null}
+                  >
+                    {expiringId === reservation.id ? "Annulation…" : "Annuler la réservation"}
+                  </button>
+                </>
               ) : (
-                <Link
-                  className="admin-reservation-confirm"
-                  to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
-                >
-                  Confirmer la réservation et créer la vente
-                </Link>
+                <>
+                  <Link
+                    className="admin-reservation-confirm"
+                    to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
+                  >
+                    Confirmer la réservation et créer la vente
+                  </Link>
+                  <button
+                    type="button"
+                    className="admin-reservation-expire"
+                    onClick={() => void handleCancel(reservation)}
+                    disabled={expiringId !== null}
+                  >
+                    {expiringId === reservation.id ? "Annulation…" : "Annuler la réservation"}
+                  </button>
+                </>
               )}
             </article>
           ))}

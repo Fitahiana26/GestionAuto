@@ -7,5 +7,10 @@ import java.util.Optional;
 
 @Repository
 public interface PaymentStatusRepository extends JpaRepository<PaymentStatus, String> {
-    Optional<PaymentStatus> findByLibelleIgnoreCase(String libelle);
+    /** Premier statut portant ce libellé (casse ignorée) : tolère les doublons en base. */
+    Optional<PaymentStatus> findFirstByLibelleIgnoreCaseOrderByIdAsc(String libelle);
+
+    default Optional<PaymentStatus> findByLibelleIgnoreCase(String libelle) {
+        return findFirstByLibelleIgnoreCaseOrderByIdAsc(libelle);
+    }
 }

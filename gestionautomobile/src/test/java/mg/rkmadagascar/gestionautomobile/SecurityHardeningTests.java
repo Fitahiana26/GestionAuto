@@ -298,6 +298,7 @@ class SecurityHardeningTests {
     @Test
     void paymentAmountsStayConsistent() throws Exception {
         String admin = registerAdmin("payments-admin@example.test");
+        carStatus("ST002"); // un acompte fait passer la voiture en "Réservé"
         Sale sale = sale(new BigDecimal("1000"));
         PaymentStatus partial = new PaymentStatus();
         partial.setLibelle("PARTIEL");

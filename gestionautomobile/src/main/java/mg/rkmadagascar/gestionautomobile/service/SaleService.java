@@ -4,9 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
+import mg.rkmadagascar.gestionautomobile.entity.Document;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
+import mg.rkmadagascar.gestionautomobile.repository.DocumentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
@@ -22,16 +24,19 @@ public class SaleService {
     private final CarRepository carRepository;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+    private final DocumentRepository documentRepository;
 
     public SaleService(
             SaleRepository repository,
             CarRepository carRepository,
             PaymentRepository paymentRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            DocumentRepository documentRepository) {
         this.repository = repository;
         this.carRepository = carRepository;
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
+        this.documentRepository = documentRepository;
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +105,15 @@ public class SaleService {
     @Transactional
     public void delete(String id) {
         findById(id);
+        // Les paiements et documents référencent la vente : la supprimer violerait les clés étrangères (erreur 500).
+        if (paymentRepository.existsBySaleId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cette vente a des paiements enregistrés : elle ne peut pas être supprimée");
+        }
+        if (!documentRepository.findAllBySaleId(id).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cette vente a des documents : supprimez-les avant de supprimer la vente");
+        }
         repository.deleteById(id);
     }
 
@@ -131,12 +145,13 @@ public class SaleService {
 
         Car car = carRepository.findById(carId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable"));
-        if (car.getStatus() != null && "ST003".equals(car.getStatus().getId())) {
+        // Une voiture réservée (statut "Réservé") se vend aussi : seules les voitures vendues ou archivées sont refusées.
+        String carStatusId = car.getStatus() == null ? null : car.getStatus().getId();
+        if ("ST003".equals(carStatusId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture est déjà vendue");
         }
-        if (car.getStatus() == null || car.getStatus().getLibelle() == null
-                || !"Disponible".equalsIgnoreCase(car.getStatus().getLibelle().trim())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est pas disponible à la vente");
+        if ("ST007".equals(carStatusId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette voiture n'est plus proposée à la vente");
         }
         BigDecimal finalSellingPrice = sellingPrice == null ? car.getPrice() : sellingPrice;
         if (finalSellingPrice == null || finalSellingPrice.signum() <= 0) {
@@ -152,8 +167,23 @@ public class SaleService {
             }
             return existingSale;
         }
-        if (repository.existsByCarId(carId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Une vente existe déjà pour cette voiture");
+        // Plusieurs clients peuvent réserver la même voiture, mais elle n'est vendue qu'une fois :
+        // le premier acompte l'emporte. La vente d'un autre client encore sans paiement ni document
+        // n'est qu'un brouillon abandonné : elle est supprimée (sa réservation, elle, reste inchangée).
+        for (Sale other : repository.findByCarId(carId)) {
+            if (paymentRepository.existsBySaleId(other.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Un autre client a déjà versé un acompte pour cette voiture (vente " + other.getId() + ")");
+            }
+            // Contrat et facture PDF générés par l'application se regénèrent : ils partent avec le brouillon.
+            // Un document téléversé (pièce du client...) n'est jamais supprimé ici : il bloque.
+            List<Document> documents = documentRepository.findAllBySaleId(other.getId());
+            if (documents.stream().anyMatch(document -> !isGeneratedPdf(document))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "La vente " + other.getId() + " d'un autre client a déjà des documents pour cette voiture");
+            }
+            documentRepository.deleteAll(documents);
+            repository.delete(other);
         }
 
         Sale sale = new Sale();
@@ -166,6 +196,12 @@ public class SaleService {
         sale.setUser(client);
 
         return repository.save(sale);
+    }
+
+    private static boolean isGeneratedPdf(Document document) {
+        String name = document.getName();
+        return "application/pdf".equals(document.getContentType()) && name != null
+                && (name.startsWith("contrat-vente-") || name.startsWith("facture-"));
     }
 
     @Transactional(readOnly = true)

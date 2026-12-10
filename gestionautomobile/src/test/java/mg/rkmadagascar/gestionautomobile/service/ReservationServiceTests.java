@@ -35,6 +35,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
@@ -110,11 +111,10 @@ class ReservationServiceTests {
         Status pending = status("ST009");
         when(userRepository.findById("client-1")).thenReturn(Optional.of(client));
         when(carRepository.findById("car-1")).thenReturn(Optional.of(car));
-        when(reservationRepository.existsByCarIdAndStatusId("car-1", "ST002")).thenReturn(false);
-        when(reservationRepository.existsActiveByCarIdAndUserEmail(
-                eq("car-1"), eq("client@example.com"), eq("ST009"), eq("ST002"), any())).thenReturn(false);
-        when(reservationRepository.countActiveByUserEmail(
-                eq("client@example.com"), eq("ST009"), eq("ST002"), any())).thenReturn(0L);
+        when(reservationRepository.existsActiveByCarIdAndUserId(
+                eq("car-1"), eq("client-1"), eq("ST009"), eq("ST002"), any())).thenReturn(false);
+        when(reservationRepository.countActiveByUserId(
+                eq("client-1"), eq("ST009"), eq("ST002"), any())).thenReturn(0L);
         when(statusRepository.findById("ST009")).thenReturn(Optional.of(pending));
         when(reservationRepository.nextIdNumber()).thenReturn(8L);
         when(reservationRepository.existsById("RES008")).thenReturn(false);
@@ -161,60 +161,116 @@ class ReservationServiceTests {
     }
 
     @Test
-    void pendingListCancelsNonExpiredReservationOnCarAlreadyConfirmedAndKeepsExpiredOnes() {
+    void carWithDepositCannotBeReservedAgain() {
+        User client = new User();
+        client.setId("client-2");
+        client.setEmail("client2@example.com");
+        Car car = car("CAR007");
+        car.setStatus(status("ST002"));
+        when(userRepository.findByEmail("client2@example.com")).thenReturn(Optional.of(client));
+        when(carRepository.findById("CAR007")).thenReturn(Optional.of(car));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> reservationService.create("CAR007", "client2@example.com"));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    void carStillAvailableButWithConfirmedReservationCannotBeReservedAgain() {
+        User client = new User();
+        client.setId("client-2");
+        client.setEmail("client2@example.com");
+        Car car = car("CAR007");
+        car.setStatus(status("ST001"));
+        when(userRepository.findByEmail("client2@example.com")).thenReturn(Optional.of(client));
+        when(carRepository.findById("CAR007")).thenReturn(Optional.of(car));
+        when(reservationRepository.existsByCarIdAndStatusId("CAR007", "ST002")).thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> reservationService.create("CAR007", "client2@example.com"));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(reservationRepository, never()).save(any(Reservation.class));
+    }
+
+    @Test
+    void refusesSecondActiveReservationOfSameClientOnSameCar() {
+        User client = new User();
+        client.setId("client-1");
+        client.setEmail("client@example.com");
+        when(userRepository.findByEmail("client@example.com")).thenReturn(Optional.of(client));
+        when(carRepository.findById("CAR007")).thenReturn(Optional.of(car("CAR007")));
+        when(reservationRepository.existsActiveByCarIdAndUserId(
+                eq("CAR007"), eq("client-1"), eq("ST009"), eq("ST002"), any())).thenReturn(true);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> reservationService.create("CAR007", "client@example.com"));
+        assertEquals(409, error.getStatusCode().value());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void pendingListKeepsEveryReservationWithItsOwnStatus() {
         LocalDate today = LocalDate.now();
         Reservation onConfirmedCar = pendingReservation("RES009", car("CAR001"), today.plusDays(3));
         Reservation expired = pendingReservation("RES006", car("CAR008"), today.minusDays(5));
         Reservation valid = pendingReservation("RES010", car("CAR004"), today.plusDays(2));
         when(reservationRepository.findByStatusId("ST009")).thenReturn(List.of(onConfirmedCar, expired, valid));
-        when(reservationRepository.existsByCarIdAndStatusId("CAR001", "ST002")).thenReturn(true);
-        when(reservationRepository.existsByCarIdAndStatusId("CAR004", "ST002")).thenReturn(false);
-        when(statusRepository.findById("ST006")).thenReturn(Optional.of(status("ST006")));
-        when(mouvementReservationRepository.findFirstByTypeMvtInOrderByIdAsc(List.of("ANNULATION")))
-                .thenReturn(Optional.of(movement("MR003", "ANNULATION")));
 
         List<Reservation> result = reservationService.getReservationsNonConfirmees();
 
-        assertEquals(List.of(expired, valid), result);
+        assertEquals(List.of(onConfirmedCar, expired, valid), result);
         assertTrue(expired.isExpired());
         assertFalse(valid.isExpired());
-        assertEquals("ST006", onConfirmedCar.getStatus().getId());
-        assertEquals("MR003", onConfirmedCar.getMouvementReservation().getId());
-        verify(reservationRepository).save(onConfirmedCar);
+        assertEquals("ST009", onConfirmedCar.getStatus().getId());
+        verify(reservationRepository, never()).save(any());
     }
 
     @Test
-    void confirmationCancelsOtherPendingReservationsOnSameCar() {
+    void confirmationLeavesOtherClientsReservationsUnchanged() {
         LocalDate today = LocalDate.now();
         User client = new User();
         client.setId("USR001");
         Reservation reservation = pendingReservation("RES008", car("CAR008"), today.plusDays(2));
         reservation.setUser(client);
-        Reservation other = pendingReservation("RES006", car("CAR008"), today.minusDays(5));
         Sale sale = new Sale();
         sale.setId("SAL001");
 
         when(reservationRepository.findById("RES008")).thenReturn(Optional.of(reservation));
-        when(reservationRepository.existsByCarIdAndStatusId("CAR008", "ST002")).thenReturn(false);
+        when(reservationRepository.existsConfirmedByCarIdForOtherUser("CAR008", "USR001", "ST002")).thenReturn(false);
         when(saleRepository.findFirstByCarIdAndUserId("CAR008", "USR001")).thenReturn(Optional.of(sale));
         when(paymentRepository.existsBySaleId("SAL001")).thenReturn(true);
         when(statusRepository.findById("ST002")).thenReturn(Optional.of(status("ST002")));
-        when(statusRepository.findById("ST006")).thenReturn(Optional.of(status("ST006")));
         when(mouvementReservationRepository.findFirstByTypeMvtInOrderByIdAsc(List.of("CONFIRMATION")))
                 .thenReturn(Optional.of(movement("MR002", "CONFIRMATION")));
-        when(mouvementReservationRepository.findFirstByTypeMvtInOrderByIdAsc(List.of("ANNULATION")))
-                .thenReturn(Optional.of(movement("MR003", "ANNULATION")));
         when(reservationRepository.save(any(Reservation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        when(reservationRepository.findByCarIdAndStatusIdAndIdNot("CAR008", "ST009", "RES008"))
-                .thenReturn(List.of(other));
 
         Reservation confirmed = reservationService.confirmerReservation("RES008");
 
         assertEquals("ST002", confirmed.getStatus().getId());
+        assertEquals("ST002", confirmed.getCar().getStatus().getId());
         assertEquals("MR002", confirmed.getMouvementReservation().getId());
-        assertEquals("ST006", other.getStatus().getId());
-        assertEquals("MR003", other.getMouvementReservation().getId());
+        verify(reservationRepository).save(reservation);
+        verify(carRepository).saveAndFlush(reservation.getCar());
+        verify(reservationRepository, never()).findByCarIdAndStatusIdAndIdNot(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void refusesConfirmationWhenAnotherClientAlreadyPaidDeposit() {
+        User client = new User();
+        client.setId("USR002");
+        Reservation reservation = pendingReservation("RES011", car("CAR007"), LocalDate.now().plusDays(2));
+        reservation.setUser(client);
+        when(reservationRepository.findById("RES011")).thenReturn(Optional.of(reservation));
+        when(reservationRepository.existsConfirmedByCarIdForOtherUser("CAR007", "USR002", "ST002")).thenReturn(true);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> reservationService.confirmerReservation("RES011"));
+        assertEquals(409, error.getStatusCode().value());
+        verify(reservationRepository, never()).save(any());
     }
 
     @Test
