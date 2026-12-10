@@ -61,7 +61,7 @@ export default function HomePage() {
       </section>
 
       {/* Vidéos Facebook */}
-      <VideoGallery />
+      <VideoGallery limit={6} showMoreHref="/videos" />
 
       {/* Arguments */}
       <section className="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">

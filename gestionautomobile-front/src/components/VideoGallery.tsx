@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getMedias } from "../services/mediaService";
 import { getApiErrorMessage } from "../utils/errors";
 
@@ -6,6 +7,11 @@ interface Video {
   id: string;
   url: string;
   date: string;
+}
+
+interface VideoGalleryProps {
+  limit?: number;
+  showMoreHref?: string;
 }
 
 const ALLOWED_HOSTS = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"];
@@ -43,11 +49,12 @@ function dateLabel(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
 }
 
-export default function VideoGallery() {
+export default function VideoGallery({ limit, showMoreHref }: VideoGalleryProps) {
   const [videos, setVideos] = useState<Video[]>([]);
   const [ignored, setIgnored] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const visibleVideos = limit ? videos.slice(0, limit) : videos;
 
   useEffect(() => {
     let active = true;
@@ -100,7 +107,7 @@ export default function VideoGallery() {
 
         {videos.length > 0 && (
           <div className="mt-14 grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
-            {videos.map((video) => {
+            {visibleVideos.map((video) => {
               const embed = `https://www.facebook.com/plugins/video.php?${new URLSearchParams({ href: video.url, show_text: "false" })}`;
               return (
                 <a
@@ -132,6 +139,16 @@ export default function VideoGallery() {
                 </a>
               );
             })}
+          </div>
+        )}
+        {limit && showMoreHref && videos.length > limit && (
+          <div className="mt-10 text-center">
+            <Link
+              to={showMoreHref}
+              className="border border-gold px-6 py-3 font-semibold text-gold transition-colors hover:bg-gold hover:text-navy"
+            >
+              Voir plus
+            </Link>
           </div>
         )}
       </div>

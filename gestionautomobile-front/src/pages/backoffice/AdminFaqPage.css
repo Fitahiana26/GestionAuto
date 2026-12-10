@@ -1,0 +1,128 @@
+.admin-faq-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-faq-header,
+.admin-faq-form,
+.admin-faq-error,
+.admin-faq-success {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-faq-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-faq-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-faq-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-faq-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-faq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-faq-actions a,
+.admin-faq-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-faq-form {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 47, 102, 0.06);
+}
+
+.admin-faq-form label {
+  color: #142f66;
+  font-weight: 700;
+}
+
+.admin-faq-form input,
+.admin-faq-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #b8c2d4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d23;
+  font: inherit;
+}
+
+.admin-faq-form textarea {
+  resize: vertical;
+}
+
+.admin-faq-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-faq-error,
+.admin-faq-success {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.admin-faq-error {
+  background: #fdecec;
+  color: #a52e2e;
+}
+
+.admin-faq-success {
+  background: #e5f5ea;
+  color: #176b3a;
+}
+
+@media (max-width: 760px) {
+  .admin-faq-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

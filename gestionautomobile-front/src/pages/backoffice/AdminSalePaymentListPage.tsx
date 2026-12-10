@@ -191,6 +191,7 @@ export default function AdminSalePaymentListPage() {
               {orderedSales.map((sale) => {
                 const salePayments = paymentsBySale.get(sale.id) ?? [];
                 const totalPaid = salePayments.reduce((total, payment) => total + (payment.montant ?? 0), 0);
+                const remaining = sale.remainingAmount ?? Math.max(0, sale.sellingPrice - totalPaid);
 
                 return (
                   <tr key={sale.id} className={isOverdue(sale) ? "admin-sale-overdue" : undefined}>
@@ -208,7 +209,17 @@ export default function AdminSalePaymentListPage() {
                     </td>
                     <td>{formatAmount(sale.sellingPrice)}</td>
                     <td>{formatAmount(totalPaid)}</td>
-                    <td>{formatAmount(sale.remainingAmount ?? sale.sellingPrice)}</td>
+                    <td>
+                      {formatAmount(remaining)}
+                      {remaining > 0 && (
+                        <Link
+                          className="admin-sale-pay-link"
+                          to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}
+                        >
+                          Payer
+                        </Link>
+                      )}
+                    </td>
                     <td>
                       <details className="admin-sale-payment-details">
                         <summary>

@@ -158,17 +158,23 @@ private final SaleService saleService;
                     "Le montant doit être supérieur à zéro");
         }
 
-        // 3. Initialiser le montant restant si c'est le premier paiement
+        // 3. Initialiser le montant restant. Les anciennes ventes peuvent avoir des
+        // paiements historiques mais aucun remaining_amount : leur reste doit être
+        // déduit du total déjà payé, sans jamais devenir négatif.
         BigDecimal remaining = sale.getRemainingAmount();
 
         if (remaining == null) {
-            remaining = sale.getSellingPrice();
+            if (sale.getSellingPrice() == null) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Le prix de vente n'est pas renseigné");
+            }
+            BigDecimal totalPaid = repository.sumMontantBySaleId(sale.getId());
+            remaining = sale.getSellingPrice().subtract(totalPaid);
+            if (remaining.signum() < 0) {
+                remaining = BigDecimal.ZERO;
+            }
         }
 
         // 4. Vérifier que le paiement ne dépasse pas le reste
-        if (remaining == null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le prix de vente n'est pas renseigné");
-        }
         if (request.montant().compareTo(remaining) > 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Le montant dépasse le reste à payer : " + remaining);

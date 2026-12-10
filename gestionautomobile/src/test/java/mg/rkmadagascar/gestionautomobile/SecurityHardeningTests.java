@@ -29,6 +29,7 @@ import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.CarMedia;
 import mg.rkmadagascar.gestionautomobile.entity.Category;
 import mg.rkmadagascar.gestionautomobile.entity.FuelType;
+import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentStatus;
 import mg.rkmadagascar.gestionautomobile.entity.Role;
@@ -41,6 +42,7 @@ import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
 import mg.rkmadagascar.gestionautomobile.repository.CategoryRepository;
 import mg.rkmadagascar.gestionautomobile.repository.FuelTypeRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentCategoryRepository;
+import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentStatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.RoleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
@@ -85,6 +87,7 @@ class SecurityHardeningTests {
     @Autowired private SaleRepository saleRepository;
     @Autowired private PaymentStatusRepository paymentStatusRepository;
     @Autowired private PaymentCategoryRepository paymentCategoryRepository;
+    @Autowired private PaymentRepository paymentRepository;
 
     private MockMvc mockMvc;
 
@@ -346,6 +349,32 @@ class SecurityHardeningTests {
         mockMvc.perform(delete("/api/payments/" + paymentId).header("Authorization", bearer(admin)))
                 .andExpect(status().isNoContent());
         assertNull(saleRepository.findById(sale.getId()).orElseThrow().getRemainingAmount());
+    }
+
+    @Test
+    void historicalPaymentsAreIncludedWhenRemainingAmountIsMissing() throws Exception {
+        String admin = registerAdmin("legacy-payments-admin@example.test");
+        Sale sale = sale(new BigDecimal("1000"));
+        PaymentStatus partial = new PaymentStatus();
+        partial.setLibelle("PARTIEL");
+        partial = paymentStatusRepository.save(partial);
+        PaymentCategory cash = new PaymentCategory();
+        cash.setPaymentCategory("Espèces");
+        cash = paymentCategoryRepository.save(cash);
+
+        Payment historical = new Payment();
+        historical.setId("PAY999");
+        historical.setSale(sale);
+        historical.setMontant(new BigDecimal("1000"));
+        historical.setPaymentStatus(partial);
+        historical.setPaymentCategory(cash);
+        paymentRepository.save(historical);
+
+        mockMvc.perform(post("/api/payments").header("Authorization", bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"saleId\":\"" + sale.getId() + "\",\"montant\":1,\"paymentCategoryId\":\""
+                                + cash.getId() + "\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     // ---------- Point 15 : documents et taille des requêtes ----------
