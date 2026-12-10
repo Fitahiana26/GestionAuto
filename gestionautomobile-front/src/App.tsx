@@ -15,6 +15,7 @@ import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
 import AdminCarFormPage from "./pages/backoffice/AdminCarFormPage";
 import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
 import AdminFaqPage from "./pages/backoffice/AdminFaqPage";
+import AdminStockMovementPage from "./pages/backoffice/AdminStockMovementPage";
 import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
 import AdminReservationListPage from "./pages/backoffice/AdminReservationListPage";
 import AdminReservationDepositListPage from "./pages/backoffice/AdminReservationDepositListPage";
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/admin/import-voitures" element={<CarImportPage />} />
         <Route path="/admin/medias/videos" element={<VideoMediaPage />} />
         <Route path="/admin/faq" element={<AdminFaqPage />} />
+        <Route path="/admin/stock" element={<AdminStockMovementPage />} />
         <Route path="/admin/messages" element={<AdminMessageListPage />} />
         <Route path="/admin/depenses" element={<AdminExpenseListPage />} />
         <Route path="/admin/reservations/non-confirmees" element={<AdminReservationListPage />} />

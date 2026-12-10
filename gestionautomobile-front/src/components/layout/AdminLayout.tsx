@@ -33,6 +33,7 @@ const NAV: { label: string; to: string; icon: ReactNode; children?: { label: str
   { label: "Messages", to: "/admin/messages", icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></> },
   { label: "Vidéos", to: "/admin/medias/videos", icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9l5 3-5 3z" /></> },
   { label: "FAQ", to: "/admin/faq", icon: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.6 1.9c-.9.6-1.4 1.1-1.4 2.1M12 17h.01" /></> },
+  { label: "Stock", to: "/admin/stock", icon: <><path d="M4 7l8-4 8 4-8 4z" /><path d="M4 7v10l8 4 8-4V7M12 11v10" /></> },
 ];
 
 export default function AdminLayout() {

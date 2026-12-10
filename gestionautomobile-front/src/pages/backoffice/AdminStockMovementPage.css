@@ -1,0 +1,144 @@
+.admin-stock-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 56px);
+  background: #f7f8fb;
+  color: #1a1d23;
+}
+
+.admin-stock-header,
+.admin-stock-filters,
+.admin-stock-status,
+.admin-stock-error,
+.admin-stock-empty,
+.admin-stock-table-wrap {
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-stock-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-stock-eyebrow {
+  margin: 0 0 8px;
+  color: #9c8565;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-stock-header h1 {
+  margin: 0 0 10px;
+  color: #1f4695;
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.admin-stock-header p:last-child {
+  color: #5f6368;
+}
+
+.admin-stock-header a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-stock-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-stock-filters button {
+  padding: 9px 15px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f4695;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-stock-filters button.is-active {
+  background: #1f4695;
+  color: #fff;
+}
+
+.admin-stock-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce2ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-stock-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-stock-table th,
+.admin-stock-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e8ebf2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-stock-table th {
+  background: #f7f8fb;
+  color: #142f66;
+  white-space: nowrap;
+}
+
+.admin-stock-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-stock-type {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-stock-type.is-entry {
+  background: #dff4e8;
+  color: #176b3a;
+}
+
+.admin-stock-type.is-exit {
+  background: #fdecec;
+  color: #a52e2e;
+}
+
+.admin-stock-error {
+  color: #a52e2e;
+}
+
+.admin-stock-empty {
+  padding: 24px;
+  border: 1px dashed #cbd4e4;
+  border-radius: 12px;
+  color: #5f6368;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .admin-stock-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

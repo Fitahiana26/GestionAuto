@@ -81,8 +81,11 @@ public class FaqController {
             @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "Identifiant de la question fréquente", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> delete(
+                    @Parameter(description = "Identifiant de la question fréquente", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
+            service.delete(id);
+            return ResponseEntity.noContent().build();
     }
+
+    
 }
