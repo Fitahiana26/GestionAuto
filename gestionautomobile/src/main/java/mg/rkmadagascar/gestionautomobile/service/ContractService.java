@@ -1,12 +1,10 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
-import java.util.Objects;
 import mg.rkmadagascar.gestionautomobile.dto.DocumentSummary;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.Document;
@@ -29,7 +27,6 @@ public class ContractService {
     private static final String CONTRACT_PREFIX = "contrat-vente-";
     private static final String PDF_CONTENT_TYPE = "application/pdf";
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter PAYMENT_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final DocumentRepository documentRepository;
     private final SaleRepository saleRepository;
@@ -70,88 +67,92 @@ public class ContractService {
         return toSummary(documentRepository.save(document));
     }
 
-    /** Articles du contrat : à adapter avec le texte juridique définitif. {0} = numéro de vente. */
+    /** Articles du contrat : texte juridique à valider par l'entreprise. */
     private static final List<String[]> ARTICLES = List.of(
-            new String[] {"Article 1 - Objet",
-                    "Le vendeur vend à l'acheteur, qui l'accepte, le véhicule décrit ci-dessus."},
-            new String[] {"Article 2 - Prix et modalités de paiement",
-                    "Le prix de vente est celui indiqué dans la section Vente. L'acheteur le règle selon les paiements "
-                            + "enregistrés, le solde éventuel devant être payé au plus tard à la date d'échéance."},
-            new String[] {"Article 3 - Transfert de propriété",
-                    "La propriété du véhicule est transférée à l'acheteur après paiement intégral du prix."},
+            new String[] {"Article 1 - Désignation du véhicule",
+                    "Le vendeur cède à l'acheteur, qui accepte, le véhicule décrit ci-dessus."},
+            new String[] {"Article 2 - Prix de vente",
+                    "La présente vente est consentie et acceptée moyennant le prix indiqué dans la section Prix de vente."},
+            new String[] {"Article 3 - Modalités de paiement",
+                    "Le prix est payé selon les modalités enregistrées. Le vendeur reconnaît avoir reçu les paiements "
+                            + "mentionnés ci-dessous et la remise du véhicule intervient selon les conditions convenues."},
             new String[] {"Article 4 - État du véhicule",
-                    "L'acheteur déclare avoir examiné le véhicule et le prendre dans l'état où il se trouve à la vente."},
-            new String[] {"Article 5 - Retard de paiement",
-                    "En cas de non-paiement du solde à l'échéance, le vendeur peut mettre l'acheteur en demeure de payer."},
-            new String[] {"Article 6 - Litiges",
-                    "Tout litige relève, à défaut d'accord amiable, des tribunaux compétents de Madagascar."});
+                    "Le véhicule est vendu dans l'état où il se trouve. L'acheteur déclare l'avoir examiné et "
+                            + "l'avoir trouvé conforme à ses attentes."},
+            new String[] {"Article 5 - Transfert de propriété",
+                    "Le transfert de propriété et des risques intervient après paiement intégral du prix convenu."},
+            new String[] {"Article 6 - Formalités",
+                    "Chaque partie s'engage à accomplir les formalités administratives nécessaires au transfert "
+                            + "du véhicule et à conserver une copie du présent contrat."});
 
     private byte[] generatePdf(Entreprise entreprise, Sale sale, List<Payment> payments) {
         try (SalePdfWriter pdf = new SalePdfWriter()) {
-            pdf.title("CONTRAT DE VENTE DE VÉHICULE", "Vente n° " + printable(sale.getId()));
+            pdf.header(
+                    printable(entreprise.getName()),
+                    "Contrat de vente de véhicule",
+                    "CONTRAT N°",
+                    "RC-" + printable(sale.getId()),
+                    DATE_FORMAT.format(LocalDate.now()),
+                    null,
+                    entreprise.getLogo());
+            pdf.centeredTitle("CONTRAT DE VENTE DE VÉHICULE D'OCCASION", "entre les soussignés");
 
-            pdf.section("Le vendeur");
-            pdf.row("Entreprise", printable(entreprise.getName()));
-            pdf.row("Adresse", printable(entreprise.getAddress()));
-            pdf.row("NIF / STAT", printable(entreprise.getNif()) + " / " + printable(entreprise.getStat()));
-
-            pdf.section("L'acheteur");
             User buyer = sale.getUser();
-            pdf.row("Nom", clientName(sale));
-            pdf.row("CIN", printable(buyer == null ? null : buyer.getCin()));
-            pdf.row("Adresse", printable(buyer == null ? null : buyer.getAddress()));
-            pdf.row("Téléphone", printable(buyer == null ? null : buyer.getContact()));
-            pdf.row("Email", printable(buyer == null ? null : buyer.getEmail()));
+            pdf.parties(
+                    "Le vendeur",
+                    printable(entreprise.getName()),
+                    List.of(
+                            printable(entreprise.getAddress()),
+                            "NIF : " + printable(entreprise.getNif()),
+                            "STAT : " + printable(entreprise.getStat())),
+                    "L'acheteur",
+                    clientName(sale),
+                    List.of(
+                            "CIN : " + printable(buyer == null ? null : buyer.getCin()),
+                            printable(buyer == null ? null : buyer.getAddress()),
+                            "Téléphone : " + printable(buyer == null ? null : buyer.getContact()),
+                            "Email : " + printable(buyer == null ? null : buyer.getEmail())));
 
-            pdf.section("Le véhicule");
+            pdf.section("Article 1 - Désignation du véhicule");
+            pdf.paragraph(ARTICLES.get(0)[1]);
             Car car = sale.getCar();
-            pdf.row("Marque", printable(car == null || car.getBrand() == null ? null : car.getBrand().getLibelle()));
-            pdf.row("Nom", printable(car == null ? null : car.getNameCar()));
-            pdf.row("Modèle", printable(car == null ? null : car.getModel()));
-            pdf.row("Année", printable(car == null ? null : car.getYears()));
-            pdf.row("Couleur", printable(car == null ? null : car.getColor()));
-            pdf.row("Immatriculation", printable(car == null ? null : car.getRegistrationNumber()));
-            pdf.row("N° de châssis", printable(car == null ? null : car.getChassisNumber()));
-            pdf.row("Kilométrage", car == null || car.getMileage() == null ? "Non renseigné" : car.getMileage().stripTrailingZeros().toPlainString() + " km");
-            pdf.row("Énergie", printable(car == null || car.getFuelType() == null ? null : car.getFuelType().getLibelle()));
-            pdf.row("Puissance", printable(car == null ? null : car.getPuissance()));
+            pdf.infoTable(List.of(
+                    new String[] {"Marque et modèle",
+                            carName(car)},
+                    new String[] {"Année / mise en circulation",
+                            printable(car == null ? null : car.getYears())},
+                    new String[] {"Immatriculation",
+                            printable(car == null ? null : car.getRegistrationNumber())},
+                    new String[] {"N° de châssis",
+                            printable(car == null ? null : car.getChassisNumber())},
+                    new String[] {"Kilométrage compteur",
+                            car == null || car.getMileage() == null
+                                    ? "Non renseigné"
+                                    : car.getMileage().stripTrailingZeros().toPlainString() + " km"},
+                    new String[] {"Couleur",
+                            printable(car == null ? null : car.getColor())},
+                    new String[] {"Énergie / puissance",
+                            printable(car == null || car.getFuelType() == null ? null : car.getFuelType().getLibelle())
+                                    + " / " + printable(car == null ? null : car.getPuissance())}));
 
-            pdf.section("La vente");
-            pdf.row("N° de vente", printable(sale.getId()));
-            pdf.row("Date de vente", printable(sale.getDateOfSale() == null ? null : DATE_FORMAT.format(sale.getDateOfSale())));
-            pdf.row("Prix de vente", SalePdfWriter.amount(sale.getSellingPrice()));
-            pdf.row("Échéance", printable(sale.getDueDate() == null ? null : DATE_FORMAT.format(sale.getDueDate())));
+            pdf.section("Article 2 - Prix de vente");
+            pdf.paragraph("La présente vente est consentie et acceptée moyennant le prix de :");
+            pdf.highlight("Montant à saisir", SalePdfWriter.amount(sale.getSellingPrice()));
 
-            pdf.section("Paiements enregistrés");
-            if (payments.isEmpty()) {
-                pdf.paragraph("Aucun paiement enregistré.");
-            }
-            for (Payment payment : payments) {
-                pdf.paragraph(printable(payment.getDatePayment() == null ? null : PAYMENT_DATE_FORMAT.format(payment.getDatePayment()))
-                        + "  -  " + SalePdfWriter.amount(payment.getMontant()) + "  -  "
-                        + printable(payment.getPaymentCategory() == null ? null : payment.getPaymentCategory().getPaymentCategory())
-                        + "  -  Réf. " + printable(payment.getReferencePayment()));
-            }
+            pdf.section("Article 3 - Modalités de paiement");
+            pdf.paragraph(ARTICLES.get(2)[1]);
 
-            BigDecimal paid = payments.stream()
-                    .map(Payment::getMontant)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            pdf.space(8);
-            pdf.total("Total payé", SalePdfWriter.amount(paid));
-            pdf.total("Reste à payer", SalePdfWriter.amount(
-                    sale.getSellingPrice() == null ? null : sale.getSellingPrice().subtract(paid)));
-
-            pdf.section("Conditions");
             for (String[] article : ARTICLES) {
-                pdf.heading(article[0]);
+                if (article[0].startsWith("Article 1") || article[0].startsWith("Article 2")
+                        || article[0].startsWith("Article 3")) {
+                    continue;
+                }
+                pdf.section(article[0]);
                 pdf.paragraph(article[1]);
             }
 
-            pdf.space(20);
-            pdf.paragraph("Fait à ______________________, le ____ / ____ / ________");
-            pdf.space(24);
-            pdf.paragraph("Signature du vendeur                                             Signature de l'acheteur");
+            pdf.paragraph("Fait à Antananarivo, le " + DATE_FORMAT.format(LocalDate.now()));
+            pdf.signatures("Le vendeur", "L'acheteur");
             return pdf.finish();
         } catch (IOException exception) {
             throw new ResponseStatusException(
@@ -167,6 +168,16 @@ public class ContractService {
         String name = sale.getUser().getName();
         String full = ((firstName == null ? "" : firstName + " ") + (name == null ? "" : name)).trim();
         return full.isEmpty() ? "Non renseigné" : full;
+    }
+
+    private String carName(Car car) {
+        if (car == null) {
+            return "Non renseigné";
+        }
+        String name = ((car.getBrand() == null ? "" : car.getBrand().getLibelle() + " ")
+                + (car.getNameCar() == null ? "" : car.getNameCar() + " ")
+                + (car.getModel() == null ? "" : car.getModel())).trim();
+        return name.isEmpty() ? "Non renseigné" : name;
     }
 
     private String printable(Object value) {
