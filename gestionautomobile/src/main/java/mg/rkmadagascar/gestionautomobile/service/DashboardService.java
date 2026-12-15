@@ -4,8 +4,14 @@ import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
+import mg.rkmadagascar.gestionautomobile.dto.DashboardSeriesPoint;
 import mg.rkmadagascar.gestionautomobile.dto.DashboardStats;
+import mg.rkmadagascar.gestionautomobile.entity.Expence;
+import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
 import mg.rkmadagascar.gestionautomobile.repository.ExpenceRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
@@ -42,6 +48,27 @@ public class DashboardService {
 
         LocalDate startDate = period.atDay(1);
         LocalDate endDate = period.atEndOfMonth();
+        return getStatsForRange(startDate, endDate, month, year);
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardStats getStatsForRange(LocalDate from, LocalDate to) {
+        if (from == null && to == null) {
+            return getAllTimeStats();
+        }
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La date de début et la date de fin doivent être fournies dans le bon ordre");
+        }
+        return getStatsForRange(from, to, null, null);
+    }
+
+    private DashboardStats getStatsForRange(
+            LocalDate startDate,
+            LocalDate endDate,
+            Integer month,
+            Integer year) {
         long totalVoitures = carRepository.countByDateAddedBetween(startDate, endDate);
         long voituresDisponibles = carRepository.countByStatus_LibelleIgnoreCaseAndDateAddedBetween(
                 "Disponible", startDate, endDate);
@@ -64,8 +91,7 @@ public class DashboardService {
                 chiffreAffaires,
                 depensesTotales,
                 benefice,
-                saleRepository.countByDateOfSaleBetween(startDate, endDate)
-        );
+                saleRepository.countByDateOfSaleBetween(startDate, endDate));
     }
 
     private DashboardStats getAllTimeStats() {
@@ -85,7 +111,67 @@ public class DashboardService {
                 chiffreAffaires,
                 depensesTotales,
                 benefice,
-                saleRepository.count()
-        );
+                saleRepository.count());
+    }
+
+    @Transactional(readOnly = true)
+    public List<DashboardSeriesPoint> getSeries(
+            LocalDate from,
+            LocalDate to,
+            String groupBy) {
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La date de début et la date de fin doivent être fournies dans le bon ordre");
+        }
+        if (!"jour".equals(groupBy) && !"mois".equals(groupBy)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "groupBy doit valoir 'jour' ou 'mois'");
+        }
+
+        Map<String, SeriesAccumulator> series = new TreeMap<>();
+        for (Sale sale : saleRepository.findAll()) {
+            LocalDate date = sale.getDateOfSale();
+            if (date == null || date.isBefore(from) || date.isAfter(to)) {
+                continue;
+            }
+            SeriesAccumulator accumulator = series.computeIfAbsent(periodKey(date, groupBy),
+                    ignored -> new SeriesAccumulator());
+            accumulator.nombreVentes++;
+            accumulator.chiffreAffaires = accumulator.chiffreAffaires.add(
+                    sale.getSellingPrice() == null ? BigDecimal.ZERO : sale.getSellingPrice());
+        }
+
+        for (Expence expence : expenceRepository.findAll()) {
+            LocalDate date = expence.getExpenceDate();
+            if (date == null || date.isBefore(from) || date.isAfter(to)) {
+                continue;
+            }
+            SeriesAccumulator accumulator = series.computeIfAbsent(periodKey(date, groupBy),
+                    ignored -> new SeriesAccumulator());
+            accumulator.depenses = accumulator.depenses.add(
+                    expence.getAmount() == null ? BigDecimal.ZERO : expence.getAmount());
+        }
+
+        return series.entrySet().stream()
+                .map(entry -> new DashboardSeriesPoint(
+                        entry.getKey(),
+                        entry.getValue().nombreVentes,
+                        entry.getValue().chiffreAffaires,
+                        entry.getValue().depenses))
+                .toList();
+    }
+
+    private static String periodKey(LocalDate date, String groupBy) {
+        return "jour".equals(groupBy)
+                ? date.toString()
+                : YearMonth.from(date).toString();
+    }
+
+    private static final class SeriesAccumulator {
+        private long nombreVentes;
+        private BigDecimal chiffreAffaires = BigDecimal.ZERO;
+        private BigDecimal depenses = BigDecimal.ZERO;
     }
 }

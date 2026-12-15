@@ -1,10 +1,17 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { getDashboardStats } from "../../services/dashboardService";
-import type { DashboardStats } from "../../types/DashboardStats";
+import { getDashboardSeries, getDashboardStats } from "../../services/dashboardService";
+import type { DashboardSeriesPoint, DashboardStats } from "../../types/DashboardStats";
 import { getApiErrorMessage } from "../../utils/errors";
+import {
+  PERIOD_OPTIONS,
+  getGranularity,
+  getPeriodLabel,
+  getRange,
+  type PeriodPreset,
+} from "../../utils/periode";
+import DashboardCharts from "./DashboardChart";
 import "./DashboardPage.css";
 
 function getErrorMessage(error: unknown): string {
@@ -61,38 +68,64 @@ function CardIcon({ name }: { name: string }) {
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [series, setSeries] = useState<DashboardSeriesPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [period, setPeriod] = useState("");
+
+  const [preset, setPreset] = useState<PeriodPreset>("year");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+
+  const range = useMemo(
+    () => getRange(preset, customFrom, customTo),
+    [preset, customFrom, customTo]
+  );
+  const granularity = range ? getGranularity(range) : "mois";
+  const periodLabel = getPeriodLabel(preset, range);
+
+  function selectPreset(value: PeriodPreset) {
+    if (value === "custom" && !customFrom && !customTo) {
+      // Pré-remplit avec le mois en cours pour éviter un formulaire vide.
+      const currentMonth = getRange("month", "", "");
+      if (currentMonth) {
+        setCustomFrom(currentMonth.from);
+        setCustomTo(currentMonth.to);
+      }
+    }
+    setPreset(value);
+  }
 
   useEffect(() => {
     let active = true;
 
-    async function loadStats() {
-      const match = period
-        ? /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period)
-        : null;
-
-      if (period && !match) {
+    async function loadData() {
+      if (!range) {
         setStats(null);
-        setError("Choisissez un mois et une année valides.");
+        setSeries([]);
+        setError(
+          customFrom || customTo
+            ? "Choisissez une date de début et une date de fin valides (début avant fin)."
+            : null
+        );
         setLoading(false);
         return;
       }
 
-      const year = match ? Number(match[1]) : undefined;
-      const month = match ? Number(match[2]) : undefined;
-
       setLoading(true);
       setError(null);
       setStats(null);
+      setSeries([]);
 
       try {
-        const data = await getDashboardStats(month, year);
+        const [statsData, seriesData] = await Promise.all([
+          getDashboardStats(range),
+          getDashboardSeries(range, getGranularity(range)),
+        ]);
 
         if (active) {
-          setStats(data);
+          setStats(statsData);
+          setSeries(seriesData);
         }
       } catch (requestError: unknown) {
         if (active) {
@@ -105,12 +138,12 @@ export default function DashboardPage() {
       }
     }
 
-    void loadStats();
+    void loadData();
 
     return () => {
       active = false;
     };
-  }, [period, reloadKey]);
+  }, [range, reloadKey, customFrom, customTo]);
 
   const cards = stats
     ? [
@@ -123,19 +156,6 @@ export default function DashboardPage() {
       { label: "Bénéfice estimé", value: formatAmount(stats.benefice), tone: stats.benefice < 0 ? "red" : "green", icon: "up" },
     ]
     : [];
-
-  const periodLabel = /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
-    ? new Intl.DateTimeFormat("fr-FR", {
-      month: "long",
-      year: "numeric",
-    }).format(
-      new Date(
-        Number(period.slice(0, 4)),
-        Number(period.slice(5, 7)) - 1,
-        1
-      )
-    )
-    : "";
 
   const percent = (part: number, total: number) =>
     total > 0 ? Math.min(100, (part / total) * 100) : 0;
@@ -189,28 +209,47 @@ export default function DashboardPage() {
       </header>
 
       <div className="dashboard-period">
-        <label htmlFor="dashboard-period">
-          Filtrer par mois et année (facultatif)
-        </label>
+        <div className="dashboard-presets" role="group" aria-label="Période d’analyse">
+          {PERIOD_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`dashboard-preset${preset === option.value ? " is-active" : ""}`}
+              aria-pressed={preset === option.value}
+              onClick={() => selectPreset(option.value)}
+              disabled={loading}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
 
-        <input
-          id="dashboard-period"
-          type="month"
-          value={period}
-          onChange={(event) => setPeriod(event.target.value)}
-        />
+        {preset === "custom" && (
+          <div className="dashboard-custom">
+            <label htmlFor="dashboard-from">Du</label>
+            <input
+              id="dashboard-from"
+              type="date"
+              value={customFrom}
+              max={customTo || undefined}
+              onChange={(event) => setCustomFrom(event.target.value)}
+            />
 
-        {period && (
-          <button
-            className="dashboard-btn"
-            type="button"
-            onClick={() => setPeriod("")}
-            disabled={loading}
-          >
-            Toutes les périodes
-          </button>
+            <label htmlFor="dashboard-to">au</label>
+            <input
+              id="dashboard-to"
+              type="date"
+              value={customTo}
+              min={customFrom || undefined}
+              onChange={(event) => setCustomTo(event.target.value)}
+            />
+          </div>
         )}
       </div>
+
+      {!range && !error && (
+        <p className="dashboard-status">Sélectionnez une date de début et une date de fin.</p>
+      )}
 
       {loading && (
         <p className="dashboard-status" role="status">
@@ -227,7 +266,7 @@ export default function DashboardPage() {
         </p>
       )}
 
-      {stats && (
+      {stats && range && (
         <>
           <section className="dashboard-grid" aria-label="Statistiques de gestion">
             {cards.map((card) => (
@@ -244,14 +283,14 @@ export default function DashboardPage() {
             ))}
           </section>
 
+          <DashboardCharts series={series} range={range} granularity={granularity} />
+
           <section className="dashboard-panels">
             <article className="dashboard-panel">
               <h2>Répartition du stock</h2>
 
               <p className="dashboard-panel-sub">
-                {periodLabel
-                  ? `Voitures ajoutées en ${periodLabel}`
-                  : "Toutes les voitures"}
+                Voitures ajoutées {periodLabel}
               </p>
 
               <ul className="dashboard-bars">
@@ -306,9 +345,7 @@ export default function DashboardPage() {
               <h2>Résultats financiers</h2>
 
               <p className="dashboard-panel-sub">
-                {periodLabel
-                  ? `Ventes de ${periodLabel}`
-                  : "Toutes les ventes"}
+                Ventes {periodLabel}
               </p>
 
               <ul className="dashboard-bars">
@@ -361,9 +398,7 @@ export default function DashboardPage() {
           </section>
 
           <p className="dashboard-note">
-            {period
-              ? "Les compteurs de voitures portent sur celles ajoutées pendant cette période, classées selon leur statut actuel. Le bénéfice soustrait les dépenses et le prix d’achat des voitures vendues pendant la période au chiffre d’affaires."
-              : "Les compteurs affichent toutes les voitures. Le bénéfice global soustrait les dépenses et le prix d’achat des voitures vendues au chiffre d’affaires."}
+            Les compteurs de voitures portent sur celles ajoutées pendant cette période, classées selon leur statut actuel. Le bénéfice soustrait les dépenses et le prix d’achat des voitures vendues pendant la période au chiffre d’affaires.
           </p>
         </>
       )}

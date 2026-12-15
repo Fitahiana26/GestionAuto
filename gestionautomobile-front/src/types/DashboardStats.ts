@@ -9,3 +9,10 @@ export interface DashboardStats {
   benefice: number;
   totalVentes: number;
 }
+
+export interface DashboardSeriesPoint {
+  periode: string;
+  nombreVentes: number;
+  chiffreAffaires: number;
+  depenses: number;
+}

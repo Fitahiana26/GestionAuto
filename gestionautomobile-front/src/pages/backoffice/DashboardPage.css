@@ -224,3 +224,88 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* À ajouter à la fin de DashboardPage.css.
+   Remplace l’ancien style de .dashboard-period si besoin. */
+
+.dashboard-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 16px 0;
+}
+
+.dashboard-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashboard-preset {
+  padding: 7px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dashboard-preset:hover:not(:disabled) {
+  border-color: #2563eb;
+}
+
+.dashboard-preset.is-active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.dashboard-preset:focus-visible,
+.dashboard-custom input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.dashboard-preset:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-custom input {
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dashboard-chart {
+  width: 100%;
+  height: 280px;
+}
+
+.dashboard-chart-empty {
+  display: grid;
+  place-items: center;
+  height: 280px;
+  margin: 0;
+  color: #6b7280;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+
+  .dashboard-chart,
+  .dashboard-chart-empty {
+    height: 240px;
+  }
+}

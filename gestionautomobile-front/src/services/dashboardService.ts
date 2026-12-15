@@ -1,24 +1,21 @@
+// Adapte l’import de l’instance axios et les URLs à ton service existant.
 import { api } from "./apiClient";
-import type { DashboardStats } from "../types/DashboardStats";
+import type { DashboardSeriesPoint, DashboardStats } from "../types/DashboardStats";
+import type { DateRange, Granularity } from "../utils/periode";
 
-export async function getDashboardStats(month?: number, year?: number): Promise<DashboardStats> {
-  const params = month === undefined || year === undefined ? undefined : { month, year };
+export async function getDashboardStats(range: DateRange): Promise<DashboardStats> {
   const { data } = await api.get<DashboardStats>("/dashboard/stats", {
-    params,
+    params: { from: range.from, to: range.to },
   });
+  return data;
+}
 
-  if (
-    month !== undefined &&
-    year !== undefined &&
-    (data.mois !== month || data.annee !== year)
-  ) {
-    throw new Error(
-      "Les statistiques reçues ne correspondent pas à la période demandée. Réessayez plus tard.",
-    );
-  }
-  if (month === undefined && year === undefined && (data.mois != null || data.annee != null)) {
-    throw new Error("Les statistiques reçues ne correspondent pas aux totaux demandés. Réessayez plus tard.");
-  }
-
+export async function getDashboardSeries(
+  range: DateRange,
+  groupBy: Granularity
+): Promise<DashboardSeriesPoint[]> {
+  const { data } = await api.get<DashboardSeriesPoint[]>("/dashboard/series", {
+    params: { from: range.from, to: range.to, groupBy },
+  });
   return data;
 }
