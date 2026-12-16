@@ -3,9 +3,11 @@ import type { Car } from "../types/Car";
 
 interface Props {
     voiture: Car;
+    /** URL de la première photo de la voiture (optionnelle). */
+    photo?: string;
 }
 
-function VoitureCard({ voiture }: Props) {
+function VoitureCard({ voiture, photo }: Props) {
     const title = [voiture.brand?.libelle, voiture.nameCar, voiture.model]
         .filter(Boolean)
         .join(" ");
@@ -23,12 +25,22 @@ function VoitureCard({ voiture }: Props) {
                 aria-hidden="true"
                 tabIndex={-1}
             >
-                <svg viewBox="0 0 120 48" className="w-3/5 text-navy/25 transition-transform duration-500 group-hover:scale-105"
-                    fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 34h108M10 34l5-14 14-6h44l16 10 18 4v6" />
-                    <circle cx="32" cy="36" r="6" />
-                    <circle cx="90" cy="36" r="6" />
-                </svg>
+                {photo ? (
+                    <img
+                        src={photo}
+                        alt=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <svg viewBox="0 0 120 48" className="w-3/5 text-navy/25 transition-transform duration-500 group-hover:scale-105"
+                        fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 34h108M10 34l5-14 14-6h44l16 10 18 4v6" />
+                        <circle cx="32" cy="36" r="6" />
+                        <circle cx="90" cy="36" r="6" />
+                    </svg>
+                )}
                 {voiture.status?.libelle && (
                     <span className="absolute left-4 top-4 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-navy">
                         {voiture.status.libelle}

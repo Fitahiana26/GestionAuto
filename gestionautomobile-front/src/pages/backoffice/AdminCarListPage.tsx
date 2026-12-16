@@ -5,6 +5,13 @@ import { getAdminCars, updateCarPower } from "../../services/adminCarService";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminCarListPage.css";
 
+/** Média tel que renvoyé par GET /api/car-medias (la voiture est incluse dans chaque média). */
+interface CarMediaWithCar {
+  id: string;
+  url: string;
+  car?: { id: string } | null;
+}
+
 function carTitle(car: Car): string {
   return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
 }
@@ -13,8 +20,39 @@ function formatPrice(price: number | null): string {
   return price == null ? "Prix sur demande" : `${price.toLocaleString("fr-FR")} Ar`;
 }
 
+/** URL d'image sûre : chemins du site ou liens https uniquement, sinon null. */
+function mediaUrl(url: string): string | null {
+  const value = url.trim();
+  if (value.startsWith("//") || value.includes("\\")) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  return value.startsWith("/") ? value : `/${value}`;
+}
+
+/** Charge tous les médias en une seule requête et garde la première photo de chaque voiture. */
+async function loadCoverPhotos(): Promise<Record<string, string>> {
+  const response = await fetch("/api/car-medias");
+  if (!response.ok) throw new Error("Photos indisponibles.");
+  const medias: CarMediaWithCar[] = await response.json();
+
+  const covers: Record<string, string> = {};
+  for (const media of medias) {
+    const carId = media.car?.id;
+    const src = media.url ? mediaUrl(media.url) : null;
+    if (carId && src && !(carId in covers)) covers[carId] = src;
+  }
+  return covers;
+}
+
 export default function AdminCarListPage() {
   const [cars, setCars] = useState<Car[]>([]);
+  const [covers, setCovers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [powerValues, setPowerValues] = useState<Record<string, string>>({});
@@ -54,6 +92,14 @@ export default function AdminCarListPage() {
       } finally {
         if (active) setLoading(false);
       }
+
+      // Les photos ne bloquent pas la liste : en cas d'échec, les cartes affichent un emplacement vide.
+      try {
+        const loadedCovers = await loadCoverPhotos();
+        if (active) setCovers(loadedCovers);
+      } catch {
+        if (active) setCovers({});
+      }
     }
 
     void loadCars();
@@ -80,6 +126,7 @@ export default function AdminCarListPage() {
       {!loading && !pageError && cars.length > 0 && (
         <section className="admin-cars-grid" aria-label="Liste des voitures">
           {cars.map((car) => {
+            const cover = covers[car.id];
             const details: [string, string][] = [
               ["Année", car.years?.toString() ?? "Non renseignée"],
               ["Puissance", car.puissance ?? "Non renseignée"],
@@ -93,6 +140,17 @@ export default function AdminCarListPage() {
 
             return (
               <article className="admin-car-card" key={car.id}>
+                {cover ? (
+                  <img
+                    className="admin-car-photo"
+                    src={cover}
+                    alt={carTitle(car)}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="admin-car-photo admin-car-photo-empty">Aucune photo</div>
+                )}
                 <p className="admin-car-category">{car.category?.libelle ?? "Voiture"}</p>
                 <h2>{carTitle(car)}</h2>
                 <p className="admin-car-price">{formatPrice(car.price)}</p>
@@ -124,7 +182,7 @@ export default function AdminCarListPage() {
                 </form>
 
                 <div className="admin-car-actions">
-                  <Link to={`/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
+                  <Link to={`/admin/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
                 </div>
               </article>
             );

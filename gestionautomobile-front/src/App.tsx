@@ -28,6 +28,7 @@ import AdminSellerProfilePage from "./pages/backoffice/AdminSellerProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/layout/AdminLayout";
 import FrontLayout from "./components/layout/FrontLayout";
+import AdminCarDetailPage from "./pages/backoffice/AdminCarDetailPage";
 
 export default function App() {
   return (
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/admin/paiement" element={<AdminReservationPaymentPage />} />
         <Route path="/admin/ventes-paiements" element={<AdminSalePaymentListPage />} />
         <Route path="/admin/entreprise" element={<AdminSellerProfilePage />} />
+        <Route path="/admin/voitures/:id" element={<AdminCarDetailPage />} />
       </Route>
     </Routes>
   );

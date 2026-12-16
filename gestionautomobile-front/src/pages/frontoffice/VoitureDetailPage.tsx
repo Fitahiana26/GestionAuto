@@ -41,6 +41,7 @@ export default function VoitureDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mediaError, setMediaError] = useState("");
+  const [photoIndex, setPhotoIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -49,6 +50,7 @@ export default function VoitureDetailPage() {
       if (!id) {
         setCar(null);
         setMedia([]);
+        setPhotoIndex(0);
         setError("Identifiant de voiture manquant.");
         setLoading(false);
         return;
@@ -60,6 +62,7 @@ export default function VoitureDetailPage() {
         setMediaError("");
         setCar(null);
         setMedia([]);
+        setPhotoIndex(0);
         const carResult = await getVoiture(id);
         if (active) {
           setCar(carResult);
@@ -126,23 +129,74 @@ export default function VoitureDetailPage() {
     return src ? [{ id: item.id, src }] : [];
   });
 
+  const currentIndex = Math.min(photoIndex, Math.max(photos.length - 1, 0));
+  const currentPhoto = photos[currentIndex];
+  const showPrevious = () => setPhotoIndex((currentIndex - 1 + photos.length) % photos.length);
+  const showNext = () => setPhotoIndex((currentIndex + 1) % photos.length);
+
   return (
     <main className="mx-auto max-w-[1400px] px-6 pb-24 pt-10 lg:px-10">
       <Link className="text-[12px] font-semibold uppercase tracking-[0.18em] text-brand hover:text-navy" to="/voitures">← Retour à la liste</Link>
       <article className="mt-8 grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
         <section className="min-w-0" aria-label="Photos de la voiture">
-          {photos.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {photos.map((item, index) => (
+          {currentPhoto ? (
+            <div>
+              <div className="relative">
                 <img
-                  key={item.id}
-                  src={item.src}
-                  alt={title || "Photo de la voiture"}
+                  key={currentPhoto.id}
+                  src={currentPhoto.src}
+                  alt={`${title || "Photo de la voiture"} – photo ${currentIndex + 1} sur ${photos.length}`}
                   referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className={`w-full bg-[#eef2fa] object-cover ${index === 0 ? "aspect-[16/10] sm:col-span-2" : "aspect-[4/3]"}`}
+                  className="aspect-[16/10] w-full bg-[#eef2fa] object-cover"
                 />
-              ))}
+                {photos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={showPrevious}
+                      aria-label="Photo précédente"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 bg-navy/70 px-4 py-3 text-2xl text-white transition-colors hover:bg-navy"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={showNext}
+                      aria-label="Photo suivante"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-navy/70 px-4 py-3 text-2xl text-white transition-colors hover:bg-navy"
+                    >
+                      ›
+                    </button>
+                    <p className="absolute bottom-3 right-3 bg-navy/70 px-3 py-1 text-xs text-white" aria-live="polite">
+                      {currentIndex + 1} / {photos.length}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {photos.length > 1 && (
+                <ul className="mt-4 flex gap-3 overflow-x-auto">
+                  {photos.map((item, index) => (
+                    <li key={item.id} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setPhotoIndex(index)}
+                        aria-label={`Afficher la photo ${index + 1}`}
+                        aria-current={index === currentIndex}
+                        className={`block border-2 ${index === currentIndex ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}
+                      >
+                        <img
+                          src={item.src}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          className="h-16 w-24 object-cover"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ) : (
             <div className="grid aspect-[16/10] place-items-center bg-gradient-to-br from-[#eef2fa] to-[#dfe6f3] text-muted">

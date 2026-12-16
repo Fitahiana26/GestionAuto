@@ -154,3 +154,20 @@
 .admin-cars-success {
   color: #236942;
 }
+
+.admin-car-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  background: #eef2fa;
+}
+
+.admin-car-photo-empty {
+  display: grid;
+  place-items: center;
+  color: #6b7280;
+  font-size: 0.9rem;
+}

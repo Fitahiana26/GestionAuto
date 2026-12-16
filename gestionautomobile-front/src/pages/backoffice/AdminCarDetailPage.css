@@ -1,0 +1,172 @@
+.admin-car-detail {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.admin-car-detail-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #6b7280;
+}
+
+.admin-car-detail-header h1 {
+    margin: 0 0 0.75rem;
+}
+
+.admin-car-detail-links {
+    margin: 0 0 1.5rem;
+}
+
+.admin-car-detail-error {
+    color: #b91c1c;
+}
+
+.admin-car-detail-layout {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+    .admin-car-detail-layout {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+    }
+}
+
+/* Carrousel */
+.admin-carousel {
+    position: relative;
+}
+
+.admin-carousel>img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eef2fa;
+}
+
+.admin-carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+}
+
+.admin-carousel-btn:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.admin-carousel-btn.prev {
+    left: 0.5rem;
+}
+
+.admin-carousel-btn.next {
+    right: 0.5rem;
+}
+
+.admin-carousel-count {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    margin: 0;
+    padding: 0.15rem 0.6rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+.admin-carousel-thumbs {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+
+.admin-carousel-thumbs button {
+    display: block;
+    padding: 0;
+    border: 2px solid transparent;
+    background: none;
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+.admin-carousel-thumbs button:hover {
+    opacity: 1;
+}
+
+.admin-carousel-thumbs button.active {
+    border-color: #2563eb;
+    opacity: 1;
+}
+
+.admin-carousel-thumbs img {
+    display: block;
+    width: 96px;
+    height: 64px;
+    object-fit: cover;
+}
+
+.admin-carousel-empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    background: #eef2fa;
+    color: #6b7280;
+}
+
+/* Informations */
+.admin-car-detail-description {
+    margin: 0 0 1.5rem;
+    line-height: 1.6;
+}
+
+.admin-car-detail-section {
+    margin-bottom: 1.5rem;
+}
+
+.admin-car-detail-section h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.admin-car-detail-section dl {
+    margin: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.admin-car-detail-section dl>div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-car-detail-section dt {
+    color: #6b7280;
+}
+
+.admin-car-detail-section dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+}

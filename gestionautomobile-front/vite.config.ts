@@ -1,8 +1,7 @@
-
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'     
+import tailwindcss from '@tailwindcss/vite'
 
 // En-têtes de sécurité communs au serveur de développement et à vite preview.
 const securityHeaders = {
@@ -37,24 +36,26 @@ const appCspPlugin: Plugin = {
   },
 }
 
+// Redirige l'API et les images téléversées vers le backend Spring Boot.
+const backendProxy = {
+  '/api': {
+    target: 'http://localhost:8080',
+    changeOrigin: true,
+  },
+  '/uploads': {
+    target: 'http://localhost:8080',
+    changeOrigin: true,
+  },
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), appCspPlugin],
   server: {
     headers: securityHeaders,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
+    proxy: backendProxy,
   },
   preview: {
     headers: securityHeaders,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
+    proxy: backendProxy,
   },
 })
