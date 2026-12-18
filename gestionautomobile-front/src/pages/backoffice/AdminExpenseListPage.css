@@ -259,4 +259,10 @@
   .admin-expense-description {
     grid-column: auto;
   }
+
+    .admin-expenses-total th,
+    .admin-expenses-total td {
+      font-weight: 700;
+      border-top: 2px solid currentColor;
+    }
 }

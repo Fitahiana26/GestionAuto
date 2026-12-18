@@ -79,6 +79,14 @@ export default function AdminExpenseListPage() {
       || expense.expenseCategory?.id === appliedFilters.idExpenseCategory)
   ));
 
+  const totalAmount = visibleExpenses.reduce(
+    (sum, expense) => sum + (expense.amount ?? 0),
+    0,
+  );
+  const filteredCar = appliedFilters.idCar
+    ? cars.find((car) => car.id === appliedFilters.idCar)
+    : null;
+
   useEffect(() => {
     let active = true;
 
@@ -380,6 +388,7 @@ export default function AdminExpenseListPage() {
         <p className="admin-expenses-empty">
           {hasActiveFilters ? "Aucune dépense ne correspond aux filtres." : "Aucune dépense enregistrée."}
         </p>
+    
       )}
       {!loading && !loadError && visibleExpenses.length > 0 && (
         <div className="admin-expenses-table-wrap">
@@ -408,6 +417,19 @@ export default function AdminExpenseListPage() {
                 </tr>
               ))}
             </tbody>
+          {appliedFilters.idCar && (
+            <tfoot>
+              <tr className="admin-expenses-total">
+                <th scope="row">Total</th>
+                <td>{formatAmount(totalAmount)}</td>
+                <td colSpan={4}>
+                  {filteredCar ? carLabel(filteredCar) : "Voiture sélectionnée"}
+                  {" · "}
+                  {visibleExpenses.length} dépense{visibleExpenses.length > 1 ? "s" : ""}
+                </td>
+              </tr>
+            </tfoot>
+          )}
           </table>
         </div>
       )}
