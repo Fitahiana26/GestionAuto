@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import ExpenseImageViewer from "../../components/ExpenseImageViewer";
 import { getAdminCars } from "../../services/adminCarService";
 import { createExpense, getExpenseCategories, getExpenses } from "../../services/expenseService";
 import type { Car } from "../../types/Car";
 import type { CreateExpenseRequest, Expense, ExpenseCategoryOption } from "../../types/Expense";
 import { getApiErrorMessage } from "../../utils/errors";
+import { readImageFile } from "../../utils/images";
+import type { PickedImage } from "../../utils/images";
 import "./AdminExpenseListPage.css";
 
 interface ExpenseFilterValues {
@@ -66,6 +69,9 @@ export default function AdminExpenseListPage() {
   const [filterValues, setFilterValues] = useState<ExpenseFilterValues>(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState<ExpenseFilterValues>(EMPTY_FILTERS);
   const [form, setForm] = useState<ExpenseFormValues>(EMPTY_FORM);
+  const [image, setImage] = useState<PickedImage | null>(null);
+  const [imageError, setImageError] = useState("");
+  const [fileInputKey, setFileInputKey] = useState(0);
   const hasActiveFilters = Boolean(appliedFilters.idCar || appliedFilters.idExpenseCategory);
   const visibleExpenses = expenses.filter((expense) => (
     (!appliedFilters.idCar || expense.car?.id === appliedFilters.idCar)
@@ -135,6 +141,28 @@ export default function AdminExpenseListPage() {
     setFilterValues((current) => ({ ...current, [field]: value }));
   }
 
+  function resetImage() {
+    setImage(null);
+    setImageError("");
+    setFileInputKey((key) => key + 1); // vide le champ fichier
+  }
+
+  async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      resetImage();
+      return;
+    }
+    try {
+      setImageError("");
+      setImage(await readImageFile(file));
+    } catch (error: unknown) {
+      setImage(null);
+      setImageError(error instanceof Error ? error.message : "Image invalide.");
+      setFileInputKey((key) => key + 1);
+    }
+  }
+
   async function submitExpense(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
@@ -144,15 +172,17 @@ export default function AdminExpenseListPage() {
       amount: Number(form.amount),
       expenceDate: form.expenceDate,
       description: form.description.trim(),
-      noticed: null,
       idCar: form.idCar || null,
       idExpenseCategory: form.idExpenseCategory,
+      imageBase64: image?.imageBase64 ?? null,
+      imageType: image?.imageType ?? null,
     };
 
     setSaving(true);
     try {
       await createExpense(request);
       setForm(EMPTY_FORM);
+      resetImage();
       setFormOpen(false);
       setSuccess("La dépense a été enregistrée.");
       setReloadKey((key) => key + 1);
@@ -165,6 +195,7 @@ export default function AdminExpenseListPage() {
 
   function openForm() {
     setForm(EMPTY_FORM);
+    resetImage();
     setFormError("");
     setSuccess("");
     setFormOpen(true);
@@ -286,13 +317,37 @@ export default function AdminExpenseListPage() {
               Description
               <textarea
                 required
-                maxLength={100}
+                maxLength={150}
                 rows={3}
                 value={form.description}
                 onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
               />
             </label>
+            <label className="admin-expense-description">
+              Justificatif <span>(image, facultatif, 2 Mo max)</span>
+              <input
+                key={fileInputKey}
+                type="file"
+                accept="image/*"
+                onChange={(event) => void handleImageChange(event)}
+              />
+            </label>
           </div>
+
+          {imageError && <p className="admin-expenses-error" role="alert">{imageError}</p>}
+          {image && (
+            <div>
+              <img
+                src={`data:${image.imageType};base64,${image.imageBase64}`}
+                alt="Aperçu du justificatif"
+                style={{ maxWidth: 200, maxHeight: 200, display: "block", marginBottom: 8 }}
+              />
+              <button type="button" className="admin-expenses-secondary" onClick={resetImage}>
+                Retirer l'image
+              </button>
+            </div>
+          )}
+
           {categories.length === 0 && (
             <p className="admin-expenses-error" role="alert">
               Aucune catégorie n’est configurée. Ajoutez-en une avant d’enregistrer une dépense.
@@ -309,6 +364,7 @@ export default function AdminExpenseListPage() {
               onClick={() => {
                 setFormOpen(false);
                 setFormError("");
+                resetImage();
               }}
               disabled={saving}
             >
@@ -335,6 +391,7 @@ export default function AdminExpenseListPage() {
                 <th scope="col">Description</th>
                 <th scope="col">Voiture</th>
                 <th scope="col">Catégorie</th>
+                <th scope="col">Justificatif</th>
               </tr>
             </thead>
             <tbody>
@@ -345,6 +402,9 @@ export default function AdminExpenseListPage() {
                   <td>{expense.description || "—"}</td>
                   <td>{expense.car ? carLabel(expense.car) : "Dépense générale"}</td>
                   <td>{expense.expenseCategory?.nameCategory || "—"}</td>
+                  <td>
+                    <ExpenseImageViewer expenseId={expense.id} hasImage={expense.hasImage} />
+                  </td>
                 </tr>
               ))}
             </tbody>

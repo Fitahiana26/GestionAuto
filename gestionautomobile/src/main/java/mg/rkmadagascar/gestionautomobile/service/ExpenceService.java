@@ -7,6 +7,7 @@ import mg.rkmadagascar.gestionautomobile.repository.ExpenceRepository;
 import mg.rkmadagascar.gestionautomobile.repository.CarRepository;
 import mg.rkmadagascar.gestionautomobile.repository.ExpenseCategoryRepository;
 import mg.rkmadagascar.gestionautomobile.dto.ExpenseCarTotal;
+import mg.rkmadagascar.gestionautomobile.dto.ExpenseImage;
 import mg.rkmadagascar.gestionautomobile.dto.ExpenseRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExpenceService {
 
+    private static final int MAX_IMAGE_BASE64_LENGTH = 3_000_000; // ≈ 2 Mo
+
     private final ExpenceRepository repository;
     private final CarRepository carRepository;
     private final ExpenseCategoryRepository categoryRepository;
@@ -32,15 +35,18 @@ public class ExpenceService {
     }
 
     @Transactional
-    public Expence create(Expence entity) {
-        entity.setId(null);
-        return repository.save(entity);
-    }
-
-    @Transactional
     public Expence update(String id, Expence entity) {
-        findById(id);
+        Expence existing = findById(id);
         entity.setId(id);
+
+        if (entity.getImageBase64() == null || entity.getImageBase64().isBlank()) {
+            // Pas de nouvelle image : on conserve l'ancienne
+            entity.setImageBase64(existing.getImageBase64());
+            entity.setImageType(existing.getImageType());
+        } else {
+            validateImage(entity.getImageBase64(), entity.getImageType());
+        }
+
         return repository.save(entity);
     }
 
@@ -50,14 +56,11 @@ public class ExpenceService {
         repository.deleteById(id);
     }
 
-    
-
     @Transactional(readOnly = true)
     public Expence findById(String id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Expence introuvable : " + id));
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Expence introuvable : " + id));
     }
 
     @Transactional
@@ -75,57 +78,67 @@ public class ExpenceService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Catégorie introuvable"));
 
-        Expence entity = new Expence();
+        validateImage(request.imageBase64(), request.imageType());
 
+        Expence entity = new Expence();
         entity.setAmount(request.amount());
         entity.setExpenceDate(request.expenceDate());
         entity.setDescription(request.description());
-        entity.setNoticed(request.noticed());
         entity.setCar(car);
         entity.setExpenseCategory(category);
+
+        if (request.imageBase64() != null && !request.imageBase64().isBlank()) {
+            entity.setImageBase64(request.imageBase64());
+            entity.setImageType(request.imageType());
+        }
 
         return repository.save(entity);
     }
 
+    @Transactional(readOnly = true)
+    public List<Expence> findByFilters(
+            String id,
+            BigDecimal amount,
+            LocalDate dateStart,
+            LocalDate dateEnd,
+            String description,
+            String idCar,
+            String idExpenseCategory) {
+        return repository.findByFilters(
+                id, amount, dateStart, dateEnd,
+                description, idCar, idExpenseCategory);
+    }
 
+    @Transactional(readOnly = true)
+    public List<ExpenseCarTotal> getTotalExpenseByCar() {
+        List<Object[]> results = repository.getTotalExpenseByCar();
 
-@Transactional(readOnly = true)
-public List<Expence> findByFilters(
-        String id,
-        BigDecimal amount,
-        LocalDate dateStart,
-        LocalDate dateEnd,
-        String description,
-        String noticed,
-        String idCar,
-        String idExpenseCategory
-) {
-    return repository.findByFilters(
-            id,
-            amount,
-            dateStart,
-            dateEnd,
-            description,
-            noticed,
-            idCar,
-            idExpenseCategory
-    );
-}
- 
-@Transactional(readOnly = true)
-public List<ExpenseCarTotal> getTotalExpenseByCar() {
+        return results.stream()
+                .map(row -> new ExpenseCarTotal(
+                        (String) row[0],
+                        (String) row[1],
+                        (String) row[2],
+                        (BigDecimal) row[3]))
+                .toList();
+    }
 
-    List<Object[]> results = repository.getTotalExpenseByCar();
+    @Transactional(readOnly = true)
+    public ExpenseImage getImage(String id) {
+        Expence e = findById(id);
+        if (e.getImageBase64() == null || e.getImageBase64().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Aucune image pour cette dépense");
+        }
+        return new ExpenseImage(e.getImageType(), e.getImageBase64());
+    }
 
-    return results.stream()
-            .map(row -> new ExpenseCarTotal(
-                    (String) row[0],
-                    (String) row[1],
-                    (String) row[2],
-                    (BigDecimal) row[3]
-            ))
-            .toList();
-}
-
-
+    private void validateImage(String imageBase64, String imageType) {
+        if (imageBase64 == null || imageBase64.isBlank())
+            return; // image facultative
+        if (imageType == null || !imageType.startsWith("image/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type d'image invalide");
+        }
+        if (imageBase64.length() > MAX_IMAGE_BASE64_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image trop lourde (max 2 Mo)");
+        }
+    }
 }

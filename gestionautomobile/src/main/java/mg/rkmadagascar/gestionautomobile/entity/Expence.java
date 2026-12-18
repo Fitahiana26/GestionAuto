@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -27,13 +28,18 @@ public class Expence {
     @Schema(description = "Date de la dépense", example = "2025-03-10")
     private LocalDate expenceDate;
 
-    @Column(name = "description", length = 100)
+    @Column(name = "description", length = 150)
     @Schema(description = "Description de la dépense", example = "Remplacement des plaquettes de frein")
     private String description;
 
-    @Column(name = "noticed", length = 50)
-    @Schema(description = "Remarque", example = "Garage Rakoto")
-    private String noticed;
+    @Column(name = "image_base64", columnDefinition = "TEXT")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Schema(description = "Image en base64 (sans préfixe data:)", accessMode = Schema.AccessMode.WRITE_ONLY)
+    private String imageBase64;
+
+    @Column(name = "image_type", length = 50)
+    @Schema(description = "Type MIME de l'image", example = "image/jpeg")
+    private String imageType;
 
     @ManyToOne
     @JoinColumn(name = "id_car")
@@ -44,6 +50,12 @@ public class Expence {
     @JoinColumn(name = "id_expense_category", nullable = false)
     @Schema(description = "Catégorie de dépense")
     private ExpenseCategory expenseCategory;
+
+    @JsonProperty("hasImage")
+    @Schema(description = "Indique si une image est enregistrée", accessMode = Schema.AccessMode.READ_ONLY)
+    public boolean hasImage() {
+        return imageBase64 != null && !imageBase64.isBlank();
+    }
 
     @PrePersist
     void generateId() {

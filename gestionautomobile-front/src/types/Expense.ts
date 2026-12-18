@@ -10,7 +10,7 @@ export interface Expense {
   amount: number | null;
   expenceDate: string | null;
   description: string | null;
-  noticed: string | null;
+  hasImage?: boolean;
   car: Car | null;
   expenseCategory: ExpenseCategoryOption | null;
 }
@@ -19,7 +19,13 @@ export interface CreateExpenseRequest {
   amount: number;
   expenceDate: string;
   description: string;
-  noticed: string | null;
   idCar: string | null;
   idExpenseCategory: string;
+  imageBase64: string | null;
+  imageType: string | null;
+}
+
+export interface ExpenseImageData {
+  imageType: string;
+  imageBase64: string;
 }
