@@ -23,8 +23,8 @@ public class CarMediaService {
 
     @Transactional(readOnly = true)
     public CarMedia findById(String id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "CarMedia introuvable : " + id));
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "CarMedia introuvable : " + id));
     }
 
     @Transactional(readOnly = true)

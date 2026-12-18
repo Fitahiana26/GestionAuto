@@ -1,8 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Car } from "../../types/Car";
+import type { Car, CarMedia } from "../../types/Car";
 import { getAdminCars, updateCarPower } from "../../services/adminCarService";
 import { getApiErrorMessage } from "../../utils/errors";
+import CarPhotoManager from "../../components/CarPhotoManager";
 import "./AdminCarListPage.css";
 
 /** Média tel que renvoyé par GET /api/car-medias (la voiture est incluse dans chaque média). */
@@ -10,6 +11,11 @@ interface CarMediaWithCar {
   id: string;
   url: string;
   car?: { id: string } | null;
+}
+
+interface PhotoItem {
+  id: string;
+  src: string;
 }
 
 function carTitle(car: Car): string {
@@ -35,24 +41,26 @@ function mediaUrl(url: string): string | null {
   return value.startsWith("/") ? value : `/${value}`;
 }
 
-/** Charge tous les médias en une seule requête et garde la première photo de chaque voiture. */
-async function loadCoverPhotos(): Promise<Record<string, string>> {
+/** Charge tous les médias en une seule requête et les regroupe par voiture. */
+async function loadPhotosByCar(): Promise<Record<string, PhotoItem[]>> {
   const response = await fetch("/api/car-medias");
   if (!response.ok) throw new Error("Photos indisponibles.");
   const medias: CarMediaWithCar[] = await response.json();
 
-  const covers: Record<string, string> = {};
+  const grouped: Record<string, PhotoItem[]> = {};
   for (const media of medias) {
     const carId = media.car?.id;
     const src = media.url ? mediaUrl(media.url) : null;
-    if (carId && src && !(carId in covers)) covers[carId] = src;
+    if (!carId || !src) continue;
+    (grouped[carId] ??= []).push({ id: media.id, src });
   }
-  return covers;
+  return grouped;
 }
 
 export default function AdminCarListPage() {
   const [cars, setCars] = useState<Car[]>([]);
-  const [covers, setCovers] = useState<Record<string, string>>({});
+  const [photosByCar, setPhotosByCar] = useState<Record<string, PhotoItem[]>>({});
+  const [managingId, setManagingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [powerValues, setPowerValues] = useState<Record<string, string>>({});
@@ -78,6 +86,21 @@ export default function AdminCarListPage() {
     }
   }
 
+  function addPhotos(carId: string, created: CarMedia[]) {
+    const items = created.flatMap((media) => {
+      const src = media.url ? mediaUrl(media.url) : null;
+      return src ? [{ id: media.id, src }] : [];
+    });
+    setPhotosByCar((current) => ({ ...current, [carId]: [...(current[carId] ?? []), ...items] }));
+  }
+
+  function removePhoto(carId: string, mediaId: string) {
+    setPhotosByCar((current) => ({
+      ...current,
+      [carId]: (current[carId] ?? []).filter((item) => item.id !== mediaId),
+    }));
+  }
+
   useEffect(() => {
     let active = true;
 
@@ -95,10 +118,10 @@ export default function AdminCarListPage() {
 
       // Les photos ne bloquent pas la liste : en cas d'échec, les cartes affichent un emplacement vide.
       try {
-        const loadedCovers = await loadCoverPhotos();
-        if (active) setCovers(loadedCovers);
+        const loaded = await loadPhotosByCar();
+        if (active) setPhotosByCar(loaded);
       } catch {
-        if (active) setCovers({});
+        if (active) setPhotosByCar({});
       }
     }
 
@@ -126,7 +149,9 @@ export default function AdminCarListPage() {
       {!loading && !pageError && cars.length > 0 && (
         <section className="admin-cars-grid" aria-label="Liste des voitures">
           {cars.map((car) => {
-            const cover = covers[car.id];
+            const photos = photosByCar[car.id] ?? [];
+            const cover = photos[0]?.src;
+            const managing = managingId === car.id;
             const details: [string, string][] = [
               ["Année", car.years?.toString() ?? "Non renseignée"],
               ["Puissance", car.puissance ?? "Non renseignée"],
@@ -183,7 +208,20 @@ export default function AdminCarListPage() {
 
                 <div className="admin-car-actions">
                   <Link to={`/admin/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
+                  {" · "}
+                  <button type="button" onClick={() => setManagingId(managing ? null : car.id)}>
+                    {managing ? "Fermer les photos" : `Gérer les photos (${photos.length})`}
+                  </button>
                 </div>
+
+                {managing && (
+                  <CarPhotoManager
+                    carId={car.id}
+                    photos={photos}
+                    onUploaded={(created) => addPhotos(car.id, created)}
+                    onDeleted={(mediaId) => removePhoto(car.id, mediaId)}
+                  />
+                )}
               </article>
             );
           })}

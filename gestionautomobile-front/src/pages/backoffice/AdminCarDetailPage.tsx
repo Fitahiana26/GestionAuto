@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import type { Car, CarMedia } from "../../types/Car";
 import { getAdminCars } from "../../services/adminCarService";
 import { getCarMedias } from "../../services/carService";
+import CarPhotoManager from "../../components/CarPhotoManager";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminCarDetailPage.css";
 
@@ -158,6 +159,9 @@ export default function AdminCarDetailPage() {
     const showPrevious = () => setPhotoIndex((currentIndex - 1 + photos.length) % photos.length);
     const showNext = () => setPhotoIndex((currentIndex + 1) % photos.length);
 
+    const handleUploaded = (created: CarMedia[]) => setMedia((current) => [...current, ...created]);
+    const handleDeleted = (mediaId: string) => setMedia((current) => current.filter((item) => item.id !== mediaId));
+
     return (
         <main className="admin-car-detail">
             <header className="admin-car-detail-header">
@@ -214,6 +218,12 @@ export default function AdminCarDetailPage() {
                         <div className="admin-carousel-empty">Aucune photo disponible</div>
                     )}
                     {mediaError && <p className="admin-car-detail-error" role="alert">{mediaError}</p>}
+                    <CarPhotoManager
+                        carId={car.id}
+                        photos={photos.map((item) => ({ id: item.id, src: item.src }))}
+                        onUploaded={handleUploaded}
+                        onDeleted={handleDeleted}
+                    />
                 </section>
 
                 <section aria-label="Informations de la voiture">

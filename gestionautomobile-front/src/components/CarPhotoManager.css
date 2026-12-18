@@ -1,0 +1,91 @@
+.car-photo-manager {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.car-photo-manager h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+}
+
+.car-photo-manager h3 {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 0.95rem;
+}
+
+.car-photo-manager-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.car-photo-manager-list li {
+    width: 140px;
+}
+
+.car-photo-manager-list img {
+    display: block;
+    width: 100%;
+    height: 94px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #eef2fa;
+}
+
+.car-photo-manager-list button {
+    width: 100%;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    background: #fff;
+    color: #b91c1c;
+    cursor: pointer;
+}
+
+.car-photo-manager-list button:hover:not(:disabled) {
+    background: #fef2f2;
+}
+
+.car-photo-manager-list button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.car-photo-manager-empty {
+    margin: 0;
+    color: #6b7280;
+}
+
+.car-photo-manager-send {
+    margin-top: 1rem;
+    padding: 0.55rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: #fff;
+    cursor: pointer;
+}
+
+.car-photo-manager-send:hover:not(:disabled) {
+    background: #1e40af;
+}
+
+.car-photo-manager-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.car-photo-manager-error {
+    margin: 0.75rem 0 0;
+    color: #b91c1c;
+}
+
+.car-photo-manager-success {
+    margin: 0.75rem 0 0;
+    color: #15803d;
+}

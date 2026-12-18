@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { createCar, getCarReferences } from "../../services/adminCarService";
+import { uploadCarPhotos } from "../../services/carPhotoService";
+import PhotoPicker from "../../components/PhotoPicker";
 import type { CarFormData, CarReference } from "../../types/Car";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminCarFormPage.css";
@@ -42,6 +44,7 @@ function optionalNumber(value: string): number | null {
 
 export default function AdminCarFormPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
+  const [photos, setPhotos] = useState<File[]>([]);
   const [brands, setBrands] = useState<CarReference[]>([]);
   const [categories, setCategories] = useState<CarReference[]>([]);
   const [fuelTypes, setFuelTypes] = useState<CarReference[]>([]);
@@ -128,8 +131,27 @@ export default function AdminCarFormPage() {
     setSubmitting(true);
     try {
       const car = await createCar(payload);
-      setSuccess(`Voiture « ${[payload.nameCar, payload.model].filter(Boolean).join(" ")} » enregistrée (${car.id}).`);
+      const carLabel = [payload.nameCar, payload.model].filter(Boolean).join(" ");
+
+      // La voiture existe maintenant : on envoie ses photos avec son identifiant.
+      let photosMessage = "";
+      if (photos.length > 0) {
+        try {
+          const uploaded = await uploadCarPhotos(car.id, photos);
+          photosMessage = ` ${uploaded.length} photo(s) ajoutée(s).`;
+        } catch (photoError: unknown) {
+          setError(
+            `La voiture est enregistrée, mais les photos n’ont pas pu être envoyées : ${getApiErrorMessage(
+              photoError,
+              "erreur d’envoi.",
+            )} Ajoute-les depuis la liste des voitures (« Gérer les photos »).`,
+          );
+        }
+      }
+
+      setSuccess(`Voiture « ${carLabel} » enregistrée (${car.id}).${photosMessage}`);
       setForm((current) => ({ ...emptyForm(), statusId: current.statusId }));
+      setPhotos([]);
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, "Impossible d’enregistrer la voiture."));
     } finally {
@@ -193,6 +215,10 @@ export default function AdminCarFormPage() {
             <label htmlFor="car-description">Description (50 caractères max)</label>
             <input id="car-description" value={form.description} maxLength={50}
               onChange={(event) => update("description", event.target.value)} />
+          </div>
+          <div className="admin-car-form-field admin-car-form-wide" role="group" aria-labelledby="car-photos-label">
+            <span id="car-photos-label">Photos (facultatif)</span>
+            <PhotoPicker files={photos} onChange={setPhotos} disabled={submitting} />
           </div>
           <button type="submit" disabled={submitting}>
             {submitting ? "Enregistrement…" : "Enregistrer la voiture"}

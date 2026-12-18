@@ -33,6 +33,8 @@ import mg.rkmadagascar.gestionautomobile.repository.MovementTypeRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StockMovementRepository;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
+import mg.rkmadagascar.gestionautomobile.service.CarImportPhotoService;
+import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
 import org.apache.poi.EncryptedDocumentException;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -45,7 +47,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-
 @Service
 public class CarImportService {
 
@@ -62,7 +63,8 @@ public class CarImportService {
     private final StatusRepository statusRepository;
     private final MovementTypeRepository movementTypeRepository;
     private final StockMovementRepository stockMovementRepository;
-    private final UserRepository userRepository;
+    private UserRepository userRepository;
+    private final CarImportPhotoService photoService;
 
     public CarImportService(
             CarRepository carRepository,
@@ -72,7 +74,10 @@ public class CarImportService {
             StatusRepository statusRepository,
             MovementTypeRepository movementTypeRepository,
             StockMovementRepository stockMovementRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            CarImportPhotoService photoService) {
+        this.photoService = photoService;
+        this.userRepository = userRepository;
         this.carRepository = carRepository;
         this.brandRepository = brandRepository;
         this.categoryRepository = categoryRepository;
@@ -85,7 +90,16 @@ public class CarImportService {
 
     @Transactional
     public CarImportResult importCars(MultipartFile file, String userEmail) {
+        return importCars(file, null, userEmail);
+    }
+    
+    @Transactional
+    public CarImportResult importCars(MultipartFile file, MultipartFile images, String userEmail) {
         validateFile(file);
+        boolean hasImages = images != null && !images.isEmpty();
+        if (hasImages) {
+            photoService.validate(images);
+        }
         List<ParsedRow> rows = parseFile(file);
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le fichier ne contient aucune voiture.");
@@ -135,7 +149,10 @@ public class CarImportService {
         }
 
         if (carsToSave.isEmpty()) {
-            return new CarImportResult(0, List.copyOf(errors));
+            List<String> skipped = hasImages
+                    ? List.of("Aucune voiture importée : les images n'ont pas été traitées.")
+                    : List.of();
+            return new CarImportResult(0, List.copyOf(errors), 0, skipped);
         }
 
         List<Car> savedCars = carRepository.saveAll(carsToSave);
@@ -153,7 +170,10 @@ public class CarImportService {
         }
         stockMovementRepository.saveAll(stockMovements);
 
-        return new CarImportResult(savedCars.size(), List.copyOf(errors));
+        CarImportPhotoService.PhotoImportResult photos = hasImages
+                ? photoService.attach(images, savedCars)
+                : new CarImportPhotoService.PhotoImportResult(0, List.of());
+        return new CarImportResult(savedCars.size(), List.copyOf(errors), photos.imported(), photos.warnings());
     }
 
     private static void validateFile(MultipartFile file) {

@@ -26,9 +26,9 @@ public class CarImportController {
     private final CarImportService carImportService;
 
     @Operation(summary = "Importer des véhicules depuis un fichier",
-            description = "Importe en masse des véhicules depuis un fichier .csv ou .xlsx (10 Mo maximum). Les lignes valides sont enregistrées avec un mouvement de stock d'entrée ; les lignes en erreur sont listées dans la réponse. Réservé aux administrateurs.")
+            description = "Importe en masse des véhicules depuis un fichier .csv ou .xlsx (10 Mo maximum). Une archive .zip d'images peut être jointe : chaque image est rattachée à la voiture dont le numéro de châssis correspond au nom du fichier (ex. CHASSIS.jpg, CHASSIS-2.png). Les lignes valides sont enregistrées avec un mouvement de stock d'entrée ; les lignes en erreur sont listées dans la réponse. Réservé aux administrateurs.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Import terminé : nombre de lignes importées et erreurs par ligne"),
+            @ApiResponse(responseCode = "200", description = "Import terminé : nombre de lignes importées, erreurs par ligne, photos rattachées et avertissements"),
             @ApiResponse(responseCode = "400", description = "Fichier absent, trop volumineux, vide, illisible ou format non accepté", content = @Content),
             @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
@@ -36,7 +36,8 @@ public class CarImportController {
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CarImportResult importCars(
             @Parameter(description = "Fichier .csv ou .xlsx contenant les véhicules (10 Mo maximum)") @RequestPart("file") MultipartFile file,
+            @Parameter(description = "Archive .zip d'images facultative (100 Mo maximum), nommées d'après le numéro de châssis") @RequestPart(value = "images", required = false) MultipartFile images,
             @Parameter(hidden = true) Principal principal) {
-        return carImportService.importCars(file, principal.getName());
+        return carImportService.importCars(file, images, principal.getName());
     }
 }

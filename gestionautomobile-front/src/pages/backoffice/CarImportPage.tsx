@@ -7,9 +7,12 @@ import { getApiErrorMessage } from "../../utils/errors";
 type ImportResult = {
   imported: number;
   errors: { row: number; message: string }[];
+  photosImported?: number;
+  photoWarnings?: string[];
 };
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // même limite que le backend (10 Mo)
+const MAX_ZIP_BYTES = 100 * 1024 * 1024; // même limite que le backend (100 Mo)
 const ALLOWED_EXTENSIONS = [".csv", ".xlsx"];
 
 const CSV_TEMPLATE =
@@ -17,6 +20,7 @@ const CSV_TEMPLATE =
 
 export default function CarImportPage() {
   const [file, setFile] = useState<File | null>(null);
+  const [images, setImages] = useState<File | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -41,6 +45,25 @@ export default function CarImportPage() {
     setFile(selected);
   };
 
+  const handleImagesChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0] ?? null;
+    setResult(null);
+    setError("");
+    if (selected) {
+      if (!selected.name.toLowerCase().endsWith(".zip")) {
+        setImages(null);
+        setError("Les images doivent être regroupées dans un fichier .zip.");
+        return;
+      }
+      if (selected.size > MAX_ZIP_BYTES) {
+        setImages(null);
+        setError("L’archive d’images ne doit pas dépasser 100 Mo.");
+        return;
+      }
+    }
+    setImages(selected);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!file) {
@@ -50,6 +73,7 @@ export default function CarImportPage() {
 
     const formData = new FormData();
     formData.append("file", file);
+    if (images) formData.append("images", images);
     setIsUploading(true);
     setError("");
     setResult(null);
@@ -103,16 +127,34 @@ export default function CarImportPage() {
         Les dates acceptent AAAA-MM-JJ ou JJ/MM/AAAA. Les doublons de châssis ou d’immatriculation
         sont ignorés et signalés.
       </p>
+      <p>
+        <strong>Images (facultatif)</strong> : ajoutez une archive <code>.zip</code> (100 Mo maximum)
+        dont les images (JPG, PNG, GIF, WEBP ; 5 Mo maximum chacune) portent le <em>numéro de châssis</em>{" "}
+        de la voiture, par exemple <code>ABC123.jpg</code>, <code>ABC123-2.png</code>,{" "}
+        <code>ABC123-3.webp</code> (le chiffre donne l’ordre). Les voitures doivent donc avoir un
+        numéro de châssis dans le fichier. Maximum 10 photos par voiture.
+      </p>
       <form onSubmit={handleSubmit}>
-        <label htmlFor="car-import-file">Fichier (.csv ou .xlsx)</label>
-        <input
-          id="car-import-file"
-          type="file"
-          accept=".csv,.xlsx"
-          onChange={handleFileChange}
-          required
-        />
-        <button type="submit" disabled={isUploading || !file}>
+        <div>
+          <label htmlFor="car-import-file">Fichier (.csv ou .xlsx)</label>{" "}
+          <input
+            id="car-import-file"
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleFileChange}
+            required
+          />
+        </div>
+        <div style={{ marginTop: "0.75rem" }}>
+          <label htmlFor="car-import-images">Images (.zip, facultatif)</label>{" "}
+          <input
+            id="car-import-images"
+            type="file"
+            accept=".zip"
+            onChange={handleImagesChange}
+          />
+        </div>
+        <button type="submit" disabled={isUploading || !file} style={{ marginTop: "1rem" }}>
           {isUploading ? "Import en cours…" : "Importer les voitures"}
         </button>
       </form>
@@ -122,6 +164,7 @@ export default function CarImportPage() {
         <section aria-live="polite">
           <h2>Résultat de l’import</h2>
           <p>{result.imported} voiture(s) importée(s).</p>
+          {images && <p>{result.photosImported ?? 0} photo(s) rattachée(s).</p>}
           {result.errors.length > 0 && (
             <>
               <p>{result.errors.length} ligne(s) ignorée(s) :</p>
@@ -130,6 +173,16 @@ export default function CarImportPage() {
                   <li key={`${rowError.row}-${index}`}>
                     Ligne {rowError.row} : {rowError.message}
                   </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {result.photoWarnings && result.photoWarnings.length > 0 && (
+            <>
+              <p>{result.photoWarnings.length} avertissement(s) sur les images :</p>
+              <ul>
+                {result.photoWarnings.map((warning, index) => (
+                  <li key={`${warning}-${index}`}>{warning}</li>
                 ))}
               </ul>
             </>
