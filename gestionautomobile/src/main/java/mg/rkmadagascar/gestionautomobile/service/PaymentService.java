@@ -25,6 +25,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -46,11 +49,11 @@ public class PaymentService {
     private final PaymentCategoryRepository paymentCategoryRepository;
     private final StatusRepository statusRepository;
     private final StockMovementRepository stockMovementRepository;
-private final MovementTypeRepository movementTypeRepository;
-private final ReservationRepository reservationRepository;
-private final ReservationService reservationService;
-private final SaleService saleService;
-
+    private final MovementTypeRepository movementTypeRepository;
+    private final ReservationRepository reservationRepository;
+    private final ReservationService reservationService;
+    private final SaleService saleService;
+    private final PaymentFileStorageService fileStorage;
 
     @Transactional(readOnly = true)
     public List<Payment> findAll() {
@@ -113,6 +116,7 @@ private final SaleService saleService;
         BigDecimal paidWithoutThisOne = repository.sumMontantBySaleId(sale.getId())
                 .subtract(payment.getMontant() == null ? BigDecimal.ZERO : payment.getMontant());
         repository.delete(payment);
+        fileStorage.delete(payment.getJustificatifUrl());
         if (sale.getSellingPrice() != null) {
             sale.setRemainingAmount(paidWithoutThisOne.signum() == 0
                     ? null
@@ -121,9 +125,12 @@ private final SaleService saleService;
         }
     }
 
-
     @Transactional
-    public Payment enregistrerPaiement(PaymentRequest request) {
+    public Payment enregistrerPaiement(PaymentRequest request, MultipartFile justificatif) {
+
+        // DEBUG temporaire : à retirer après le test
+        System.out.println("REQUEST = " + request);
+        System.out.println("JUSTIFICATIF = " + (justificatif == null ? "null" : justificatif.getOriginalFilename()));
 
         if (request == null || isBlank(request.saleId()) || isBlank(request.paymentCategoryId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -196,6 +203,11 @@ private final SaleService saleService;
                                 new ResponseStatusException(HttpStatus.BAD_REQUEST,
                                         "Mode de paiement introuvable"));
 
+        // 7b. Règles du mode de paiement (référence / image obligatoires ou non)
+        PaymentRules.valider(paymentCategory.getId(), request.referencePayment(),
+                justificatif != null && !justificatif.isEmpty());
+        String justificatifUrl = sauvegarderJustificatif(justificatif);
+
         // 8. Créer le paiement
         Payment payment = new Payment();
         payment.setId(String.format("PAY%03d", repository.nextIdNumber()));
@@ -210,6 +222,7 @@ private final SaleService saleService;
         );
 
         payment.setReferencePayment(request.referencePayment());
+        payment.setJustificatifUrl(justificatifUrl);
         payment.setPaymentStatus(paymentStatus);
         payment.setPaymentCategory(paymentCategory);
 
@@ -240,38 +253,38 @@ private final SaleService saleService;
         }
 
         // 10. Si le paiement est intégral
-            if (nouveauReste.compareTo(BigDecimal.ZERO) == 0) {
+        if (nouveauReste.compareTo(BigDecimal.ZERO) == 0) {
 
-        // Changer le statut de la voiture
+            // Changer le statut de la voiture
             Status statusVendu = statusRepository.findById("ST003")
-                .orElseThrow(() ->
-                    new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                            "Statut Vendu (ST003) introuvable dans la table status"));
-
-                sale.getCar().setStatus(statusVendu);
-
-        // Récupérer le type de mouvement SORTIE
-            MovementType mouvementSortie =
-            movementTypeRepository.findById("MVT002")
                     .orElseThrow(() ->
                             new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                                    "Type de mouvement SORTIE (MVT002) introuvable"));
+                                    "Statut Vendu (ST003) introuvable dans la table status"));
 
-        // Créer le mouvement de stock
-        StockMovement mouvement = new StockMovement();
+            sale.getCar().setStatus(statusVendu);
 
-        mouvement.setCar(sale.getCar());
-        mouvement.setQuantity(1);
-        mouvement.setMovementDate(
-            payment.getDatePayment().toLocalDate()
-        );
-        mouvement.setObservation("Sortie de stock - vente payée intégralement");
-        mouvement.setMovementType(mouvementSortie);
+            // Récupérer le type de mouvement SORTIE
+            MovementType mouvementSortie =
+                    movementTypeRepository.findById("MVT002")
+                            .orElseThrow(() ->
+                                    new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                                            "Type de mouvement SORTIE (MVT002) introuvable"));
 
-        // À compléter avec l'utilisateur responsable
-        mouvement.setUser(sale.getUser());
+            // Créer le mouvement de stock
+            StockMovement mouvement = new StockMovement();
 
-        stockMovementRepository.save(mouvement);
+            mouvement.setCar(sale.getCar());
+            mouvement.setQuantity(1);
+            mouvement.setMovementDate(
+                    payment.getDatePayment().toLocalDate()
+            );
+            mouvement.setObservation("Sortie de stock - vente payée intégralement");
+            mouvement.setMovementType(mouvementSortie);
+
+            // À compléter avec l'utilisateur responsable
+            mouvement.setUser(sale.getUser());
+
+            stockMovementRepository.save(mouvement);
         }
 
         return payment;
@@ -283,7 +296,7 @@ private final SaleService saleService;
      * la vente est annulée avec lui : aucune vente sans paiement ne reste en base.
      */
     @Transactional
-    public Payment enregistrerAcompteAvecVente(ReservationDepositRequest request) {
+    public Payment enregistrerAcompteAvecVente(ReservationDepositRequest request, MultipartFile justificatif) {
         if (request == null || isBlank(request.reservationId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La réservation est obligatoire");
         }
@@ -303,11 +316,33 @@ private final SaleService saleService;
                 request.dueDate(), request.sellingPrice());
 
         return enregistrerPaiement(new PaymentRequest(sale.getId(), request.montant(), request.datePayment(),
-                request.referencePayment(), request.paymentCategoryId(), reservation.getId()));
+                request.referencePayment(), request.paymentCategoryId(), reservation.getId()), justificatif);
     }
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    /** Enregistre l'image ; si la transaction est annulée ensuite, le fichier est supprimé. */
+    private String sauvegarderJustificatif(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return null;
+        }
+        String url;
+        try {
+            url = fileStorage.save(file);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_COMMITTED) {
+                    fileStorage.delete(url);
+                }
+            }
+        });
+        return url;
     }
 
     /**
@@ -339,69 +374,66 @@ private final SaleService saleService;
                         payment.getPaymentStatus().getLibelle(),
                         payment.getPaymentCategory().getPaymentCategory(),
                         payment.getJustificatifUrl()
-                                
                 ))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-public PaymentDetailDTO getDetailPaiementVente(String saleId) {
+    public PaymentDetailDTO getDetailPaiementVente(String saleId) {
 
-    Sale sale = saleRepository.findById(saleId)
-            .orElseThrow(() ->
-                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
-    if (sale.getUser() == null || sale.getCar() == null) {
-        throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "La vente " + saleId + " n'a pas de client ou de voiture associé");
-    }
+        Sale sale = saleRepository.findById(saleId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
+        if (sale.getUser() == null || sale.getCar() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La vente " + saleId + " n'a pas de client ou de voiture associé");
+        }
 
-    List<Payment> payments =
-            repository.findBySaleIdOrderByDatePaymentAsc(saleId);
+        List<Payment> payments =
+                repository.findBySaleIdOrderByDatePaymentAsc(saleId);
 
-    List<PaymentDetailDTO.PaymentLineDTO> lignes = payments.stream()
-            .map(payment -> new PaymentDetailDTO.PaymentLineDTO(
-                    payment.getId(),
-                    payment.getMontant(),
-                    payment.getDatePayment(),
-                    payment.getReferencePayment(),
-                    payment.getPaymentStatus().getLibelle(),
-                    payment.getPaymentCategory().getPaymentCategory()
-            ))
-            .toList();
+        List<PaymentDetailDTO.PaymentLineDTO> lignes = payments.stream()
+                .map(payment -> new PaymentDetailDTO.PaymentLineDTO(
+                        payment.getId(),
+                        payment.getMontant(),
+                        payment.getDatePayment(),
+                        payment.getReferencePayment(),
+                        payment.getPaymentStatus().getLibelle(),
+                        payment.getPaymentCategory().getPaymentCategory()
+                ))
+                .toList();
 
-    BigDecimal totalPaid = payments.stream()
-            .map(Payment::getMontant)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalPaid = payments.stream()
+                .map(Payment::getMontant)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-    User user = sale.getUser();
+        User user = sale.getUser();
 
-    return new PaymentDetailDTO(
-            sale.getId(),
+        return new PaymentDetailDTO(
+                sale.getId(),
 
-            user.getId(),
-            user.getName(),
-            user.getFirstName(),
-            user.getContact(),
-            user.getAddress(),
-            user.getEmail(),
+                user.getId(),
+                user.getName(),
+                user.getFirstName(),
+                user.getContact(),
+                user.getAddress(),
+                user.getEmail(),
 
-            sale.getCar().getId(),
-            ((sale.getCar().getBrand() == null ? "" : sale.getCar().getBrand().getLibelle() + " ")
-                    + (sale.getCar().getModel() == null ? "" : sale.getCar().getModel())).trim(),
-            sale.getCar().getRegistrationNumber(),
+                sale.getCar().getId(),
+                ((sale.getCar().getBrand() == null ? "" : sale.getCar().getBrand().getLibelle() + " ")
+                        + (sale.getCar().getModel() == null ? "" : sale.getCar().getModel())).trim(),
+                sale.getCar().getRegistrationNumber(),
 
-            sale.getSellingPrice(),
-            totalPaid,
-            sale.getRemainingAmount() != null
-                    ? sale.getRemainingAmount()
-                    : sale.getSellingPrice(),
+                sale.getSellingPrice(),
+                totalPaid,
+                sale.getRemainingAmount() != null
+                        ? sale.getRemainingAmount()
+                        : sale.getSellingPrice(),
 
-            sale.getDateOfSale(),
-            sale.getDueDate(),
+                sale.getDateOfSale(),
+                sale.getDueDate(),
 
-            lignes
+                lignes
         );
     }
-
-
 }
