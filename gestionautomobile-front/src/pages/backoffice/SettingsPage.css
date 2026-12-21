@@ -1,0 +1,287 @@
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #1f2937;
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.settings-header h1 {
+    margin: 0 0 7px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.settings-header p,
+.settings-card-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.settings-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 90px;
+    padding: 12px 18px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.settings-total span {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.settings-total small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.settings-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 5px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.settings-tab {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.settings-tab:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.settings-tab.active {
+    background: #2563eb;
+    color: #fff;
+}
+
+.settings-alert {
+    padding: 13px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.settings-alert--error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.settings-alert--success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.7fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.settings-form-card,
+.settings-list-card {
+    min-width: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+.settings-card-heading {
+    margin-bottom: 22px;
+}
+
+.settings-card-heading h2 {
+    margin: 0 0 7px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.settings-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.settings-field input,
+.settings-search {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-field input:focus,
+.settings-search:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+}
+
+.settings-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.settings-form-actions button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-form-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.settings-form-actions .settings-cancel-btn {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.settings-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.settings-search {
+    max-width: 220px;
+}
+
+.settings-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.settings-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.settings-table th {
+    padding: 13px 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.settings-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f4;
+    color: #334155;
+}
+
+.settings-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.settings-actions button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-actions .settings-delete-btn {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.settings-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .settings-header {
+        align-items: flex-start;
+    }
+
+    .settings-header h1 {
+        font-size: 22px;
+    }
+
+    .settings-list-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .settings-search {
+        max-width: none;
+    }
+
+    .settings-form-card,
+    .settings-list-card {
+        padding: 16px;
+    }
+}
