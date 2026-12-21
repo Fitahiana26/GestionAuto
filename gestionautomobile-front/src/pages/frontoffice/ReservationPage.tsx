@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "../../utils/errors";
 import { getVoitures } from "../../services/carService";
 import type { Car } from "../../types/Car";
 import "./ReservationPage.css";
+import ReservationPopup from "../../components/ReservationPopup";
 
 interface ReservationCreated {
   id: string;
@@ -21,8 +22,8 @@ type AccessState = "checking" | "anonymous" | "not-client" | "ready";
 
 const getErrorMessage = getApiErrorMessage;
 
-/** Délai avant le retour à l'accueil, pour laisser lire le message de succès. */
-const REDIRECT_DELAY_MS = 2500;
+/** Statut « confirmée » (ST002) : le pop-up n'est pas affiché dans ce cas. */
+const CONFIRMED_STATUS_ID = "ST002";
 
 function carName(car: Car): string {
   return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
@@ -51,6 +52,7 @@ export default function ReservationPage() {
   const [reservation, setReservation] = useState<ReservationCreated | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
     if (accessState !== "ready") return;
@@ -77,13 +79,6 @@ export default function ReservationPage() {
     };
   }, [accessState]);
 
-  // Après une réservation réussie, retour à la page d'accueil.
-  useEffect(() => {
-    if (!reservation) return;
-    const timer = window.setTimeout(() => navigate("/home"), REDIRECT_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [reservation, navigate]);
-
   async function submitReservation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedCarId) {
@@ -94,9 +89,17 @@ export default function ReservationPage() {
     setSubmitting(true);
     setSubmitError("");
     setReservation(null);
+    setShowPopup(false);
     try {
       const { data } = await api.post<ReservationCreated>("/reservations", { carId: selectedCarId });
       setReservation(data);
+
+      // Pop-up affiché uniquement si la réservation n'est pas encore confirmée.
+      if (data.statusId !== CONFIRMED_STATUS_ID) {
+        setShowPopup(true);
+      } else {
+        navigate("/home");
+      }
     } catch (error: unknown) {
       // Un 401 est géré globalement (apiClient) : la session repasse en anonyme.
       if (!(axios.isAxiosError(error) && error.response?.status === 401)) {
@@ -105,6 +108,12 @@ export default function ReservationPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  /** Fermeture du pop-up : retour à la page d'accueil. */
+  function closePopup() {
+    setShowPopup(false);
+    navigate("/home");
   }
 
   const requestedCarId = searchParams.get("carId");
@@ -193,14 +202,13 @@ export default function ReservationPage() {
             </button>
           </form>
         )}
-
-        {reservation && (
-          <p className="reservation-success" role="status">
-            Réservation créée avec succès. Statut : {reservation.statusLabel || "Non confirmé"}.
-            {" "}Retour à l’accueil…
-          </p>
-        )}
       </section>
+
+      <ReservationPopup
+        open={showPopup}
+        onClose={closePopup}
+        reservationRef={reservation?.id}
+      />
     </main>
   );
 }

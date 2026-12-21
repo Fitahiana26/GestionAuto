@@ -31,6 +31,10 @@ public class Payment {
     @Schema(description = "Référence du paiement", example = "REF-2025-001")
     private String referencePayment;
 
+    @Column(name = "justificatif_url", length = 255)
+    @Schema(description = "Chemin du justificatif (capture, reçu...)", example = "/uploads/payments/3f2a.jpg")
+    private String justificatifUrl;
+
     @ManyToOne
     @JoinColumn(name = "id_sale", nullable = false)
     @Schema(description = "Vente concernée")

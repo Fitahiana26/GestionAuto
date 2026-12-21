@@ -12,6 +12,7 @@ import {
 import type { Sale, SalePayment } from "../../types/Sale";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminSalePaymentListPage.css";
+import { getJustificatifUrl } from "../../utils/paymentRules";
 
 function carName(sale: Sale): string {
   return [sale.car.brand?.libelle, sale.car.nameCar, sale.car.model].filter(Boolean).join(" ") || "Voiture";
@@ -236,6 +237,11 @@ export default function AdminSalePaymentListPage() {
                                 <span>{payment.paymentCategory || "Mode non renseigné"}</span>
                                 <span>{payment.paymentStatus || "Statut non renseigné"}</span>
                                 {payment.referencePayment && <span>Référence : {payment.referencePayment}</span>}
+                                {payment.justificatifUrl && (
+                                  <a href={getJustificatifUrl(payment.justificatifUrl)} target="_blank" rel="noreferrer">
+                                    Voir le justificatif
+                                  </a>
+                                )}
                               </article>
                             ))}
                           </div>

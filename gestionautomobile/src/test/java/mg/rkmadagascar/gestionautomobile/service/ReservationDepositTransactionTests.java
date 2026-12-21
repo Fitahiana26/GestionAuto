@@ -67,7 +67,7 @@ class ReservationDepositTransactionTests {
         Reservation reservation = reservation(LocalDate.now().minusDays(1));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("300"))));
+                () -> paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("300")), null));
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         assertTrue(saleRepository.findFirstByCarIdAndUserId(
@@ -81,7 +81,7 @@ class ReservationDepositTransactionTests {
 
         // Montant supérieur au prix de vente : refusé par l'enregistrement du paiement.
         assertThrows(ResponseStatusException.class,
-                () -> paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("5000"))));
+                () -> paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("5000")), null));
 
         assertTrue(saleRepository.findFirstByCarIdAndUserId(
                 reservation.getCar().getId(), reservation.getUser().getId()).isEmpty());
@@ -91,7 +91,7 @@ class ReservationDepositTransactionTests {
     void acceptedDepositCreatesSaleAndPaymentTogether() {
         Reservation reservation = reservation(LocalDate.now().plusDays(7));
 
-        Payment payment = paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("300")));
+        Payment payment = paymentService.enregistrerAcompteAvecVente(request(reservation, new BigDecimal("300")), null);
 
         Sale sale = saleRepository.findFirstByCarIdAndUserId(
                 reservation.getCar().getId(), reservation.getUser().getId()).orElseThrow();

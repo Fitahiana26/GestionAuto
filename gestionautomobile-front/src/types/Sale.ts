@@ -24,4 +24,5 @@ export interface SalePayment {
   referencePayment: string | null;
   paymentStatus: string;
   paymentCategory: string;
+  justificatifUrl?: string | null;
 }

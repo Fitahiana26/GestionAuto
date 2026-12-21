@@ -10,6 +10,8 @@ import { getReservation, getSale } from "../../services/saleService";
 import type { Reservation } from "../../types/Reservation";
 import type { PaymentCategory, Sale } from "../../types/Sale";
 import { getApiErrorMessage } from "../../utils/errors";
+import { getPaymentRule } from "../../utils/paymentRules";
+import PaymentProofFields from "../../components/PaymentProofFields";
 import "./AdminReservationPaymentPage.css";
 
 function formatAmount(amount: number): string {
@@ -38,6 +40,7 @@ export default function AdminReservationPaymentPage() {
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [reference, setReference] = useState("");
+  const [justificatif, setJustificatif] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -110,27 +113,44 @@ export default function AdminReservationPaymentPage() {
       return;
     }
 
+    // Mêmes règles que le back (PaymentRules) : l'utilisateur voit l'erreur avant l'envoi.
+    const rule = getPaymentRule(categoryId);
+    if (rule.referenceRequired && !reference.trim()) {
+      setError("La référence est obligatoire pour ce mode de paiement.");
+      return;
+    }
+    if (rule.imageRequired && !justificatif) {
+      setError(`Joignez le justificatif (${rule.imageLabel.toLowerCase()}) pour ce mode de paiement.`);
+      return;
+    }
+
     setSubmitting(true);
     setError("");
     try {
       if (isNewSale) {
         // Vente et acompte enregistrés ensemble : si le paiement est refusé, aucune vente n'est créée.
-        await recordDepositWithSale({
-          reservationId,
-          sellingPrice: plannedPrice,
-          dueDate,
-          montant: parsedAmount,
-          referencePayment: reference.trim(),
-          paymentCategoryId: categoryId,
-        });
+        await recordDepositWithSale(
+          {
+            reservationId,
+            sellingPrice: plannedPrice,
+            dueDate,
+            montant: parsedAmount,
+            referencePayment: reference.trim(),
+            paymentCategoryId: categoryId,
+          },
+          justificatif,
+        );
       } else {
-        await recordReservationDeposit({
-          saleId,
-          reservationId: reservationId || undefined,
-          montant: parsedAmount,
-          referencePayment: reference.trim(),
-          paymentCategoryId: categoryId,
-        });
+        await recordReservationDeposit(
+          {
+            saleId,
+            reservationId: reservationId || undefined,
+            montant: parsedAmount,
+            referencePayment: reference.trim(),
+            paymentCategoryId: categoryId,
+          },
+          justificatif,
+        );
       }
       setSuccess(true);
     } catch (requestError: unknown) {
@@ -206,12 +226,12 @@ export default function AdminReservationPaymentPage() {
             </p>
           )}
 
-          <label htmlFor="payment-reference">Référence du paiement (facultatif)</label>
-          <input
-            id="payment-reference"
-            value={reference}
-            onChange={(event) => setReference(event.target.value)}
-            maxLength={50}
+          <PaymentProofFields
+            categoryId={categoryId}
+            reference={reference}
+            onReferenceChange={setReference}
+            file={justificatif}
+            onFileChange={setJustificatif}
           />
 
           <button type="submit" disabled={submitting || categories.length === 0}>
