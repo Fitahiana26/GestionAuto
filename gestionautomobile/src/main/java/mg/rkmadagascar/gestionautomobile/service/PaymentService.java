@@ -337,7 +337,9 @@ private final SaleService saleService;
                         payment.getDatePayment(),
                         payment.getReferencePayment(),
                         payment.getPaymentStatus().getLibelle(),
-                        payment.getPaymentCategory().getPaymentCategory()
+                        payment.getPaymentCategory().getPaymentCategory(),
+                        payment.getJustificatifUrl()
+                                
                 ))
                 .toList();
     }

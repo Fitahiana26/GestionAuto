@@ -10,6 +10,7 @@ public record PaymentListItemDTO(
         LocalDateTime datePayment,
         String referencePayment,
         String paymentStatus,
-        String paymentCategory
+        String paymentCategory,
+        String justificatifUrl
 ) {
 }
