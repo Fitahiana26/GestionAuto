@@ -62,10 +62,6 @@ public class Car {
     @Schema(description = "Numéro de châssis (unique)", example = "JT2AE00000000")
     private String chassisNumber;
 
-    @Column(name = "registration_number", length = 50)
-    @Schema(description = "Numéro d'immatriculation (unique)", example = "1234 TBA")
-    private String registrationNumber;
-
     @Column(name = "consumption", length = 50)
     @Schema(description = "Consommation de carburant", example = "6 L/100km")
     private String consumption;

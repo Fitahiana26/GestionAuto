@@ -1,0 +1,151 @@
+.car-import-page {
+    --ink: #17232e;
+    --muted: #52626f;
+    --line: #d5dde3;
+    --surface: #ffffff;
+    --soft: #f2f5f7;
+    --accent: #0b5c8c;
+    --danger: #a3261b;
+
+    max-width: 760px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
+.car-import-page h1 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    color: var(--ink);
+}
+
+.car-import-page h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    color: var(--ink);
+}
+
+.car-import-page p {
+    color: var(--muted);
+}
+
+.car-import-page a {
+    color: var(--accent);
+}
+
+.car-import-page code {
+    padding: 0.1rem 0.35rem;
+    background: var(--soft);
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 0.9em;
+}
+
+/* Formulaire */
+.car-import-page form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.car-import-page form>div {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0 !important;
+}
+
+.car-import-page label {
+    font-weight: 600;
+}
+
+.car-import-page input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    background: var(--soft);
+    border: 1px dashed #8a9aa8;
+    border-radius: 8px;
+    color: var(--ink);
+}
+
+/* Boutons : « Télécharger » est secondaire, « Importer » est principal */
+.car-import-page button,
+.car-import-page input[type="file"]::file-selector-button {
+    padding: 0.55rem 1rem;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.car-import-page input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+}
+
+.car-import-page button[type="submit"] {
+    justify-self: start;
+    margin-top: 0 !important;
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.car-import-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.car-import-page button:focus-visible,
+.car-import-page input:focus-visible,
+.car-import-page a:focus-visible {
+    outline: 3px solid #e0a100;
+    outline-offset: 2px;
+}
+
+/* Messages */
+.car-import-page [role="alert"] {
+    padding: 0.75rem 1rem;
+    background: #fdeeec;
+    border: 1px solid #efb7b0;
+    border-radius: 8px;
+    color: var(--danger);
+}
+
+.car-import-page section {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--soft);
+    border-radius: 8px;
+}
+
+.car-import-page ul {
+    max-height: 16rem;
+    overflow-y: auto;
+    padding-left: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .car-import-page {
+        margin: 0;
+        padding: 1rem;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .car-import-page button {
+        width: 100%;
+    }
+
+    .car-import-page input[type="file"]::file-selector-button {
+        width: auto;
+    }
+}

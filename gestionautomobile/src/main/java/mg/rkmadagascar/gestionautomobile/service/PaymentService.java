@@ -12,6 +12,7 @@ import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.entity.Status;
 import mg.rkmadagascar.gestionautomobile.entity.StockMovement;
+import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.MovementType;
 import mg.rkmadagascar.gestionautomobile.repository.StockMovementRepository;
 import mg.rkmadagascar.gestionautomobile.repository.MovementTypeRepository;
@@ -381,59 +382,62 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public PaymentDetailDTO getDetailPaiementVente(String saleId) {
 
-        Sale sale = saleRepository.findById(saleId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
-        if (sale.getUser() == null || sale.getCar() == null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "La vente " + saleId + " n'a pas de client ou de voiture associé");
-        }
-
-        List<Payment> payments =
-                repository.findBySaleIdOrderByDatePaymentAsc(saleId);
-
-        List<PaymentDetailDTO.PaymentLineDTO> lignes = payments.stream()
-                .map(payment -> new PaymentDetailDTO.PaymentLineDTO(
-                        payment.getId(),
-                        payment.getMontant(),
-                        payment.getDatePayment(),
-                        payment.getReferencePayment(),
-                        payment.getPaymentStatus().getLibelle(),
-                        payment.getPaymentCategory().getPaymentCategory()
-                ))
-                .toList();
-
-        BigDecimal totalPaid = payments.stream()
-                .map(Payment::getMontant)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        User user = sale.getUser();
-
-        return new PaymentDetailDTO(
-                sale.getId(),
-
-                user.getId(),
-                user.getName(),
-                user.getFirstName(),
-                user.getContact(),
-                user.getAddress(),
-                user.getEmail(),
-
-                sale.getCar().getId(),
-                ((sale.getCar().getBrand() == null ? "" : sale.getCar().getBrand().getLibelle() + " ")
-                        + (sale.getCar().getModel() == null ? "" : sale.getCar().getModel())).trim(),
-                sale.getCar().getRegistrationNumber(),
-
-                sale.getSellingPrice(),
-                totalPaid,
-                sale.getRemainingAmount() != null
-                        ? sale.getRemainingAmount()
-                        : sale.getSellingPrice(),
-
-                sale.getDateOfSale(),
-                sale.getDueDate(),
-
-                lignes
-        );
+    Sale sale = saleRepository.findById(saleId)
+            .orElseThrow(() ->
+                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
+    if (sale.getUser() == null || sale.getCar() == null) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "La vente " + saleId + " n'a pas de client ou de voiture associé");
     }
+
+    List<Payment> payments =
+            repository.findBySaleIdOrderByDatePaymentAsc(saleId);
+
+    List<PaymentDetailDTO.PaymentLineDTO> lignes = payments.stream()
+            .map(payment -> new PaymentDetailDTO.PaymentLineDTO(
+                    payment.getId(),
+                    payment.getMontant(),
+                    payment.getDatePayment(),
+                    payment.getReferencePayment(),
+                    payment.getPaymentStatus().getLibelle(),
+                    payment.getPaymentCategory().getPaymentCategory()
+            ))
+            .toList();
+
+    BigDecimal totalPaid = payments.stream()
+            .map(Payment::getMontant)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    User user = sale.getUser();
+    Car car = sale.getCar();
+
+    String carName = ((car.getBrand() == null ? "" : car.getBrand().getLibelle() + " ")
+            + (car.getModel() == null ? "" : car.getModel())).trim();
+
+    return new PaymentDetailDTO(
+            sale.getId(),
+
+            user.getId(),
+            user.getName(),
+            user.getFirstName(),
+            user.getContact(),
+            user.getAddress(),
+            user.getEmail(),
+
+            car.getId(),
+            carName,
+
+            sale.getSellingPrice(),
+            totalPaid,
+            sale.getRemainingAmount() != null
+                    ? sale.getRemainingAmount()
+                    : sale.getSellingPrice(),
+
+            sale.getDateOfSale(),
+            sale.getDueDate(),
+
+            lignes
+    );
+}
+    
 }

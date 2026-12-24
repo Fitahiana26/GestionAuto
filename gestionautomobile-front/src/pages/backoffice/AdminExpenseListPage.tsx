@@ -38,7 +38,7 @@ const EMPTY_FILTERS: ExpenseFilterValues = {
 };
 
 function carLabel(car: Car): string {
-  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || car.id;
+  return [car.brand?.libelle,  car.model].filter(Boolean).join(" ") || car.id;
 }
 
 function formatDate(value: string | null): string {

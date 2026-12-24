@@ -19,7 +19,7 @@ public record PaymentDetailDTO(
 
         @Schema(description = "Identifiant du véhicule") String carId,
         @Schema(description = "Nom du véhicule", example = "Toyota Corolla") String carName,
-        @Schema(description = "Immatriculation du véhicule", example = "1234 TBA") String registrationNumber,
+        
 
         @Schema(description = "Prix de vente", example = "25000000") BigDecimal sellingPrice,
         @Schema(description = "Total déjà payé", example = "20000000") BigDecimal totalPaid,

@@ -102,7 +102,6 @@ class ContractServiceTests {
         car.setFuelType(fuelType);
         car.setPuissance("110 ch");
         car.setYears(2024);
-        car.setRegistrationNumber("1234 TBA");
         car.setChassisNumber("CHASSIS001");
 
         Sale sale = new Sale();

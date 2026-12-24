@@ -115,7 +115,7 @@ export default function AdminCarDetailPage() {
         );
     }
 
-    const title = [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+    const title = [car.brand?.libelle, car.model].filter(Boolean).join(" ") || "Voiture";
 
     const sections: { heading: string; rows: [string, string][] }[] = [
         {

@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.CarImportResult;
 import mg.rkmadagascar.gestionautomobile.service.CarImportService;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -35,9 +37,23 @@ public class CarImportController {
     })
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CarImportResult importCars(
+        
             @Parameter(description = "Fichier .csv ou .xlsx contenant les véhicules (10 Mo maximum)") @RequestPart("file") MultipartFile file,
             @Parameter(description = "Archive .zip d'images facultative (100 Mo maximum), nommées d'après le numéro de châssis") @RequestPart(value = "images", required = false) MultipartFile images,
-            @Parameter(hidden = true) Principal principal) {
-        return carImportService.importCars(file, images, principal.getName());
+                    @Parameter(hidden = true) Principal principal) {
+            return carImportService.importCars(file, images, principal.getName());
+
+    }
+    
+        // TEMPORAIRE : à supprimer après le diagnostic
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> debug(Exception e) {
+        e.printStackTrace();
+        Throwable cause = e;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return ResponseEntity.status(500)
+                .body(cause.getClass().getName() + " : " + cause.getMessage());
     }
 }

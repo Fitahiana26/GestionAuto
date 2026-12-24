@@ -110,7 +110,7 @@ export default function VoitureDetailPage() {
     );
   }
 
-  const title = [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ");
+  const title = [car.brand?.libelle, car.model].filter(Boolean).join(" ");
   const detailRows: [string, string | null | undefined][] = [
     ["Année", car.years?.toString()],
     ["Puissance", car.puissance],

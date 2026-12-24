@@ -167,7 +167,6 @@ class ReservationDepositTransactionTests {
         car.setPrice(new BigDecimal("1000"));
         car.setPurchasePrice(new BigDecimal("800"));
         car.setChassisNumber("CH-DEP-" + UUID.randomUUID().toString().substring(0, 8));
-        car.setRegistrationNumber("5678 TAA");
         car.setBrand(brandRepository.save(brand));
         car.setCategory(categoryRepository.save(category));
         car.setFuelType(fuelTypeRepository.save(fuelType));

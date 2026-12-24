@@ -34,6 +34,7 @@ public class CarImportPhotoService {
     private static final long MAX_ZIP_SIZE = 100L * 1024 * 1024;
     private static final int MAX_ENTRIES = 1000;
     private static final long MAX_TOTAL_BYTES = 200L * 1024 * 1024;
+    //public static final long MAX_IMAGE_BYTES = 20L * 1024 * 1024; // 20 Mo par image
     private static final int MAX_PHOTOS_PER_CAR = 10;
 
     private static final Pattern IMAGE_NAME = Pattern.compile("^(.+)\\.(jpe?g|jfif|png|gif|webp)$",

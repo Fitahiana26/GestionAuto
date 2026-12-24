@@ -17,7 +17,6 @@ function dateAfterDays(days: number): string {
 function carName(reservation: Reservation): string {
   return [
     reservation.car.brand?.libelle,
-    reservation.car.nameCar,
     reservation.car.model,
   ].filter(Boolean).join(" ") || "Voiture";
 }

@@ -11,7 +11,6 @@ type StockFilter = "TOUS" | "ENTREE" | "SORTIE";
 function carName(movement: StockMovement): string {
   return [
     movement.car.brand?.libelle,
-    movement.car.nameCar,
     movement.car.model,
   ].filter(Boolean).join(" ") || "Voiture";
 }

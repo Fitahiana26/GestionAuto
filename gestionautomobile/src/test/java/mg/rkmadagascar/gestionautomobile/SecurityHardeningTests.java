@@ -484,7 +484,6 @@ class SecurityHardeningTests {
         car.setPrice(new BigDecimal("1000"));
         car.setPurchasePrice(new BigDecimal("800"));
         car.setChassisNumber("CH-TEST-1");
-        car.setRegistrationNumber("1234 TAA");
         car.setBrand(brandRepository.save(brand));
         car.setCategory(categoryRepository.save(category));
         car.setFuelType(fuelTypeRepository.save(fuelType));

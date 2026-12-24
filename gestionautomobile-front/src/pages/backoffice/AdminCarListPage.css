@@ -171,3 +171,87 @@
   color: #6b7280;
   font-size: 0.9rem;
 }
+
+/* Cartes compactes */
+.admin-cars-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-car-card {
+  padding: 14px;
+  font-size: 14px;
+}
+
+.admin-car-card h2 {
+  margin: 4px 0;
+  font-size: 17px;
+}
+
+.admin-car-card p {
+  margin: 6px 0;
+}
+
+.admin-car-category {
+  font-size: 11px;
+}
+
+.admin-car-price {
+  font-size: 16px;
+}
+
+.admin-car-photo {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 8px;
+}
+
+/* Description limitée à 2 lignes */
+.admin-car-card>p:not([class]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.admin-car-details {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.admin-car-details div {
+  padding: 6px 8px;
+}
+
+.admin-car-details dt {
+  font-size: 11px;
+}
+
+.admin-car-details dd {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.admin-car-action-form {
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+}
+
+.admin-car-action-form input {
+  min-width: 0;
+}
+
+.admin-car-action-form input,
+.admin-car-action-form button,
+.admin-car-actions button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.admin-car-actions {
+  gap: 6px;
+  margin-top: 10px;
+}

@@ -27,7 +27,7 @@ public class CarMediaStorageService {
      * Taille maximale d'une image (vérifiée ici, car la limite Spring est plus
      * large pour les imports).
      */
-    public static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
+    public static final long MAX_IMAGE_BYTES = 20L * 1024 * 1024;
 
     /**
      * Formats autorisés : type réel du fichier -> extension utilisée pour le nom.

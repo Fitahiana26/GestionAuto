@@ -26,7 +26,7 @@ const getErrorMessage = getApiErrorMessage;
 const CONFIRMED_STATUS_ID = "ST002";
 
 function carName(car: Car): string {
-  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+  return [car.brand?.libelle, car.model].filter(Boolean).join(" ") || "Voiture";
 }
 
 function formatPrice(price: number | null): string {

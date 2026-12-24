@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import org.apache.poi.ss.usermodel.CellType;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -114,7 +115,7 @@ public class CarImportService {
 
         List<Car> existingCars = carRepository.findAll();
         Set<String> existingChassisNumbers = valuesOf(existingCars, Car::getChassisNumber);
-        Set<String> existingRegistrationNumbers = valuesOf(existingCars, Car::getRegistrationNumber);
+        
         Set<String> importedChassisNumbers = new HashSet<>();
         Set<String> importedRegistrationNumbers = new HashSet<>();
 
@@ -130,18 +131,12 @@ public class CarImportService {
             try {
                 Car car = parseCar(row.values(), brands, categories, fuelTypes, statuses);
                 String chassis = normalizeIdentifier(car.getChassisNumber());
-                String registration = normalizeIdentifier(car.getRegistrationNumber());
+                
                 if (!chassis.isEmpty()
                         && (existingChassisNumbers.contains(chassis) || importedChassisNumbers.contains(chassis))) {
                     throw new ImportRowException("Numéro de châssis déjà utilisé.");
                 }
-                if (!registration.isEmpty()
-                        && (existingRegistrationNumbers.contains(registration)
-                        || importedRegistrationNumbers.contains(registration))) {
-                    throw new ImportRowException("Numéro d'immatriculation déjà utilisé.");
-                }
                 addIfPresent(importedChassisNumbers, chassis);
-                addIfPresent(importedRegistrationNumbers, registration);
                 carsToSave.add(car);
             } catch (ImportRowException exception) {
                 errors.add(new CarImportResult.RowError(row.rowNumber(), exception.getMessage()));
@@ -221,7 +216,9 @@ public class CarImportService {
                 int cellCount = row.getLastCellNum() < 0 ? 0 : row.getLastCellNum();
                 for (int cellIndex = 0; cellIndex < cellCount; cellIndex++) {
                     var cell = row.getCell(cellIndex);
-                    if (cell != null && DateUtil.isCellDateFormatted(cell)) {
+                    if (cell != null
+                            && cell.getCellType() == CellType.NUMERIC
+                            && DateUtil.isCellDateFormatted(cell)) {
                         values.add(cell.getLocalDateTimeCellValue().toLocalDate().toString());
                     } else {
                         values.add(formatter.formatCellValue(cell));
@@ -381,7 +378,7 @@ public class CarImportService {
         car.setMileage(parseDecimal(optional(values, "mileage"), "kilométrage"));
         car.setColor(limited(optional(values, "color"), "couleur", 50));
         car.setChassisNumber(limited(optional(values, "chassisNumber"), "numéro de châssis", 50));
-        car.setRegistrationNumber(limited(optional(values, "registrationNumber"), "immatriculation", 50));
+        //car.setRegistrationNumber(limited(optional(values, "registrationNumber"), "immatriculation", 50));
         car.setConsumption(limited(optional(values, "consumption"), "consommation", 50));
         car.setPrice(parseDecimal(optional(values, "price"), "prix_vente"));
         car.setBrand(resolve(values.get("brand"), brands, Brand::getId, Brand::getLibelle, "marque"));
@@ -521,7 +518,7 @@ public class CarImportService {
         addHeaderAliases(names, "mileage", "kilometrage", "mileage");
         addHeaderAliases(names, "color", "couleur", "color");
         addHeaderAliases(names, "chassisNumber", "numerochassis", "chassisnumber");
-        addHeaderAliases(names, "registrationNumber", "immatriculation", "registrationnumber");
+        //addHeaderAliases(names, "registrationNumber", "immatriculation", "registrationnumber");
         addHeaderAliases(names, "consumption", "consommation", "consumption");
         addHeaderAliases(names, "price", "prixvente", "price");
         addHeaderAliases(names, "brand", "marque", "brand", "brandid");

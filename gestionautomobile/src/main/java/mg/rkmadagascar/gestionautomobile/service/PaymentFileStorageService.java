@@ -16,7 +16,7 @@ import java.util.UUID;
 public class PaymentFileStorageService {
 
     private static final Path ROOT = Paths.get("uploads", "payments");
-    private static final long MAX_SIZE = 5L * 1024 * 1024; // 5 Mo
+    private static final long MAX_SIZE = 10L * 1024 * 1024; // 10 Mo
 
     // On déduit l'extension du type MIME, pas du nom envoyé par le client
     private static final Map<String, String> EXTENSIONS = Map.of(
@@ -34,7 +34,7 @@ public class PaymentFileStorageService {
             throw new IllegalArgumentException("Le justificatif est vide");
         }
         if (file.getSize() > MAX_SIZE) {
-            throw new IllegalArgumentException("Le justificatif dépasse 5 Mo");
+            throw new IllegalArgumentException("Le justificatif dépasse 10 Mo");
         }
         String extension = EXTENSIONS.get(file.getContentType());
         if (extension == null) {

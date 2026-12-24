@@ -29,7 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CarMediaController {
 
-        private static final int MAX_FILES_PER_REQUEST = 10;
+        private static final int MAX_FILES_PER_REQUEST = 20;
 
         private final CarMediaService service;
         private final CarMediaStorageService storageService;

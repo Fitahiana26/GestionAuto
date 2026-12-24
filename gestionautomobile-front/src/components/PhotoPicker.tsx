@@ -31,8 +31,8 @@ function Thumb({ file }: { file: File }) {
 export default function PhotoPicker({
     files,
     onChange,
-    maxFiles = 10,
-    maxSizeMb = 5,
+    maxFiles = 25,
+    maxSizeMb = 20,
     disabled = false,
 }: Props) {
     const inputRef = useRef<HTMLInputElement>(null);

@@ -19,7 +19,7 @@ function formatAmount(amount: number): string {
 }
 
 function carName(car: Sale["car"] | Reservation["car"]): string {
-  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+  return [car.brand?.libelle, car.model].filter(Boolean).join(" ") || "Voiture";
 }
 
 function clientName(user: Sale["user"] | Reservation["user"]): string {
@@ -37,7 +37,8 @@ export default function AdminReservationPaymentPage() {
   const [sale, setSale] = useState<Sale | null>(null);
   const [reservation, setReservation] = useState<Reservation | null>(null);
   const [categories, setCategories] = useState<PaymentCategory[]>([]);
-  const [amount, setAmount] = useState("");
+  // null : rien n'a été saisi, le champ affiche le solde à payer.
+  const [amount, setAmount] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState("");
   const [reference, setReference] = useState("");
   const [justificatif, setJustificatif] = useState<File | null>(null);
@@ -94,6 +95,7 @@ export default function AdminReservationPaymentPage() {
 
   const isDeposit = Boolean(reservationId);
   const remaining = sale ? sale.remainingAmount ?? sale.sellingPrice : isNewSale ? plannedPrice : 0;
+  const amountValue = amount ?? String(remaining);
   const summary = sale
     ? { car: carName(sale.car), client: clientName(sale.user), price: sale.sellingPrice }
     : reservation
@@ -103,7 +105,7 @@ export default function AdminReservationPaymentPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!summary) return;
-    const parsedAmount = Number(amount);
+    const parsedAmount = Number(amountValue);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > remaining) {
       setError(`Entrez un montant supérieur à zéro et inférieur ou égal au solde (${formatAmount(remaining)}).`);
       return;
@@ -203,7 +205,7 @@ export default function AdminReservationPaymentPage() {
             min="0.01"
             max={remaining}
             step="0.01"
-            value={amount}
+            value={amountValue}
             onChange={(event) => setAmount(event.target.value)}
             required
           />

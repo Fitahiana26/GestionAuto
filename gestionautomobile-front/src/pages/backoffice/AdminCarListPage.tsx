@@ -1,7 +1,7 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Car, CarMedia } from "../../types/Car";
-import { getAdminCars, updateCarPower } from "../../services/adminCarService";
+import { getAdminCars } from "../../services/adminCarService";
 import { getApiErrorMessage } from "../../utils/errors";
 import CarPhotoManager from "../../components/CarPhotoManager";
 import "./AdminCarListPage.css";
@@ -19,7 +19,7 @@ interface PhotoItem {
 }
 
 function carTitle(car: Car): string {
-  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+  return [car.brand?.libelle,  car.model].filter(Boolean).join(" ") || "Voiture";
 }
 
 function formatPrice(price: number | null): string {
@@ -63,16 +63,17 @@ export default function AdminCarListPage() {
   const [managingId, setManagingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
-  const [powerValues, setPowerValues] = useState<Record<string, string>>({});
-  const [savingPowerId, setSavingPowerId] = useState<string | null>(null);
-  const [powerMessage, setPowerMessage] = useState("");
-  const [powerError, setPowerError] = useState("");
+  //const [powerValues, setPowerValues] = useState<Record<string, string>>({});
+  //const [savingPowerId, setSavingPowerId] = useState<string | null>(null);
+  //const [powerMessage, setPowerMessage] = useState("");
+  //const [powerError, setPowerError] = useState("");
 
-  async function savePower(event: FormEvent<HTMLFormElement>, car: Car) {
-    event.preventDefault();
+  {/*//}async function savePower(event: FormEvent<HTMLFormElement>, car: Car) {
+    //event.preventDefault();
     setPowerError("");
     setPowerMessage("");
-    setSavingPowerId(car.id);
+    //const [savingPowerId, setSavingPowerId] = useState<string | null>(null);
+    //setSavingPowerId(car.id);
 
     try {
       const updatedCar = await updateCarPower(car.id, powerValues[car.id] ?? car.puissance ?? "");
@@ -84,7 +85,7 @@ export default function AdminCarListPage() {
     } finally {
       setSavingPowerId(null);
     }
-  }
+} */}
 
   function addPhotos(carId: string, created: CarMedia[]) {
     const items = created.flatMap((media) => {
@@ -143,7 +144,7 @@ export default function AdminCarListPage() {
 
       {loading && <p role="status">Chargement des voitures…</p>}
       {pageError && <p className="admin-cars-error" role="alert">{pageError}</p>}
-      {powerError && <p className="admin-cars-error" role="alert">{powerError}</p>}
+      {/* {powerError && <p className="admin-cars-error" role="alert">{powerError}</p>} */}
       {!loading && !pageError && cars.length === 0 && <p>Aucune voiture enregistrée.</p>}
 
       {!loading && !pageError && cars.length > 0 && (
@@ -189,7 +190,7 @@ export default function AdminCarListPage() {
                   ))}
                 </dl>
 
-                <form className="admin-car-action-form" onSubmit={(event) => void savePower(event, car)}>
+                {/*<form className="admin-car-action-form" onSubmit={(event) => void savePower(event, car)}>
                   <label htmlFor={`car-power-${car.id}`}>Puissance</label>
                   <input
                     id={`car-power-${car.id}`}
@@ -204,7 +205,7 @@ export default function AdminCarListPage() {
                   <button disabled={savingPowerId === car.id} type="submit">
                     {savingPowerId === car.id ? "Enregistrement…" : "Enregistrer la puissance"}
                   </button>
-                </form>
+                </form>*/}
 
                 <div className="admin-car-actions">
                   <Link to={`/admin/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
@@ -227,7 +228,7 @@ export default function AdminCarListPage() {
           })}
         </section>
       )}
-      {powerMessage && <p className="admin-cars-success" role="status">{powerMessage}</p>}
+     {/* {powerMessage && <p className="admin-cars-success" role="status">{powerMessage}</p>}*/}
     </main>
   );
 }

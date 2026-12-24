@@ -15,7 +15,7 @@ import "./AdminSalePaymentListPage.css";
 import { getJustificatifUrl } from "../../utils/paymentRules";
 
 function carName(sale: Sale): string {
-  return [sale.car.brand?.libelle, sale.car.nameCar, sale.car.model].filter(Boolean).join(" ") || "Voiture";
+  return [sale.car.brand?.libelle, sale.car.model].filter(Boolean).join(" ") || "Voiture";
 }
 
 function clientName(sale: Sale): string {

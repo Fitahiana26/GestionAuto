@@ -8,7 +8,7 @@ import "./AdminReservationListPage.css";
 
 function carName(reservation: Reservation): string {
   const car = reservation.car;
-  return [car.brand?.libelle, car.nameCar, car.model].filter(Boolean).join(" ") || "Voiture";
+  return [car.brand?.libelle, car.model].filter(Boolean).join(" ") || "Voiture";
 }
 
 function userName(reservation: Reservation): string {

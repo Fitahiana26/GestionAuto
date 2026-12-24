@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { api } from "../../services/apiClient";
 import { getApiErrorMessage } from "../../utils/errors";
+import "./CarImportPage.css";
 
 type ImportResult = {
   imported: number;
@@ -16,7 +17,7 @@ const MAX_ZIP_BYTES = 100 * 1024 * 1024; // même limite que le backend (100 Mo)
 const ALLOWED_EXTENSIONS = [".csv", ".xlsx"];
 
 const CSV_TEMPLATE =
-  "nom;modele;description;date_ajout;prix_achat;annee;kilometrage;couleur;numero_chassis;immatriculation;consommation;prix_vente;marque;categorie;carburant;statut\r\n";
+  "nom;modele;description;date_ajout;prix_achat;annee;kilometrage;couleur;numero_chassis;consommation;prix_vente;marque;categorie;carburant;statut\r\n";
 
 export default function CarImportPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -109,7 +110,7 @@ export default function CarImportPage() {
   };
 
   return (
-    <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
+    <main className="car-import-page">
       <p><Link to="/admin/dashboard">Retour au tableau de bord</Link></p>
       <h1>Importer plusieurs voitures</h1>
       <p>
@@ -124,7 +125,7 @@ export default function CarImportPage() {
         Colonnes obligatoires : <code>nom</code>, <code>modele</code>, <code>marque</code>,{" "}
         <code>categorie</code>, <code>carburant</code> et <code>statut</code>. Pour ces références,
         indiquez le libellé déjà enregistré ou son identifiant. Les autres colonnes sont facultatives.
-        Les dates acceptent AAAA-MM-JJ ou JJ/MM/AAAA. Les doublons de châssis ou d’immatriculation
+        Les dates acceptent AAAA-MM-JJ ou JJ/MM/AAAA. Les doublons de châssis ou
         sont ignorés et signalés.
       </p>
       <p>

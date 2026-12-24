@@ -121,8 +121,7 @@ public class ContractService {
                             carName(car)},
                     new String[] {"Année / mise en circulation",
                             printable(car == null ? null : car.getYears())},
-                    new String[] {"Immatriculation",
-                            printable(car == null ? null : car.getRegistrationNumber())},
+                    
                     new String[] {"N° de châssis",
                             printable(car == null ? null : car.getChassisNumber())},
                     new String[] {"Kilométrage compteur",
