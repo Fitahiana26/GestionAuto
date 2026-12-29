@@ -16,9 +16,9 @@ export default function RegisterPage() {
   return (
     <AuthCard eyebrow="Ride Korea" title="Inscription">
       <RegisterForm onSubmit={async (data) => { await register(data); navigate(destination, { replace: true }); }} />
-      <p className="mt-8 text-sm text-muted">
+      <p className="mt-7 text-[15px] text-muted">
         Déjà un compte ?{" "}
-        <Link className="font-semibold text-brand underline underline-offset-4" to={`/login?redirect=${encodeURIComponent(destination)}`}>Se connecter</Link>
+        <Link className="fo-link" to={`/login?redirect=${encodeURIComponent(destination)}`}>Se connecter</Link>
       </p>
     </AuthCard>
   );

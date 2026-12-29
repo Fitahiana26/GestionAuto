@@ -1,0 +1,482 @@
+/*
+ * Thème commun du back office : titres, champs, tableaux, cartes et messages ont le même
+ * aspect sur toutes les pages. Les feuilles de chaque page gardent leur mise en page et
+ * leurs couleurs. Le préfixe .adm-content rend ces règles prioritaires sur elles.
+ */
+
+/* ---------- Page ---------- */
+.adm-content,
+.adm-content * {
+  box-sizing: border-box;
+}
+
+:where(.adm-content) a {
+  color: #1f4695;
+}
+
+.adm-content main,
+.adm-content .settings-page,
+.adm-content .dashboard-page {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2.6vw, 36px) 56px;
+}
+
+.adm-content main > :is(header, p, section, div, article) {
+  max-width: 100%;
+}
+
+/* ---------- Titres ---------- */
+.adm-content main h1,
+.adm-content .settings-page h1,
+.adm-content .dashboard-page h1 {
+  margin: 0 0 6px;
+  color: #142f66;
+  font-size: clamp(23px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.adm-content [class$="-eyebrow"] {
+  margin: 0 0 4px;
+  color: #7a6548;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.adm-content [class$="-header"] {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-bottom: 24px;
+}
+
+.adm-content [class$="-header"] p:last-child {
+  margin: 0;
+  color: #5f6368;
+}
+
+.adm-content h2 {
+  letter-spacing: -0.01em;
+}
+
+.adm-content a {
+  text-underline-offset: 3px;
+}
+
+/* ---------- Surfaces ---------- */
+.adm-content :is(
+  .admin-car-card,
+  .admin-reservation-card,
+  .admin-message-card,
+  .admin-car-form,
+  .admin-expense-form,
+  .admin-expense-filters,
+  .admin-faq-form-section,
+  .admin-faq-list-section,
+  .admin-reservation-form,
+  .admin-reservation-payment-form,
+  .admin-reservation-payment-success,
+  .admin-reservation-sale-form,
+  .admin-seller-profile-form,
+  .admin-expenses-table-wrap,
+  .admin-sale-payments-table-wrap,
+  .admin-stock-table-wrap,
+  .settings-form-card,
+  .settings-list-card,
+  .settings-tabs,
+  .settings-total,
+  .dashboard-card,
+  .dashboard-panel,
+  .admin-form-panel
+) {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 47, 102, 0.05);
+}
+
+.adm-content :is(.admin-car-form, .admin-form-panel) {
+  border-color: #dce2ee;
+}
+
+/* Formulaires : alignés à gauche sous le titre, sans lignes trop longues. */
+.adm-content :is(
+  .admin-reservation-form,
+  .admin-reservation-payment-form,
+  .admin-reservation-payment-success,
+  .admin-reservation-sale-form,
+  .admin-seller-profile-form
+) {
+  max-width: 860px;
+  margin-left: 0;
+}
+
+.adm-content .admin-car-form {
+  max-width: 1120px;
+  margin-left: 0;
+}
+
+.adm-content :is(
+  .admin-car-form,
+  .admin-reservation-form,
+  .admin-reservation-payment-form,
+  .admin-reservation-sale-form,
+  .admin-seller-profile-form
+) button[type="submit"] {
+  min-width: 220px;
+  min-height: 46px;
+  justify-self: start;
+}
+
+.adm-content .settings-header {
+  margin-bottom: 0;
+}
+
+.adm-content .settings-header .settings-field {
+  margin: 0;
+}
+
+.adm-content .dashboard-header button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f4695;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.adm-content .dashboard-header button:not(:disabled):hover {
+  border-color: #1f4695;
+  background: #eef2fa;
+}
+
+.adm-content main > p:first-child {
+  margin-top: 0;
+}
+
+/* Fiche voiture */
+.adm-content .admin-car-detail-layout > * {
+  min-width: 0;
+}
+
+.adm-content .admin-car-detail-layout {
+  gap: 24px;
+}
+
+.adm-content .admin-car-detail-section {
+  margin-bottom: 16px;
+  padding: 20px 22px 8px;
+  border: 1px solid #dce2ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.adm-content .admin-car-detail-section h2 {
+  color: #142f66;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.adm-content .admin-car-detail-section dl > div:last-child {
+  border-bottom: 0;
+}
+
+.adm-content .admin-carousel > img {
+  border-radius: 14px;
+}
+
+.adm-content .admin-carousel-btn {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0 0 4px;
+  border-radius: 50%;
+}
+
+.adm-content .admin-carousel-thumbs button {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.adm-content :is(.admin-car-category, .admin-reservation-status) {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* « .admin-reservation-card > a » colorait en bleu le texte de ce bouton bleu. */
+.adm-content a.admin-reservation-confirm {
+  color: #fff;
+  text-decoration: none;
+}
+
+.adm-content .admin-reservation-card > :is(.admin-reservation-pay-link, .admin-reservation-confirm, .admin-reservation-expire) {
+  margin: 14px 10px 0 0;
+}
+
+.adm-content .admin-reservation-card > a:not(.admin-reservation-pay-link, .admin-reservation-confirm) {
+  margin-right: 18px;
+}
+
+.adm-content .admin-expense-form-grid label {
+  align-content: end;
+}
+
+.adm-content :is(.admin-car-card, .admin-reservation-card, .admin-message-card) {
+  transition: box-shadow 0.2s;
+}
+
+.adm-content :is(.admin-car-card, .admin-reservation-card, .admin-message-card):hover {
+  box-shadow: 0 14px 30px -16px rgba(20, 47, 102, 0.32);
+}
+
+/* ---------- Champs ---------- */
+.adm-content :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #1a1d23;
+  font: inherit;
+  font-size: 15px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.adm-content :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):hover {
+  border-color: #9fb0cf;
+}
+
+.adm-content :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus {
+  border-color: #1f4695;
+  box-shadow: 0 0 0 3px rgba(31, 70, 149, 0.14);
+  outline: none;
+}
+
+.adm-content :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #1f4695;
+}
+
+.adm-content input[type="file"] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 0;
+  padding: 12px;
+  border: 1px dashed #b8c2d4;
+  border-radius: 8px;
+  background: #f7f8fb;
+  color: #5f6368;
+  font: inherit;
+  font-size: 14px;
+}
+
+.adm-content input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  border: 1px solid #1f4695;
+  border-radius: 7px;
+  background: #fff;
+  color: #1f4695;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+/* ---------- Boutons : chaque page garde ses couleurs ---------- */
+.adm-content button {
+  font-family: inherit;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, filter 0.15s;
+}
+
+.adm-content button:not(:disabled):active {
+  filter: brightness(0.92);
+}
+
+.adm-content :is(button, a, summary):focus-visible {
+  outline: 2px solid #1f4695;
+  outline-offset: 2px;
+}
+
+.adm-content :is(
+  .admin-expenses-actions,
+  .admin-expense-form-actions,
+  .admin-expense-filter-actions,
+  .admin-messages-actions,
+  .admin-reservations-actions,
+  .admin-sale-payments-actions,
+  .admin-sale-document-actions
+) button:not(:disabled, .admin-expenses-secondary):hover,
+.adm-content :is(
+  .admin-messages-actions,
+  .admin-reservations-actions,
+  .admin-sale-payments-actions,
+  .admin-reservation-form-actions,
+  .admin-seller-profile-actions,
+  .admin-stock-header
+) a:hover,
+.adm-content :is(.admin-expenses-actions a:not(.admin-expenses-secondary), .admin-sale-pay-link, .admin-reservation-confirm, .admin-reservation-pay-link):hover,
+.adm-content :is(.admin-car-form, .admin-reservation-form, .admin-reservation-payment-form, .admin-reservation-sale-form, .admin-seller-profile-form) button[type="submit"]:not(:disabled):hover {
+  border-color: #142f66;
+  background: #142f66;
+}
+
+.adm-content .admin-expenses-secondary:not(:disabled):hover {
+  border-color: #1f4695;
+  background: #eef2fa;
+}
+
+/* ---------- Tableaux ---------- */
+.adm-content table {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-content table thead th {
+  padding: 13px 16px;
+  border-bottom: 1px solid #dce2ee;
+  background: #f7f8fb;
+  color: #5f6368;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adm-content table tbody td {
+  padding: 14px 16px;
+  border-bottom-color: #e8ebf2;
+}
+
+.adm-content table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.adm-content table tbody tr:not(.admin-sale-overdue):hover {
+  background: #f7f8fb;
+}
+
+/* ---------- Messages ---------- */
+.adm-content [role="alert"] {
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 1px solid #f3cfcf;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a52e2e;
+  font-size: 14px;
+}
+
+.adm-content :is(
+  .admin-expenses-success,
+  .admin-reservations-success,
+  .admin-cars-success,
+  .admin-reservation-form-success,
+  .admin-seller-profile-success
+):not(:empty) {
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: #e5f5ea;
+  color: #176b3a;
+}
+
+.adm-content :is(
+  .admin-expenses-empty,
+  .admin-reservations-empty,
+  .admin-messages-empty,
+  .admin-sale-payments-empty,
+  .admin-stock-empty,
+  .settings-empty
+) {
+  padding: 44px 24px;
+  border-radius: 14px;
+  background: #fff;
+  color: #5f6368;
+  font-size: 15px;
+}
+
+/* ---------- Formulaire simple dans une carte ---------- */
+.adm-content .admin-form-panel {
+  display: grid;
+  max-width: 760px;
+  box-sizing: border-box;
+  gap: 10px;
+  margin: 24px 0 16px;
+  padding: 24px;
+  background: #fff;
+}
+
+.admin-form-panel label {
+  margin-top: 4px;
+  color: #142f66;
+  font-weight: 600;
+}
+
+.admin-form-panel p {
+  margin: 0;
+  color: #5f6368;
+}
+
+.admin-form-panel button {
+  min-height: 44px;
+  justify-self: start;
+  margin-top: 8px;
+  padding: 10px 20px;
+  border: 1px solid #1f4695;
+  border-radius: 8px;
+  background: #1f4695;
+  color: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-form-panel button:hover:not(:disabled) {
+  border-color: #142f66;
+  background: #142f66;
+}
+
+.admin-form-panel button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .adm-content main,
+  .adm-content .settings-page,
+  .adm-content .dashboard-page {
+    padding: 18px 16px 48px;
+  }
+
+  .adm-content [class$="-header"] {
+    align-items: flex-start;
+  }
+
+  .adm-content form button[type="submit"] {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  /* 16 px : évite le zoom automatique d'iOS à la saisie. */
+  .adm-content :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    font-size: 16px;
+  }
+
+  .adm-content [class$="-header"] > [class$="-actions"] {
+    width: 100%;
+  }
+
+  .adm-content :is(.admin-form-panel, .admin-car-form, .admin-expense-form, .admin-reservation-form, .admin-seller-profile-form) {
+    padding: 18px;
+  }
+}

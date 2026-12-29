@@ -50,29 +50,29 @@ export default function FaqPage() {
         Les réponses aux questions les plus courantes sur nos véhicules et nos services.
       </PageHeading>
 
-      <div className="mx-auto max-w-[1400px] px-6 pb-24 lg:px-10">
+      <div className="fo-wrap py-10 lg:py-14">
         {loading && <p role="status" className="text-muted">Chargement des questions…</p>}
-        {error && <p role="alert" className="text-red-700">Impossible de charger la FAQ : {error}</p>}
+        {error && <p role="alert" className="fo-error">Impossible de charger la FAQ : {error}</p>}
         {!loading && !error && faqs.length === 0 && (
           <p className="text-muted">Aucune question fréquente n’est disponible pour le moment.</p>
         )}
         {!loading && !error && faqs.length > 0 && (
-          <section className="max-w-4xl divide-y divide-line border-y border-line" aria-label="Questions et réponses">
+          <section className="fo-panel max-w-4xl divide-y divide-line px-5 sm:px-8" aria-label="Questions et réponses">
             {faqs.map((faq) => (
-              <details className="group py-6" key={faq.id}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-light text-navy [&::-webkit-details-marker]:hidden">
+              <details className="group py-5" key={faq.id}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold text-navy [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <span aria-hidden="true" className="text-2xl text-gold transition-transform duration-300 group-open:rotate-45">+</span>
+                  <span aria-hidden="true" className="text-2xl font-normal leading-none text-gold transition-transform duration-300 group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-4 max-w-3xl leading-relaxed text-muted">{faq.reponse}</p>
+                <p className="mt-3 max-w-[68ch] whitespace-pre-line leading-relaxed text-muted">{faq.reponse}</p>
               </details>
             ))}
           </section>
         )}
 
-        <p className="mt-14 text-muted">
+        <p className="mt-10 text-[17px] text-muted">
           Vous avez besoin d’aide ?{" "}
-          <Link to="/messages" className="font-semibold text-brand underline underline-offset-4">Contactez-nous</Link>.
+          <Link to="/messages" className="fo-link">Contactez-nous</Link>.
         </p>
       </div>
     </main>

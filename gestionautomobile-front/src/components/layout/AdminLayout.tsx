@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import type { Permission } from "../../types/Permission";
 import { landingPath } from "../../utils/permissions";
 import "./AdminLayout.css";
+import "./AdminTheme.css";
 
 function Icon({ children }: { children: ReactNode }) {
   return (

@@ -26,17 +26,17 @@
   width: var(--adm-sidebar);
   flex-direction: column;
   box-sizing: border-box;
-  padding: 16px 12px;
-  border-right: 1px solid var(--adm-border);
-  background: #fff;
+  padding: 18px 12px 14px;
+  background: #0b1a3d;
+  color: #fff;
 }
 
 .adm-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 18px;
-  color: var(--adm-blue-dark);
+  padding: 4px 8px 20px;
+  color: #fff;
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
@@ -59,6 +59,8 @@
   flex-direction: column;
   gap: 2px;
   overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  scrollbar-width: thin;
 }
 
 .adm-nav-group {
@@ -67,11 +69,15 @@
 }
 
 .adm-nav-group.is-active > .adm-link--group {
-  color: var(--adm-blue);
+  color: #fff;
 }
 
 .adm-link--group {
   cursor: default;
+}
+
+.adm-sidebar .adm-link--group:hover {
+  background: transparent;
 }
 
 .adm-subnav {
@@ -79,25 +85,25 @@
   gap: 2px;
   margin: 0 0 4px 21px;
   padding-left: 13px;
-  border-left: 1px solid var(--adm-border);
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .adm-sub-link {
   padding: 7px 10px;
   border-radius: 7px;
-  color: #5f6368;
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
   text-decoration: none;
 }
 
 .adm-sub-link:hover {
-  background: #f1f4fa;
-  color: var(--adm-blue);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
 .adm-sub-link.active {
-  background: var(--adm-blue-soft);
-  color: var(--adm-blue);
+  background: var(--adm-blue);
+  color: #fff;
   font-weight: 600;
 }
 
@@ -105,21 +111,22 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 8px;
-  color: #3c4250;
+  color: rgba(255, 255, 255, 0.82);
   font-weight: 500;
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
 
 .adm-link:hover {
-  background: #f1f4fa;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
 .adm-link.active {
-  background: var(--adm-blue-soft);
-  color: var(--adm-blue);
+  background: var(--adm-blue);
+  color: #fff;
 }
 
 .adm-icon {
@@ -133,7 +140,7 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--adm-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .adm-user {
@@ -158,7 +165,7 @@
 
 .adm-user-text small {
   overflow: hidden;
-  color: var(--adm-muted);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -197,15 +204,14 @@
   top: 0;
   z-index: 20;
   display: flex;
-  height: 60px;
+  height: 64px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   box-sizing: border-box;
   padding: 0 clamp(16px, 3vw, 32px);
   border-bottom: 1px solid var(--adm-border);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(6px);
+  background: #fff;
 }
 
 .adm-crumbs {
@@ -308,12 +314,21 @@
 /* Les pages admin existantes gardent leur contenu, mais s'insèrent dans le layout. */
 .adm-content main {
   min-height: 0;
-  padding: clamp(16px, 3vw, 32px);
   background: transparent;
+}
+
+.adm-sidebar a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
+  .adm-burger {
+    width: 44px;
+    height: 44px;
+  }
+
   .adm-shell--collapsed {
     --adm-sidebar: 248px;
   }
@@ -360,7 +375,33 @@
     background: rgba(15, 23, 42, 0.4);
   }
 
-  .adm-logout {
+  .adm-topbar-right .adm-avatar,
+  .adm-crumbs span {
     display: none;
+  }
+
+  .adm-crumbs {
+    min-width: 0;
+  }
+
+  .adm-crumbs strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Écrans peu hauts : tout le menu reste visible sans défiler. */
+@media (min-width: 901px) and (max-height: 960px) {
+  .adm-link {
+    padding-block: 8px;
+  }
+
+  .adm-sub-link {
+    padding-block: 5px;
+  }
+
+  .adm-brand {
+    padding-bottom: 12px;
   }
 }

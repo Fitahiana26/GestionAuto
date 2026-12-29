@@ -215,7 +215,6 @@ export default function AdminCarListPage() {
                   <Link to={`/admin/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
                   {canManagePhotos && (
                     <>
-                      {" · "}
                       <button type="button" onClick={() => setManagingId(managing ? null : car.id)}>
                         {managing ? "Fermer les photos" : `Gérer les photos (${photos.length})`}
                       </button>

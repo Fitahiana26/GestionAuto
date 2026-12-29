@@ -11,17 +11,31 @@ interface Props {
 /** Cadre commun des pages de connexion et d'inscription. */
 export default function AuthCard({ eyebrow, title, children, standalone = false }: Props) {
   return (
-    <main className={`${standalone ? "fo grid min-h-screen" : "grid min-h-[calc(100vh-68px)]"} place-items-center bg-mist px-6 py-16`}>
-      <div className="w-full max-w-md bg-white p-8 shadow-[0_18px_50px_-24px_rgba(20,47,102,0.35)] sm:p-12">
-        <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.28em] text-gold">{eyebrow}</p>
-        <h1 className="mb-8 text-3xl font-light tracking-tight text-navy">{title}</h1>
-        {children}
+    <main className={`${standalone ? "fo grid min-h-screen" : "grid min-h-[calc(100vh-72px)]"} bg-white lg:grid-cols-2`}>
+      <div className="relative hidden flex-col justify-end overflow-hidden bg-[linear-gradient(160deg,#1f4695_0%,#142f66_48%,#0b1a3d_100%)] p-14 text-white lg:flex">
+        <svg className="absolute -right-24 top-[16%] w-[120%] text-white/10" viewBox="0 0 120 48"
+          fill="none" stroke="currentColor" strokeWidth="0.5" aria-hidden="true">
+          <path d="M6 34h108M10 34l5-14 14-6h44l16 10 18 4v6" /><circle cx="32" cy="36" r="6" /><circle cx="90" cy="36" r="6" />
+        </svg>
+        <p className="relative max-w-md text-4xl font-semibold leading-tight tracking-tight">
+          {standalone ? "Gérez le stock, les réservations et les ventes." : "La voiture qui vous ressemble."}
+        </p>
+        <p className="relative mt-4 max-w-md text-[17px] leading-relaxed text-white/80">
+          {standalone
+            ? "Espace réservé au personnel."
+            : "Connectez-vous pour réserver un véhicule et envoyer un message à notre équipe."}
+        </p>
+      </div>
+      <div className="grid place-items-center px-6 py-14">
+        <div className="w-full max-w-[420px]">
+          <p className="mb-2 text-[15px] font-medium text-gold-dark">{eyebrow}</p>
+          <h1 className="fo-title mb-8 !text-[32px]">{title}</h1>
+          {children}
+        </div>
       </div>
     </main>
   );
 }
 
-export const fieldClass =
-  "w-full border-0 border-b border-line bg-transparent px-0 py-3 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy focus-visible:outline-none";
-export const primaryButtonClass =
-  "mt-4 w-full bg-navy px-8 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand disabled:cursor-wait disabled:opacity-60";
+export const fieldClass = "fo-field";
+export const primaryButtonClass = "fo-btn mt-3 w-full";

@@ -36,17 +36,38 @@ export default function RegisterForm({ onSubmit }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-3">
-      <input className={fieldClass} placeholder="Nom" required maxLength={50} autoComplete="family-name" value={form.name} onChange={set("name")} />
-      <input className={fieldClass} placeholder="Prénom" maxLength={50} autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
-      <input className={fieldClass} type="email" placeholder="Email" required maxLength={50} autoComplete="email" value={form.email} onChange={set("email")} />
-      <input className={fieldClass} type="tel" placeholder="Téléphone" maxLength={50} autoComplete="tel" value={form.contact} onChange={set("contact")} />
-      <input className={fieldClass} placeholder="Adresse" maxLength={255} autoComplete="street-address" value={form.address} onChange={set("address")} />
-      <input className={fieldClass} type="password" placeholder="Mot de passe (8 caractères minimum)" required minLength={8} maxLength={72}
-        autoComplete="new-password" value={form.password} onChange={set("password")} />
-      <input className={fieldClass} type="password" placeholder="Confirmer le mot de passe" required minLength={8} maxLength={72}
-        autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    <form onSubmit={handleSubmit} className="grid gap-4">
+      <label className="fo-label">
+        Nom
+        <input className={fieldClass} required maxLength={50} autoComplete="family-name" value={form.name} onChange={set("name")} />
+      </label>
+      <label className="fo-label">
+        Prénom (facultatif)
+        <input className={fieldClass} maxLength={50} autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+      </label>
+      <label className="fo-label">
+        Email
+        <input className={fieldClass} type="email" required maxLength={50} autoComplete="email" value={form.email} onChange={set("email")} />
+      </label>
+      <label className="fo-label">
+        Téléphone (facultatif)
+        <input className={fieldClass} type="tel" maxLength={50} autoComplete="tel" value={form.contact} onChange={set("contact")} />
+      </label>
+      <label className="fo-label">
+        Adresse (facultatif)
+        <input className={fieldClass} maxLength={255} autoComplete="street-address" value={form.address} onChange={set("address")} />
+      </label>
+      <label className="fo-label">
+        Mot de passe
+        <input className={fieldClass} type="password" placeholder="8 caractères minimum" required minLength={8} maxLength={72}
+          autoComplete="new-password" value={form.password} onChange={set("password")} />
+      </label>
+      <label className="fo-label">
+        Confirmer le mot de passe
+        <input className={fieldClass} type="password" required minLength={8} maxLength={72}
+          autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+      </label>
+      {error && <p role="alert" className="fo-error">{error}</p>}
       <button type="submit" className={primaryButtonClass} disabled={loading}>{loading ? "Inscription..." : "S'inscrire"}</button>
     </form>
   );

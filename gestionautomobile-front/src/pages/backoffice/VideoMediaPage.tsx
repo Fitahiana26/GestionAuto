@@ -41,7 +41,7 @@ export default function VideoMediaPage() {
   };
 
   return (
-    <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
+    <main>
       <p><DashboardLink /></p>
       <h1>Ajouter une vidéo Facebook</h1>
       <p>
@@ -49,7 +49,7 @@ export default function VideoMediaPage() {
         Le backend encode le lien en Base64 et enregistre automatiquement la date du jour.
       </p>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 12 }}>
+      <form onSubmit={handleSubmit} className="admin-form-panel">
         <label htmlFor="video-url">URL de la vidéo Facebook</label>
         <input
           id="video-url"
@@ -78,7 +78,7 @@ export default function VideoMediaPage() {
       </form>
 
       {error && <p role="alert">{error}</p>}
-      {success && <p role="status">{success}</p>}
+      {success && <p role="status" className="admin-reservations-success">{success}</p>}
     </main>
   );
 }

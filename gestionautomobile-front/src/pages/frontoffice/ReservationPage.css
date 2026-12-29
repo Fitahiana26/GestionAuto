@@ -3,7 +3,7 @@
   display: grid;
   min-height: 60vh;
   place-items: start center;
-  padding: 56px 20px;
+  padding: clamp(28px, 5vw, 64px) 20px;
   background: transparent;
   color: #1a1d23;
 }
@@ -13,24 +13,23 @@
   width: min(100%, 720px);
   padding: clamp(24px, 5vw, 48px);
   border: 1px solid #dce2ee;
-  border-radius: 18px;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 8px 28px rgba(20, 47, 102, 0.08);
 }
 
 .reservation-eyebrow {
   margin: 0 0 8px;
-  color: #9c8565;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: #7a6548;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .reservation-panel h1 {
   margin: 0 0 12px;
-  color: #1f4695;
-  font-size: clamp(30px, 5vw, 42px);
+  color: #142f66;
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
@@ -61,14 +60,14 @@
 .reservation-submit {
   box-sizing: border-box;
   display: inline-flex;
-  min-height: 46px;
+  min-height: 50px;
   align-items: center;
   justify-content: center;
   padding: 11px 18px;
   border: 1px solid #1f4695;
   border-radius: 8px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
@@ -107,11 +106,52 @@
 }
 
 .reservation-selected {
-  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 6px 0;
+  overflow: hidden;
+  border: 1px solid #dce2ee;
+  border-radius: 10px;
+  background: #f7f8fb;
+}
+
+.reservation-selected img {
+  width: 150px;
+  flex: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.reservation-selected p {
+  padding: 14px 16px;
+}
+
+.reservation-selected strong {
+  display: block;
+  color: #142f66;
+  font-size: 18px;
+}
+
+.reservation-selected-price {
+  display: block;
+  color: #1a1d23;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .reservation-selected img {
+    width: 112px;
+  }
+
+  .reservation-submit {
+    width: 100%;
+  }
 }
 
 .reservation-submit {
-  width: fit-content;
+  min-width: 260px;
+  justify-self: start;
   margin-top: 8px;
 }
 
@@ -130,4 +170,13 @@
   border-radius: 8px;
   background: #edf7ee;
   color: #246b32 !important;
+}
+
+.reservation-primary-link:hover,
+.reservation-submit:hover:not(:disabled) {
+  background: #142f66;
+}
+
+.reservation-secondary-link:hover {
+  background: #eef2fa;
 }

@@ -120,8 +120,10 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: #142f66;
-  font-size: clamp(20px, 2.2vw, 26px);
+  font-size: clamp(20px, 1.9vw, 26px);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -140,6 +142,10 @@
 .dashboard-chip--red { background: #fbe9e9; color: #bb4a4a; }
 
 /* ---------- Panneaux ---------- */
+.dashboard-panels + .dashboard-panels {
+  margin-top: 16px;
+}
+
 .dashboard-panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
@@ -239,14 +245,18 @@
 .dashboard-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #dce2ee;
+  border-radius: 10px;
+  background: #fff;
 }
 
 .dashboard-preset {
-  padding: 7px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 999px;
-  background: #fff;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
   color: inherit;
   font: inherit;
   font-size: 0.9rem;

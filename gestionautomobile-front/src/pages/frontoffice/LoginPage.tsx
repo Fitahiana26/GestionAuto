@@ -24,9 +24,9 @@ export default function LoginPage({ adminLogin = false }: { adminLogin?: boolean
     >
       <LoginForm onSubmit={async (data) => { const user = await login(data); navigate(adminLogin ? landingPath(user) : destination, { replace: true }); }} />
       {!adminLogin && (
-        <p className="mt-8 text-sm text-muted">
+        <p className="mt-7 text-[15px] text-muted">
           Pas de compte ?{" "}
-          <Link className="font-semibold text-brand underline underline-offset-4" to={`/register?redirect=${encodeURIComponent(destination)}`}>S'inscrire</Link>
+          <Link className="fo-link" to={`/register?redirect=${encodeURIComponent(destination)}`}>S'inscrire</Link>
         </p>
       )}
     </AuthCard>

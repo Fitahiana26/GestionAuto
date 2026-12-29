@@ -26,12 +26,18 @@ export default function LoginForm({ onSubmit }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-3">
-      <input className={fieldClass} type="email" placeholder="Email" required maxLength={50} autoComplete="username" value={form.email}
-        onChange={(e) => setForm({ ...form, email: e.target.value.trim() })} />
-      <input className={fieldClass} type="password" placeholder="Mot de passe" required maxLength={72} autoComplete="current-password" value={form.password}
-        onChange={(e) => setForm({ ...form, password: e.target.value })} />
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    <form onSubmit={handleSubmit} className="grid gap-4">
+      <label className="fo-label">
+        Email
+        <input className={fieldClass} type="email" required maxLength={50} autoComplete="username" value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value.trim() })} />
+      </label>
+      <label className="fo-label">
+        Mot de passe
+        <input className={fieldClass} type="password" required maxLength={72} autoComplete="current-password" value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })} />
+      </label>
+      {error && <p role="alert" className="fo-error">{error}</p>}
       <button type="submit" className={primaryButtonClass} disabled={loading}>{loading ? "Connexion..." : "Se connecter"}</button>
     </form>
   );

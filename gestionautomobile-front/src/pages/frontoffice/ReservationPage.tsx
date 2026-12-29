@@ -7,6 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import { getVoitures } from "../../services/carService";
 import type { Car } from "../../types/Car";
+import { useCoverPhotos } from "../../hooks/useCoverPhotos";
 import "./ReservationPage.css";
 import ReservationPopup from "../../components/ReservationPopup";
 
@@ -36,6 +37,7 @@ function formatPrice(price: number | null): string {
 export default function ReservationPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const covers = useCoverPhotos();
   const { user, role, loading: authLoading } = useAuth();
   // L'accès se déduit de la session (cookie HttpOnly vérifié par le serveur via /auth/me).
   const accessState: AccessState = authLoading
@@ -191,9 +193,13 @@ export default function ReservationPage() {
             </select>
 
             {selectedCar && (
-              <p className="reservation-selected">
-                Voiture sélectionnée : <strong>{carName(selectedCar)}</strong>
-              </p>
+              <div className="reservation-selected">
+                {covers[selectedCar.id] && <img src={covers[selectedCar.id]} alt="" referrerPolicy="no-referrer" />}
+                <p>
+                  Voiture sélectionnée : <strong>{carName(selectedCar)}</strong>
+                  <span className="reservation-selected-price">{formatPrice(selectedCar.price)}</span>
+                </p>
+              </div>
             )}
 
             {submitError && <p className="reservation-error" role="alert">{submitError}</p>}

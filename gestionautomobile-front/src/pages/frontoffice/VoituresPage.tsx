@@ -1,6 +1,5 @@
 import { useVoitures } from "../../hooks/useVoitures";
-import VoitureCard from "../../components/VoitureCard";
-import PageHeading from "../../components/PageHeading";
+import CarCatalogue from "../../components/CarCatalogue";
 import { useCoverPhotos } from "../../hooks/useCoverPhotos";
 
 function VoituresPage() {
@@ -8,26 +7,18 @@ function VoituresPage() {
     const covers = useCoverPhotos();
 
     return (
-        <main>
-            <PageHeading eyebrow="Ride Korea" title="Nos voitures">
-                Découvrez les véhicules disponibles et consultez leur fiche détaillée.
-            </PageHeading>
-            <div className="mx-auto max-w-[1200px] px-6 pb-16 lg:px-8">
-                {loading && <p role="status" className="text-muted">Chargement des voitures…</p>}
-                {error && <p role="alert" className="text-red-700">Impossible de charger les voitures : {error}</p>}
+        <main className="parking">
+            <div className="fo-wrap">
+                <div className="pk-head">
+                    <h1 className="pk-title">Toutes nos voitures</h1>
+                    <p className="pk-sub">Filtrez, comparez, puis ouvrez la fiche de celle qui vous plaît.</p>
+                </div>
+                {loading && <p role="status" className="pk-gap">Chargement des voitures…</p>}
+                {error && <p role="alert" className="fo-error pk-gap">Impossible de charger les voitures : {error}</p>}
                 {!loading && !error && voitures.length === 0 && (
-                    <p className="text-muted">Aucune voiture n’est disponible pour le moment.</p>
+                    <p className="pk-gap">Aucune voiture n’est disponible pour le moment.</p>
                 )}
-                {!loading && !error && voitures.length > 0 && (
-                    <section
-                        className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
-                        aria-label="Liste des voitures"
-                    >
-                        {voitures.map((voiture) => (
-                            <VoitureCard key={voiture.id} voiture={voiture} photo={covers[voiture.id]} />
-                        ))}
-                    </section>
-                )}
+                {!loading && !error && voitures.length > 0 && <CarCatalogue voitures={voitures} covers={covers} />}
             </div>
         </main>
     );

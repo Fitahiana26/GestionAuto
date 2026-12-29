@@ -15,3 +15,9 @@ export async function getCarMedias(id: string): Promise<CarMedia[]> {
   const { data } = await api.get<CarMedia[]>(`/car-medias/car/${encodeURIComponent(id)}`);
   return data;
 }
+
+/** Identifiants des voitures, de la plus vendue à la moins vendue. */
+export async function getBestSellingCarIds(): Promise<string[]> {
+  const { data } = await api.get<Car[]>("/cars/sort", { params: { sort: "bestselling" } });
+  return data.map((car) => car.id);
+}

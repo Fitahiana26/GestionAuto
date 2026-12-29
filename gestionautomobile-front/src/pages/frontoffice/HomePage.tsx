@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useVoitures } from "../../hooks/useVoitures";
 import VoitureCard from "../../components/VoitureCard";
 import VideoGallery from "../../components/VideoGallery";
+import { useCoverPhotos } from "../../hooks/useCoverPhotos";
 
 const ARGUMENTS = [
   { title: "Véhicules contrôlés", text: "Chaque voiture est vérifiée avant d’être proposée, avec son historique et son état en toute transparence." },
@@ -11,80 +12,101 @@ const ARGUMENTS = [
 
 export default function HomePage() {
   const { voitures, loading, error } = useVoitures();
-  const featured = voitures.slice(0, 3);
+  const covers = useCoverPhotos();
+  const featured = voitures.slice(0, 6);
+  // La bannière montre une vraie voiture du catalogue : la première qui a une photo.
+  const heroCar = voitures.find((voiture) => covers[voiture.id]);
+  const heroName = [heroCar?.brand?.libelle, heroCar?.model].filter(Boolean).join(" ");
 
   return (
     <main>
-      {/* Hero plein écran */}
-      <section className="relative flex min-h-screen items-end overflow-hidden bg-deep text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_75%_20%,#1f4695_0%,#142f66_45%,#0b1a3d_100%)]" />
-        <svg className="absolute bottom-[8%] right-[-6%] w-[78%] max-w-[1100px] text-white/[0.07]" viewBox="0 0 120 48"
-          fill="none" stroke="currentColor" strokeWidth="0.5" aria-hidden="true">
-          <path d="M6 34h108M10 34l5-14 14-6h44l16 10 18 4v6" /><circle cx="32" cy="36" r="6" /><circle cx="90" cy="36" r="6" />
-        </svg>
-        <div className="relative mx-auto w-full max-w-[1400px] px-6 pb-24 lg:px-10 lg:pb-32">
-          <p className="mb-6 text-[12px] font-semibold uppercase tracking-[0.34em] text-gold">Ride Korea</p>
-          <h1 className="max-w-4xl text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl lg:text-8xl">
-            La voiture qui<br />vous ressemble.
-          </h1>
-          <p className="mt-8 max-w-xl text-lg font-light text-white/75">
-            Une sélection de véhicules soigneusement choisis, à découvrir et à réserver en ligne.
-          </p>
-          <div className="mt-12 flex flex-wrap gap-4">
-            <Link to="/voitures" className="bg-white px-8 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-navy transition-colors hover:bg-gold hover:text-white">
-              Découvrir nos voitures
-            </Link>
+      {/* Bannière */}
+      <section className="relative flex min-h-[min(100svh,920px)] items-end overflow-hidden bg-deep text-white">
+        {heroCar ? (
+          <img
+            src={covers[heroCar.id]}
+            alt=""
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
+          />
+        ) : (
+          <>
+            <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_75%_20%,#1f4695_0%,#142f66_45%,#0b1a3d_100%)]" />
+            <svg className="absolute bottom-[8%] right-[-6%] w-[78%] max-w-[1100px] text-white/[0.07]" viewBox="0 0 120 48"
+              fill="none" stroke="currentColor" strokeWidth="0.5" aria-hidden="true">
+              <path d="M6 34h108M10 34l5-14 14-6h44l16 10 18 4v6" /><circle cx="32" cy="36" r="6" /><circle cx="90" cy="36" r="6" />
+            </svg>
+          </>
+        )}
+        {/* Voile bleu nuit : le texte reste lisible quelle que soit la photo. */}
+        <div className="absolute inset-0 max-lg:bg-[linear-gradient(to_top,rgb(11_26_61/0.96)_0%,rgb(11_26_61/0.82)_48%,transparent_82%)] lg:bg-[linear-gradient(to_top,rgb(11_26_61/0.94)_0%,rgb(11_26_61/0.5)_40%,transparent_74%),linear-gradient(to_right,rgb(11_26_61/0.7)_0%,transparent_58%)]" />
+        <div className="fo-wrap relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-14 pt-40 lg:pb-20">
+          <div>
+            <h1 className="max-w-3xl text-[clamp(40px,6.4vw,84px)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
+              La voiture qui vous ressemble.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90">
+              Une sélection de véhicules soigneusement choisis, à découvrir et à réserver en ligne.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/voitures" className="fo-btn fo-btn--light">Découvrir nos voitures</Link>
+              <Link to="/reservation" className="fo-btn fo-btn--ghost">Réserver un véhicule</Link>
+            </div>
           </div>
+          {heroCar && heroName && (
+            <Link to={`/voitures/${encodeURIComponent(heroCar.id)}`} className="group border-l-2 border-gold pl-4">
+              <span className="block text-lg font-semibold">{heroName}</span>
+              <span className="text-[15px] text-white/85 group-hover:underline group-hover:underline-offset-4">Voir ce véhicule</span>
+            </Link>
+          )}
         </div>
-        <span className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-white/50 lg:block">Défiler</span>
       </section>
 
-      {/* Sélection */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.28em] text-gold">Sélection</p>
-            <h2 className="text-4xl font-light tracking-tight text-navy lg:text-5xl">À la une</h2>
+      {/* Véhicules disponibles */}
+      <section className="parking">
+        <div className="fo-wrap">
+          <div className="pk-head">
+            <h2 className="pk-title">Nos véhicules à la une</h2>
+            <Link to="/voitures" className="pk-btn pk-btn--line">Voir toutes les voitures</Link>
           </div>
-          <Link to="/voitures" className="text-[12px] font-semibold uppercase tracking-[0.18em] text-brand hover:text-navy">
-            Toutes les voitures →
-          </Link>
+          <div className="pk-aisle" aria-hidden="true" />
+          {loading && <p role="status" className="pk-gap">Chargement des voitures…</p>}
+          {error && <p role="alert" className="fo-error pk-gap">{error}</p>}
+          {!loading && !error && featured.length === 0 && <p className="pk-gap">Aucune voiture n’est disponible pour le moment.</p>}
+          {featured.length > 0 && (
+            <div className="pk-lot">
+              {featured.map((voiture) => <VoitureCard key={voiture.id} voiture={voiture} photo={covers[voiture.id]} />)}
+            </div>
+          )}
         </div>
-        {loading && <p role="status" className="text-muted">Chargement des voitures…</p>}
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        {!loading && !error && featured.length === 0 && <p className="text-muted">Aucune voiture n’est disponible pour le moment.</p>}
-        {featured.length > 0 && (
-          <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {featured.map((voiture) => <VoitureCard key={voiture.id} voiture={voiture} />)}
+      </section>
+
+      {/* Arguments */}
+      <section className="border-y border-line bg-white">
+        <div className="fo-wrap grid gap-10 py-16 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-24">
+          <h2 className="fo-title">Acheter en confiance</h2>
+          <div className="divide-y divide-line">
+            {ARGUMENTS.map((item) => (
+              <div key={item.title} className="grid gap-2 py-6 first:pt-0 last:pb-0 sm:grid-cols-[1fr_1.6fr] sm:gap-8">
+                <h3 className="text-xl font-semibold tracking-tight text-navy">{item.title}</h3>
+                <p className="leading-relaxed text-muted">{item.text}</p>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
       </section>
 
       {/* Vidéos Facebook */}
       <VideoGallery limit={6} showMoreHref="/videos" />
 
-      {/* Arguments */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
-        <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.28em] text-gold">Pourquoi nous</p>
-        <h2 className="mb-16 max-w-2xl text-4xl font-light tracking-tight text-navy lg:text-5xl">Acheter en confiance.</h2>
-        <div className="grid gap-12 md:grid-cols-3">
-          {ARGUMENTS.map((item, index) => (
-            <div key={item.title} className="border-t border-navy pt-6">
-              <span className="text-sm font-semibold tracking-[0.2em] text-gold">0{index + 1}</span>
-              <h3 className="mt-4 text-xl font-medium text-navy">{item.title}</h3>
-              <p className="mt-3 leading-relaxed text-muted">{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Appel à l'action */}
-      <section className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-8 px-6 py-16 lg:px-10">
-          <h2 className="max-w-xl text-3xl font-light tracking-tight text-navy lg:text-4xl">Une question ? Notre équipe vous répond.</h2>
-          <div className="flex flex-wrap gap-4">
-            <Link to="/messages" className="bg-navy px-8 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand">Nous contacter</Link>
-            <Link to="/faq" className="border border-navy px-8 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-white">Voir la FAQ</Link>
+      <section className="bg-white">
+        <div className="fo-wrap flex flex-wrap items-center justify-between gap-8 py-14 lg:py-20">
+          <h2 className="fo-title max-w-xl">Une question ? Notre équipe vous répond.</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/messages" className="fo-btn">Nous contacter</Link>
+            <Link to="/faq" className="fo-btn fo-btn--outline">Voir la FAQ</Link>
           </div>
         </div>
       </section>
