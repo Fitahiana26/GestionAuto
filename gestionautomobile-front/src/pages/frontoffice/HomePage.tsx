@@ -5,6 +5,7 @@ import HeroCarousel from "../../components/HeroCarousel";
 import VideoGallery from "../../components/VideoGallery";
 import { useCoverPhotos } from "../../hooks/useCoverPhotos";
 import { useHeroSlides } from "../../hooks/useHeroSlides";
+import { DEFAULT_HERO_TEXT, DEFAULT_HERO_TITLE } from "../../utils/heroText";
 
 const ARGUMENTS = [
   { title: "Véhicules contrôlés", text: "Chaque voiture est vérifiée avant d’être proposée, avec son historique et son état en toute transparence." },
@@ -19,7 +20,6 @@ export default function HomePage() {
   const featured = voitures.slice(0, 6);
   // La bannière montre une vraie voiture du catalogue : la première qui a une photo.
   const heroCar = voitures.find((voiture) => covers[voiture.id]);
-  const heroName = [heroCar?.brand?.libelle, heroCar?.model].filter(Boolean).join(" ");
 
   return (
     <main>
@@ -49,22 +49,16 @@ export default function HomePage() {
         <div className="fo-wrap relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-14 pt-40 lg:pb-20">
           <div>
             <h1 className="max-w-3xl text-[clamp(40px,6.4vw,84px)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
-              La voiture qui vous ressemble.
+              {DEFAULT_HERO_TITLE}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90">
-              Une sélection de véhicules soigneusement choisis, à découvrir et à réserver en ligne.
+              {DEFAULT_HERO_TEXT}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/voitures" className="fo-btn fo-btn--light">Découvrir nos voitures</Link>
               <Link to="/reservation" className="fo-btn fo-btn--ghost">Réserver un véhicule</Link>
             </div>
           </div>
-          {heroCar && heroName && (
-            <Link to={`/voitures/${encodeURIComponent(heroCar.id)}`} className="group border-l-2 border-gold pl-4">
-              <span className="block text-lg font-semibold">{heroName}</span>
-              <span className="text-[15px] text-white/85 group-hover:underline group-hover:underline-offset-4">Voir ce véhicule</span>
-            </Link>
-          )}
         </div>
       </section>}
 

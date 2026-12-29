@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Car } from "../types/Car";
 import type { HeroSlide } from "../types/HeroSlide";
-import { carTitle } from "../utils/carDisplay";
+import { heroText } from "../utils/heroText";
 import "./HeroCarousel.css";
 
 const DELAY_MS = 6000;
@@ -24,6 +24,7 @@ export default function HeroCarousel({ slides, voitures }: Props) {
   const touchStart = useRef<number | null>(null);
   const count = slides.length;
   const slide = slides[index];
+  const { title, text } = heroText(slide);
   const car = voitures.find((item) => item.id === slide.carId);
 
   const go = (step: number) => setIndex((current) => (current + step + count) % count);
@@ -53,8 +54,8 @@ export default function HeroCarousel({ slides, voitures }: Props) {
 
       <div className="fo-wrap hc-body">
         <div key={slide.position} className="hc-text">
-          <h1>{slide.title || (car ? carTitle(car) : "La voiture qui vous ressemble.")}</h1>
-          {slide.subtitle && <p>{slide.subtitle}</p>}
+          <h1 className={title.length > 30 ? "is-long" : undefined}>{title}</h1>
+          {text && <p>{text}</p>}
           <div className="hc-buttons">
             <Link to={car ? `/voitures/${encodeURIComponent(car.id)}` : "/voitures"} className="fo-btn fo-btn--light">Découvrir</Link>
             <Link to={car ? `/reservation?carId=${encodeURIComponent(car.id)}` : "/reservation"} className="fo-btn fo-btn--ghost">Réserver</Link>

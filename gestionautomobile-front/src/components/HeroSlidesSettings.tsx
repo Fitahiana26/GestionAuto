@@ -6,6 +6,7 @@ import type { Car } from "../types/Car";
 import type { HeroSlide, HeroSlideForm } from "../types/HeroSlide";
 import { carTitle } from "../utils/carDisplay";
 import { getApiErrorMessage } from "../utils/errors";
+import { DEFAULT_HERO_TEXT, DEFAULT_HERO_TITLE } from "../utils/heroText";
 import { prepareHeroImage, type PreparedImage } from "../utils/heroImage";
 import "./HeroSlidesSettings.css";
 
@@ -112,16 +113,16 @@ function HeroSlideCard({ position, slide, cars, onChange }: CardProps) {
 
       <fieldset className="hero-fields" disabled={!canEdit || busy}>
         <div className="settings-field">
-          <label htmlFor={`${id}-title`}>Titre</label>
-          <input id={`${id}-title`} maxLength={120} value={form.title} placeholder="Ex : Hyundai Tucson" onChange={(event) => change("title", event.target.value)} />
+          <label htmlFor={`${id}-title`}>Grand titre</label>
+          <input id={`${id}-title`} maxLength={120} value={form.title} placeholder={DEFAULT_HERO_TITLE} onChange={(event) => change("title", event.target.value)} />
         </div>
         <div className="settings-field">
-          <label htmlFor={`${id}-subtitle`}>Sous-titre</label>
-          <input id={`${id}-subtitle`} maxLength={160} value={form.subtitle} placeholder="Ex : à partir de 54 000 000 Ar" onChange={(event) => change("subtitle", event.target.value)} />
+          <label htmlFor={`${id}-subtitle`}>Petit titre (explication)</label>
+          <input id={`${id}-subtitle`} maxLength={160} value={form.subtitle} placeholder={DEFAULT_HERO_TEXT} onChange={(event) => change("subtitle", event.target.value)} />
         </div>
         <div className="settings-field">
           <label htmlFor={`${id}-label`}>Nom de l’onglet</label>
-          <input id={`${id}-label`} maxLength={40} value={form.label} placeholder="Ex : Tucson" onChange={(event) => change("label", event.target.value)} />
+          <input id={`${id}-label`} maxLength={40} value={form.label} placeholder="Ex : Recharge" onChange={(event) => change("label", event.target.value)} />
         </div>
         <div className="settings-field">
           <label htmlFor={`${id}-car`}>Voiture ouverte par les boutons</label>
@@ -175,6 +176,7 @@ export default function HeroSlidesSettings() {
           <strong>2400 × 1000 pixels</strong>, horizontale, en JPG, PNG ou WebP. Placez la voiture au centre droit (entre 35 % et 85 % de la largeur) :
           le texte s’affiche à gauche. Les images lourdes sont allégées automatiquement.
         </p>
+        <p>Si vous laissez le grand titre et le petit titre vides, l’accueil affiche « {DEFAULT_HERO_TITLE} » et « {DEFAULT_HERO_TEXT} ».</p>
       </div>
       {POSITIONS.map((position) => (
         <HeroSlideCard key={position} position={position} cars={cars}

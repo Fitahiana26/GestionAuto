@@ -15,8 +15,10 @@
 .hc-body { position: relative; padding-top: 96px; }
 .hc-text { animation: hc-in .6s ease; }
 @keyframes hc-in { from { opacity: 0; transform: translateY(12px); } }
-.fo .hc-text h1 { max-width: 9.5em; font-size: clamp(32px, 4vw, 66px); font-weight: 750; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
-.fo .hc-text p { max-width: 34em; margin-top: 14px; font-size: clamp(17px, 1.4vw, 23px); font-weight: 600; }
+.fo .hc-text h1 { max-width: 9.5em; font-size: clamp(36px, 4.8vw, 80px); font-weight: 750; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+/* Titre long : plus petit, pour ne pas monter sous le menu. */
+.fo .hc-text h1.is-long { max-width: 15em; font-size: clamp(28px, 2.9vw, 50px); }
+.fo .hc-text p { max-width: 22em; text-wrap: balance; margin-top: 14px; font-size: clamp(17px, 1.4vw, 23px); font-weight: 600; }
 .hc-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 
 .hc-nav { display: flex; align-items: flex-start; gap: 16px; max-width: 1100px; margin: clamp(28px, 4vw, 64px) auto 20px; }
