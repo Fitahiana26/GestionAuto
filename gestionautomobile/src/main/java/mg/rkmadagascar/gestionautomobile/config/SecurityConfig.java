@@ -41,7 +41,7 @@ public class SecurityConfig {
             AppModule.MESSAGES, List.of("/api/messages"),
             AppModule.DOCUMENTS, List.of("/api/documents", "/api/invoices", "/api/contracts"),
             AppModule.CONTENU_SITE, List.of("/api/faqs", "/api/medias", "/api/contacts"),
-            AppModule.PARAMETRES, List.of("/api/entreprise", "/api/brands", "/api/categories", "/api/fuel-types",
+            AppModule.PARAMETRES, List.of("/api/entreprise", "/api/hero-slides", "/api/brands", "/api/categories", "/api/fuel-types",
                     "/api/statuses", "/api/payment-categories", "/api/payment-status", "/api/expense-categories",
                     "/api/movement-types", "/api/mouvement-reservations"));
 
@@ -84,7 +84,8 @@ public class SecurityConfig {
                 "/api/faqs", "/api/faqs/**",
                 "/api/fuel-types", "/api/fuel-types/**",
                 "/api/car-medias", "/api/car-medias/**",
-                "/api/medias", "/api/medias/**").permitAll()
+                "/api/medias", "/api/medias/**",
+                "/api/hero-slides").permitAll()
 
         // 4. Messages : envoyés par les clients uniquement
         .requestMatchers(HttpMethod.POST, "/api/messages").hasRole("CLIENT")

@@ -1,0 +1,48 @@
+/* Carrousel de l'accueil. L'image a le format 12:5 (2400 × 1000) : elle est affichée presque entière. */
+.hc {
+  position: relative; display: flex; align-items: flex-end; overflow: hidden;
+  aspect-ratio: 12 / 5; width: 100%; min-height: 580px; max-height: 100svh;
+  background: var(--color-deep); color: #fff;
+}
+.hc-images { position: absolute; inset: 0; }
+.fo .hc-images img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity .8s ease; }
+.fo .hc-images img.is-active { opacity: 1; }
+/* Voile à gauche et en bas : le texte reste lisible quelle que soit l'image. */
+.hc-images::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgb(11 26 61 / .6), transparent 22%), linear-gradient(to top, rgb(11 26 61 / .78), transparent 46%), linear-gradient(to right, rgb(11 26 61 / .66), transparent 56%);
+}
+.hc-body { position: relative; padding-top: 96px; }
+.hc-text { animation: hc-in .6s ease; }
+@keyframes hc-in { from { opacity: 0; transform: translateY(12px); } }
+.fo .hc-text h1 { max-width: 9.5em; font-size: clamp(32px, 4vw, 66px); font-weight: 750; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.fo .hc-text p { max-width: 34em; margin-top: 14px; font-size: clamp(17px, 1.4vw, 23px); font-weight: 600; }
+.hc-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+
+.hc-nav { display: flex; align-items: flex-start; gap: 16px; max-width: 1100px; margin: clamp(28px, 4vw, 64px) auto 20px; }
+.hc-tabs { display: flex; flex: 1; gap: 12px; min-width: 0; }
+.fo .hc-tabs button { flex: 1; min-width: 0; min-height: 44px; padding-top: 12px; color: rgb(255 255 255 / .8); font-size: 16px; text-align: left; text-transform: uppercase; box-shadow: inset 0 2px 0 rgb(255 255 255 / .6); transition: color .2s, box-shadow .2s; }
+.hc-tabs span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo .hc-tabs button:hover { color: #fff; }
+.fo .hc-tabs button[aria-current="true"] { color: #fff; font-weight: 600; box-shadow: inset 0 5px 0 #fff; }
+.fo .hc-pause { display: grid; flex: none; width: 44px; height: 44px; place-items: center; }
+.hc-pause svg { width: 20px; }
+
+.fo .hc-arrow { position: absolute; top: 50%; display: grid; width: 46px; height: 90px; place-items: center; background: rgb(20 22 28 / .72); color: #fff; transform: translateY(-50%); transition: background-color .2s; }
+.fo .hc-arrow:hover { background: var(--color-brand); }
+.hc-arrow--prev { left: 0; }
+.hc-arrow--next { right: 0; }
+.fo .hc :focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+@media (min-width: 768px) and (max-width: 1500px) { .hc-body { padding-inline: 76px; } }
+
+/* Mobile : l'image au-dessus, le texte dessous, pour ne pas cacher la voiture. */
+@media (max-width: 767px) {
+  .hc { display: block; aspect-ratio: auto; min-height: 0; max-height: none; }
+  .hc-images { position: relative; inset: auto; height: clamp(260px, 72vw, 460px); }
+  .hc-images::after { background: linear-gradient(to bottom, rgb(11 26 61 / .6), transparent 34%), linear-gradient(to top, var(--color-deep), transparent 24%); }
+  .hc-body { padding-top: 8px; }
+  .hc-text { min-height: 200px; }
+  .hc-nav { margin-top: 24px; }
+  .hc-tabs span { display: none; }
+  .fo .hc-arrow { top: clamp(170px, 46vw, 270px); height: 60px; width: 44px; }
+}

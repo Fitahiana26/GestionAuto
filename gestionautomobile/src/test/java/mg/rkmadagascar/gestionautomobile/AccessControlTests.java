@@ -23,13 +23,16 @@ import java.util.stream.Collectors;
 import mg.rkmadagascar.gestionautomobile.config.SuperAdminInitializer;
 import mg.rkmadagascar.gestionautomobile.entity.*;
 import mg.rkmadagascar.gestionautomobile.repository.*;
+import mg.rkmadagascar.gestionautomobile.service.CarMediaStorageService;
 import mg.rkmadagascar.gestionautomobile.service.JwtService;
 import mg.rkmadagascar.gestionautomobile.service.PermissionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -63,6 +66,7 @@ class AccessControlTests {
     @Autowired private PermissionService permissionService;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtService jwtService;
+    @Autowired private CarMediaStorageService homeImageStorage;
 
     private MockMvc mockMvc;
     private User superAdmin;
@@ -263,6 +267,45 @@ class AccessControlTests {
     }
 
     @Test
+    void homeImagesArePublicButOnlySettingsRightsCanChangeThem() throws Exception {
+        String url = "/api/hero-slides/2";
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0, 0, 0, 0, 0, 0, 0, 0};
+        MockMultipartFile image = new MockMultipartFile("image", "accueil.png", "image/png", png);
+        User editor = user("accueil@example.test", "ADMIN", "PARAMETRES_MODIFIER");
+        User reader = user("lecteur@example.test", "ADMIN", "PARAMETRES_CONSULTER");
+
+        mockMvc.perform(get("/api/hero-slides")).andExpect(status().isOk());
+        mockMvc.perform(multipart(HttpMethod.PUT, url).file(image)).andExpect(status().isUnauthorized());
+        call(reader, multipart(HttpMethod.PUT, url).file(image)).andExpect(status().isForbidden());
+        call(editor, multipart(HttpMethod.PUT, url).param("title", "Sans image")).andExpect(status().isBadRequest());
+        call(editor, multipart(HttpMethod.PUT, "/api/hero-slides/6").file(image)).andExpect(status().isBadRequest());
+        call(editor, multipart(HttpMethod.PUT, url).file(image).param("title", "x".repeat(121)))
+                .andExpect(status().isBadRequest());
+        call(editor, multipart(HttpMethod.PUT, url)
+                .file(new MockMultipartFile("image", "faux.png", "image/png", "<script>alert(1)</script>".getBytes())))
+                .andExpect(status().isBadRequest());
+
+        String first = imageUrl(call(editor, multipart(HttpMethod.PUT, url).file(image).param("title", " Tucson ")));
+        String second = null;
+        try {
+            mockMvc.perform(get(first)).andExpect(status().isOk()).andExpect(content().bytes(png));
+            // Changer le texte garde l'image ; changer l'image supprime l'ancien fichier
+            assertEquals(first, imageUrl(call(editor, multipart(HttpMethod.PUT, url).param("title", "Prado"))));
+            second = imageUrl(call(editor, multipart(HttpMethod.PUT, url).file(image).param("title", "Prado")));
+            mockMvc.perform(get(first)).andExpect(status().isNotFound());
+            mockMvc.perform(get("/api/hero-slides")).andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].title").value("Prado"));
+
+            call(editor, delete(url)).andExpect(status().isForbidden());
+            call(superAdmin, delete(url)).andExpect(status().isNoContent());
+            mockMvc.perform(get(second)).andExpect(status().isNotFound());
+        } finally {
+            homeImageStorage.deleteByUrl(first);
+            homeImageStorage.deleteByUrl(second);
+        }
+    }
+
+    @Test
     void activitiesRecordChangesRefusalsAndLoginsWithoutPasswords() throws Exception {
         User user = user("trace@example.test", "COMPTABLE");
         login("trace@example.test", PASSWORD, 200);
@@ -303,6 +346,11 @@ class AccessControlTests {
     }
 
     // ---------- Outils ----------
+
+    private static String imageUrl(org.springframework.test.web.servlet.ResultActions result) throws Exception {
+        return JsonPath.read(result.andExpect(status().isOk()).andReturn().getResponse().getContentAsString(),
+                "$.imageUrl");
+    }
 
     private SuperAdminInitializer initializer(String email, String password) {
         return new SuperAdminInitializer(

@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useVoitures } from "../../hooks/useVoitures";
 import VoitureCard from "../../components/VoitureCard";
+import HeroCarousel from "../../components/HeroCarousel";
 import VideoGallery from "../../components/VideoGallery";
 import { useCoverPhotos } from "../../hooks/useCoverPhotos";
+import { useHeroSlides } from "../../hooks/useHeroSlides";
 
 const ARGUMENTS = [
   { title: "Véhicules contrôlés", text: "Chaque voiture est vérifiée avant d’être proposée, avec son historique et son état en toute transparence." },
@@ -13,6 +15,7 @@ const ARGUMENTS = [
 export default function HomePage() {
   const { voitures, loading, error } = useVoitures();
   const covers = useCoverPhotos();
+  const slides = useHeroSlides();
   const featured = voitures.slice(0, 6);
   // La bannière montre une vraie voiture du catalogue : la première qui a une photo.
   const heroCar = voitures.find((voiture) => covers[voiture.id]);
@@ -20,8 +23,10 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* Bannière */}
-      <section className="relative flex min-h-[min(100svh,920px)] items-end overflow-hidden bg-deep text-white">
+      {/* Bannière : les images choisies dans Paramètres, sinon une voiture du catalogue. */}
+      {slides === null && <div className="min-h-[580px] bg-deep" />}
+      {slides && slides.length > 0 && <HeroCarousel slides={slides} voitures={voitures} />}
+      {slides?.length === 0 && <section className="relative flex min-h-[min(100svh,920px)] items-end overflow-hidden bg-deep text-white">
         {heroCar ? (
           <img
             src={covers[heroCar.id]}
@@ -61,7 +66,7 @@ export default function HomePage() {
             </Link>
           )}
         </div>
-      </section>
+      </section>}
 
       {/* Véhicules disponibles */}
       <section className="parking">

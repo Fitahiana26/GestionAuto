@@ -10,6 +10,7 @@ import type {
     SettingsEndpoint,
     SettingsRecord,
 } from "../../types/Settings";
+import HeroSlidesSettings from "../../components/HeroSlidesSettings";
 import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./SettingsPage.css";
@@ -106,6 +107,7 @@ const TABS: TabConfig[] = [
 
 export default function SettingsPage() {
     const [activeTab, setActiveTab] = useState(0);
+    const [showHero, setShowHero] = useState(false);
     const [items, setItems] = useState<SettingsRecord[]>([]);
     const [search, setSearch] = useState("");
     const [formValues, setFormValues] = useState<Record<string, string>>({});
@@ -247,6 +249,7 @@ export default function SettingsPage() {
     }
 
     function changeTab(index: number) {
+        setShowHero(false);
         if (index === activeTab) return;
 
         setActiveTab(index);
@@ -263,13 +266,13 @@ export default function SettingsPage() {
             <div className="settings-header">
                 <div>
                     <h1>Paramètres</h1>
-                    <p>Gérez les données de référence de votre application.</p>
+                    <p>Gérez les données de référence et les images d’accueil.</p>
                 </div>
 
-                <div className="settings-total">
+                {!showHero && <div className="settings-total">
                     <span>{items.length}</span>
                     <small>Éléments</small>
-                </div>
+                </div>}
             </div>
 
             {role === "SUPER_ADMIN" && user && (
@@ -285,11 +288,14 @@ export default function SettingsPage() {
             )}
 
             <div className="settings-tabs">
+                <button type="button" className={`settings-tab ${showHero ? "active" : ""}`} onClick={() => setShowHero(true)}>
+                    Images d’accueil
+                </button>
                 {TABS.map((tab, index) => (
                     <button
                         key={tab.endpoint}
                         type="button"
-                        className={`settings-tab ${activeTab === index ? "active" : ""}`}
+                        className={`settings-tab ${!showHero && activeTab === index ? "active" : ""}`}
                         onClick={() => changeTab(index)}
                     >
                         {tab.label}
@@ -297,10 +303,11 @@ export default function SettingsPage() {
                 ))}
             </div>
 
-            {error && <div className="settings-alert settings-alert--error">{error}</div>}
-            {success && <div className="settings-alert settings-alert--success">{success}</div>}
+            {showHero && <HeroSlidesSettings />}
+            {!showHero && error && <div className="settings-alert settings-alert--error">{error}</div>}
+            {!showHero && success && <div className="settings-alert settings-alert--success">{success}</div>}
 
-            <div className="settings-layout">
+            {!showHero && <div className="settings-layout">
                 {(editingId || canCreate) && <section className="settings-form-card">
                     <div className="settings-card-heading">
                         <h2>{editingId ? "Modifier un élément" : "Ajouter un élément"}</h2>
@@ -410,7 +417,7 @@ export default function SettingsPage() {
                         </div>
                     )}
                 </section>
-            </div>
+            </div>}
         </div>
     );
 }
