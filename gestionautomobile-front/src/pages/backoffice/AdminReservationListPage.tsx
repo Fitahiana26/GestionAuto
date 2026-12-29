@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { cancelReservation, expireReservation, getPendingReservations } from "../../services/reservationService";
 import type { Reservation } from "../../types/Reservation";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationListPage.css";
 
@@ -28,6 +30,10 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export default function AdminReservationListPage() {
+  const { can } = useAuth();
+  const canEdit = can("RESERVATIONS_MODIFIER");
+  // Confirmer crée la vente et enregistre l'acompte.
+  const canConfirm = can("VENTES_CREER") && can("PAIEMENTS_CREER");
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -105,11 +111,11 @@ export default function AdminReservationListPage() {
           <p>Liste des réservations actuellement en attente de confirmation.</p>
         </div>
         <div className="admin-reservations-actions">
-          <Link to="/admin/reservations/nouvelle">Créer une réservation</Link>
+          {can("RESERVATIONS_CREER") && <Link to="/admin/reservations/nouvelle">Créer une réservation</Link>}
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          <DashboardLink />
         </div>
       </header>
 
@@ -168,45 +174,45 @@ export default function AdminReservationListPage() {
                   <p className="admin-reservation-expired-note">
                     La date d’expiration est dépassée : cette réservation ne peut plus être confirmée.
                   </p>
-                  <button
+                  {canEdit && <button
                     type="button"
                     className="admin-reservation-expire"
                     onClick={() => void handleExpire(reservation)}
                     disabled={expiringId !== null}
                   >
                     {expiringId === reservation.id ? "Expiration…" : "Expirer la réservation"}
-                  </button>
+                  </button>}
                 </>
               ) : isSoldCar(reservation) ? (
                 <>
                   <p className="admin-reservation-expired-note">
                     Cette voiture est déjà vendue : la réservation ne peut plus être confirmée.
                   </p>
-                  <button
+                  {canEdit && <button
                     type="button"
                     className="admin-reservation-expire"
                     onClick={() => void handleCancel(reservation)}
                     disabled={expiringId !== null}
                   >
                     {expiringId === reservation.id ? "Annulation…" : "Annuler la réservation"}
-                  </button>
+                  </button>}
                 </>
               ) : (
                 <>
-                  <Link
+                  {canConfirm && <Link
                     className="admin-reservation-confirm"
                     to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(reservation.id)}`}
                   >
                     Confirmer la réservation et créer la vente
-                  </Link>
-                  <button
+                  </Link>}
+                  {canEdit && <button
                     type="button"
                     className="admin-reservation-expire"
                     onClick={() => void handleCancel(reservation)}
                     disabled={expiringId !== null}
                   >
                     {expiringId === reservation.id ? "Annulation…" : "Annuler la réservation"}
-                  </button>
+                  </button>}
                 </>
               )}
             </article>

@@ -20,8 +20,14 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+        // Seules les photos de voitures sont publiques. Les justificatifs de paiement passent par
+        // GET /api/payments/{id}/justificatif, qui vérifie les droits.
         // toUri() ajoute le "/" final et gère correctement les chemins Windows.
-        registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(root.toUri().toString());
+        registry.addResourceHandler("/uploads/cars/**")
+                .addResourceLocations(withTrailingSlash(root.resolve("cars").toUri().toString()));
+    }
+
+    private static String withTrailingSlash(String location) {
+        return location.endsWith("/") ? location : location + "/";
     }
 }

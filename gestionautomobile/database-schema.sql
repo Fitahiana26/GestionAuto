@@ -89,10 +89,33 @@ CREATE TABLE users (
     picture     VARCHAR(100),
     cin         VARCHAR(50),
     address     VARCHAR(255),
+    actif       BOOLEAN NOT NULL DEFAULT TRUE,
     id_role     VARCHAR(50) NOT NULL REFERENCES role(id)
 );
 
 CREATE SEQUENCE user_id_seq START WITH 1;
+
+CREATE TABLE user_permission (
+    id_user VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+    module  VARCHAR(50) NOT NULL,   -- VEHICULES, VENTES... (AppModule.java)
+    action  VARCHAR(20) NOT NULL,   -- CONSULTER, CREER, MODIFIER, SUPPRIMER
+    PRIMARY KEY (id_user, module, action)
+);
+
+-- Pas de clé étrangère vers users : la trace doit survivre à la suppression du compte.
+CREATE TABLE activity_log (
+    id          VARCHAR(50) PRIMARY KEY,
+    date_action TIMESTAMP NOT NULL,
+    id_user     VARCHAR(50),
+    user_email  VARCHAR(50),
+    user_role   VARCHAR(50),
+    module      VARCHAR(50),
+    action      VARCHAR(20),
+    detail      VARCHAR(255),
+    statut      INTEGER
+);
+CREATE INDEX ix_activity_log_date ON activity_log (date_action DESC);
+CREATE INDEX ix_activity_log_user ON activity_log (id_user, date_action DESC);
 
 CREATE TABLE car (
     id                  VARCHAR(50) PRIMARY KEY,
@@ -130,6 +153,7 @@ CREATE TABLE payment (
     montant             NUMERIC(15, 2),
     date_payement       TIMESTAMP,
     reference_payemnt   VARCHAR(50),
+    justificatif_url    VARCHAR(255),
     id_sale             VARCHAR(50) NOT NULL REFERENCES sale(id),
     id_payment_status   VARCHAR(50) NOT NULL REFERENCES payment_status(id),
     id_payment_category VARCHAR(50) NOT NULL REFERENCES payment_category(id)
@@ -176,6 +200,8 @@ CREATE TABLE expence (
     expence_date        DATE,
     description         VARCHAR(100),
     noticed             VARCHAR(50),
+    image_base64        TEXT,
+    image_type          VARCHAR(50),
     id_car              VARCHAR(50) REFERENCES car(id),
     id_expense_category VARCHAR(50) NOT NULL REFERENCES expense_category(id)
 );

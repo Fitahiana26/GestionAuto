@@ -32,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -65,6 +66,15 @@ public class PaymentService {
     public Payment findById(String id) {
         return repository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment introuvable : " + id));
+    }
+
+    @Transactional(readOnly = true)
+    public Path findJustificatif(String id) {
+        Path file = fileStorage.find(findById(id).getJustificatifUrl());
+        if (file == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Justificatif introuvable");
+        }
+        return file;
     }
 
     @Transactional

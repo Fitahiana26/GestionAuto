@@ -22,8 +22,6 @@ const DEFAULT_RULE: PaymentRule = {
 
 export const getPaymentRule = (categoryId: string): PaymentRule => RULES[categoryId] ?? DEFAULT_RULE;
 
-// Adresse du backend, sans "/api" (les fichiers sont servis sur /uploads/...)
-const API_ORIGIN: string = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
-
-export const getJustificatifUrl = (path: string): string =>
-    path.startsWith("http") ? path : `${API_ORIGIN}${path}`;
+// Passe par l'API (même origine, cookie de session) : le serveur vérifie le droit de voir les paiements.
+export const getJustificatifUrl = (paymentId: string): string =>
+    `/api/payments/${encodeURIComponent(paymentId)}/justificatif`;

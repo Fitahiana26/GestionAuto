@@ -12,9 +12,12 @@ import mg.rkmadagascar.gestionautomobile.dto.AuthResponse;
 import mg.rkmadagascar.gestionautomobile.dto.LoginRequest;
 import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
 import mg.rkmadagascar.gestionautomobile.entity.User;
+import mg.rkmadagascar.gestionautomobile.service.ActivityLogService;
 import mg.rkmadagascar.gestionautomobile.service.AuthCookies;
 import mg.rkmadagascar.gestionautomobile.service.AuthService;
 import mg.rkmadagascar.gestionautomobile.service.JwtService;
+import mg.rkmadagascar.gestionautomobile.service.PermissionService;
+import mg.rkmadagascar.gestionautomobile.service.RoleNames;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +34,8 @@ public class AuthController {
     private final AuthService service;
     private final JwtService jwtService;
     private final AuthCookies authCookies;
+    private final PermissionService permissionService;
+    private final ActivityLogService activityLogService;
 
     @Operation(summary = "Inscrire un client",
             description = "Crée un compte avec le rôle CLIENT et retourne directement un token JWT, aussi posé dans un cookie HttpOnly. Nom, email et mot de passe sont obligatoires (règles de complexité du mot de passe appliquées).")
@@ -57,7 +62,10 @@ public class AuthController {
     })
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest req, HttpServletRequest request) {
-        return withSessionCookie(HttpStatus.OK, service.login(req, request.getRemoteAddr()));
+        User user = service.login(req, request.getRemoteAddr());
+        activityLogService.record(user.getId(), user.getEmail(), RoleNames.of(user.getRole()),
+                null, "CONNEXION", "Connexion", HttpStatus.OK.value());
+        return withSessionCookie(HttpStatus.OK, user);
     }
 
     @Operation(summary = "Se déconnecter",
@@ -95,13 +103,6 @@ public class AuthController {
     @GetMapping("/me")
     public AuthResponse.AuthUser getCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
         User user = service.getCurrentUser(userDetails.getUsername());
-        return new AuthResponse.AuthUser(
-                user.getId(),
-                user.getName(),
-                user.getFirstName(),
-                user.getEmail(),
-                user.getContact(),
-                user.getAddress(),
-                new AuthResponse.RoleInfo(user.getRole().getId(), user.getRole().getLibelle()));
+        return permissionService.toAuthUser(user);
     }
 }

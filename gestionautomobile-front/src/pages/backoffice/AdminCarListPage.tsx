@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import type { Car, CarMedia } from "../../types/Car";
 import { getAdminCars } from "../../services/adminCarService";
 import { getApiErrorMessage } from "../../utils/errors";
+import { useAuth } from "../../hooks/useAuth";
 import CarPhotoManager from "../../components/CarPhotoManager";
 import "./AdminCarListPage.css";
 
@@ -58,6 +60,8 @@ async function loadPhotosByCar(): Promise<Record<string, PhotoItem[]>> {
 }
 
 export default function AdminCarListPage() {
+  const { can } = useAuth();
+  const canManagePhotos = can("VEHICULES_CREER") || can("VEHICULES_MODIFIER") || can("VEHICULES_SUPPRIMER");
   const [cars, setCars] = useState<Car[]>([]);
   const [photosByCar, setPhotosByCar] = useState<Record<string, PhotoItem[]>>({});
   const [managingId, setManagingId] = useState<string | null>(null);
@@ -138,8 +142,8 @@ export default function AdminCarListPage() {
         <p className="admin-cars-eyebrow">Administration</p>
         <h1>Liste des voitures</h1>
         <p>Consultez les voitures enregistrées et ouvrez leur fiche détaillée.</p>
-        <Link to="/admin/voitures/nouvelle">Ajouter une voiture</Link>{" · "}
-        <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+        {can("VEHICULES_CREER") && <><Link to="/admin/voitures/nouvelle">Ajouter une voiture</Link>{" · "}</>}
+        <DashboardLink />
       </header>
 
       {loading && <p role="status">Chargement des voitures…</p>}
@@ -209,10 +213,14 @@ export default function AdminCarListPage() {
 
                 <div className="admin-car-actions">
                   <Link to={`/admin/voitures/${encodeURIComponent(car.id)}`}>Voir la fiche détaillée</Link>
-                  {" · "}
-                  <button type="button" onClick={() => setManagingId(managing ? null : car.id)}>
-                    {managing ? "Fermer les photos" : `Gérer les photos (${photos.length})`}
-                  </button>
+                  {canManagePhotos && (
+                    <>
+                      {" · "}
+                      <button type="button" onClick={() => setManagingId(managing ? null : car.id)}>
+                        {managing ? "Fermer les photos" : `Gérer les photos (${photos.length})`}
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 {managing && (

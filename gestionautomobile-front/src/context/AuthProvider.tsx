@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { AuthUser, LoginData, RegisterData } from "../types/Auth";
 import { fetchCurrentUser, loginUser, logoutUser, registerUser } from "../services/authService";
-import { onUnauthorized } from "../services/apiClient";
+import type { Permission } from "../types/Permission";
+import { isStaffUser, roleOf } from "../utils/permissions";
+import { onForbidden, onUnauthorized } from "../services/apiClient";
 import { AuthContext } from "./authContext";
 import type { AuthContextValue } from "./authContext";
 
@@ -28,8 +30,25 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return onUnauthorized(() => setUser(null));
   }, []);
 
+  const refresh = useCallback(async () => {
+    const current = await fetchCurrentUser();
+    if (current) setUser(current);
+  }, []);
+
+  // Action refusée : les permissions ont peut-être été modifiées, le menu doit suivre.
+  useEffect(() => {
+    return onForbidden(() => void refresh());
+  }, [refresh]);
+
+  const can = useCallback(
+    (permission: Permission) => user?.permissions?.includes(permission) ?? false,
+    [user],
+  );
+
   const login = useCallback(async (data: LoginData) => {
-    setUser(await loginUser(data));
+    const loggedIn = await loginUser(data);
+    setUser(loggedIn);
+    return loggedIn;
   }, []);
 
   const register = useCallback(async (data: RegisterData) => {
@@ -49,12 +68,15 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
-      role: user?.role?.libelle?.trim().toUpperCase() ?? null,
+      role: roleOf(user),
+      isStaff: isStaffUser(user),
+      can,
+      refresh,
       login,
       register,
       logout,
     }),
-    [user, loading, login, register, logout],
+    [user, loading, can, refresh, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

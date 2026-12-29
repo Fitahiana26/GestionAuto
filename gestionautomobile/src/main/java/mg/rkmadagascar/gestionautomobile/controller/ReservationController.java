@@ -11,6 +11,7 @@ import mg.rkmadagascar.gestionautomobile.dto.AdminReservationRequest;
 import mg.rkmadagascar.gestionautomobile.dto.ReservationCreatedResponse;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
 import mg.rkmadagascar.gestionautomobile.service.ReservationService;
+import mg.rkmadagascar.gestionautomobile.service.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +40,7 @@ public class ReservationController {
     })
     @GetMapping
     public List<Reservation> getAll(@Parameter(hidden = true) Authentication authentication) {
-        return service.findAllForUser(authentication.getName(), isAdministrator(authentication));
+        return service.findAllForUser(authentication.getName(), canSeeAll(authentication));
     }
 
     @Operation(summary = "Consulter une réservation",
@@ -52,7 +53,7 @@ public class ReservationController {
     })
     @GetMapping("/{id}")
     public Reservation getById(@Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @Parameter(hidden = true) Authentication authentication) {
-        return service.findByIdForUser(id, authentication.getName(), isAdministrator(authentication));
+        return service.findByIdForUser(id, authentication.getName(), canSeeAll(authentication));
     }
 
     @Operation(summary = "Réserver un véhicule",
@@ -92,7 +93,7 @@ public class ReservationController {
             @ApiResponse(responseCode = "403", description = "Rôle ADMIN requis", content = @Content)
     })
     @PostMapping("/admin")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('RESERVATIONS_CREER')")
     public ResponseEntity<ReservationCreatedResponse> createForClient(
             @Valid @RequestBody AdminReservationRequest request) {
         Reservation reservation = service.createForClient(request.carId(), request.clientId());
@@ -132,9 +133,8 @@ public class ReservationController {
         return ResponseEntity.noContent().build();
     }
 
-    private boolean isAdministrator(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+    private boolean canSeeAll(Authentication authentication) {
+        return SecurityUtils.hasAuthority(authentication, "RESERVATIONS_CONSULTER");
     }
 
     @Operation(summary = "Lister les réservations non confirmées",
@@ -145,7 +145,7 @@ public class ReservationController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @GetMapping("/non-confirmees")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('RESERVATIONS_CONSULTER')")
 public ResponseEntity<List<Reservation>> getReservationsNonConfirmees() {
     return ResponseEntity.ok(
         service.getReservationsNonConfirmees()
@@ -161,7 +161,7 @@ public ResponseEntity<List<Reservation>> getReservationsNonConfirmees() {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
 @PutMapping("/{id}/confirmer")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('RESERVATIONS_MODIFIER')")
 public ResponseEntity<Reservation> confirmerReservation(
         @Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
 
@@ -178,7 +178,7 @@ public ResponseEntity<Reservation> confirmerReservation(
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
 @GetMapping("/confirmees")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('RESERVATIONS_CONSULTER')")
 public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
     return ResponseEntity.ok(
         service.getReservationsConfirmees()
@@ -194,7 +194,7 @@ public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
 @PutMapping("/{id}/annuler")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('RESERVATIONS_MODIFIER')")
 public ResponseEntity<Reservation> annulerReservation(
         @Parameter(description = "Identifiant de la réservation", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
 
@@ -214,7 +214,7 @@ public ResponseEntity<Reservation> annulerReservation(
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PutMapping("/{id}/expirer")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('RESERVATIONS_MODIFIER')")
     public ResponseEntity<Reservation> expirerReservation(
             @Parameter(description = "Identifiant de la réservation", example = "RES006") @PathVariable String id) {
         return ResponseEntity.ok(service.expirerReservation(id));

@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { getEntreprise, saveEntreprise } from "../../services/entrepriseService";
 import type { Entreprise } from "../../types/Entreprise";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminSellerProfilePage.css";
 
@@ -23,6 +25,7 @@ const emptyProfile: EntrepriseFormValues = {
 };
 
 export default function AdminSellerProfilePage() {
+  const { can } = useAuth();
   const [profile, setProfile] = useState<EntrepriseFormValues>(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -134,8 +137,8 @@ export default function AdminSellerProfilePage() {
           <p>Le nom, le NIF, la STAT et l’adresse apparaîtront sur les contrats de vente.</p>
         </div>
         <div className="admin-seller-profile-actions">
-          <Link to="/admin/ventes-paiements">Retour aux ventes</Link>
-          <Link to="/admin/dashboard">Tableau de bord</Link>
+          {can("VENTES_CONSULTER") && <Link to="/admin/ventes-paiements">Retour aux ventes</Link>}
+          <DashboardLink label="Tableau de bord" />
         </div>
       </header>
 
@@ -195,9 +198,9 @@ export default function AdminSellerProfilePage() {
             </div>
           )}
 
-          <button type="submit" disabled={saving}>
+          {can("PARAMETRES_MODIFIER") && <button type="submit" disabled={saving}>
             {saving ? "Enregistrement…" : "Enregistrer"}
-          </button>
+          </button>}
         </form>
       )}
     </main>

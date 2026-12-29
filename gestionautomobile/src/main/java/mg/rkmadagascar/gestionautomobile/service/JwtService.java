@@ -19,6 +19,7 @@ public class JwtService {
 
     private final SecretKey signingKey;
     private final String issuer;
+    private final PermissionService permissionService;
 
     @Getter
     private final long expirationMillis;
@@ -26,7 +27,8 @@ public class JwtService {
     public JwtService(
             @Value("${app.jwt.secret}") String encodedSecret,
             @Value("${app.jwt.issuer}") String issuer,
-            @Value("${app.jwt.expiration-ms}") long expirationMillis) {
+            @Value("${app.jwt.expiration-ms}") long expirationMillis,
+            PermissionService permissionService) {
         if (encodedSecret == null || encodedSecret.isBlank()) {
             throw new IllegalStateException("JWT_SECRET doit contenir une clé Base64 d'au moins 32 octets");
         }
@@ -46,14 +48,19 @@ public class JwtService {
 
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
         this.issuer = issuer;
+        this.permissionService = permissionService;
         this.expirationMillis = expirationMillis;
     }
 
     public String generateToken(User user) {
+        return generateToken(user.getEmail());
+    }
+
+    public String generateToken(String email) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .issuer(issuer)
-                .subject(user.getEmail())
+                .subject(email)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(expirationMillis)))
                 .signWith(signingKey, Jwts.SIG.HS256)
@@ -76,14 +83,7 @@ public class JwtService {
                 generateToken(user),
                 "Bearer",
                 expirationMillis / 1000,
-                new AuthResponse.AuthUser(
-                        user.getId(),
-                        user.getName(),
-                        user.getFirstName(),
-                        user.getEmail(),
-                        user.getContact(),
-                        user.getAddress(),
-                        new AuthResponse.RoleInfo(user.getRole().getId(), user.getRole().getLibelle())));
+                permissionService.toAuthUser(user));
     }
 
     private Claims parseClaims(String token) {

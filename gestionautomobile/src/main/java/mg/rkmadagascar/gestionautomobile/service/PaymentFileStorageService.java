@@ -53,6 +53,15 @@ public class PaymentFileStorageService {
         return "/uploads/payments/" + filename;
     }
 
+    /** Fichier enregistré pour cette URL. Seul le nom est utilisé : impossible de sortir du dossier. */
+    public Path find(String url) {
+        if (url == null || !url.startsWith("/uploads/payments/")) {
+            return null;
+        }
+        Path file = ROOT.resolve(Paths.get(url).getFileName().toString());
+        return Files.isRegularFile(file) ? file : null;
+    }
+
     /** Supprime un fichier (utile si le paiement est annulé ou l'image remplacée) */
     public void delete(String url) {
         if (url == null || !url.startsWith("/uploads/payments/")) {

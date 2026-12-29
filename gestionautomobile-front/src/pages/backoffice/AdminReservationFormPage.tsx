@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import {
   createDirectClient,
   createReservationForClient,
@@ -10,6 +11,7 @@ import {
 import type { AdminReservationCreated, DirectClientData } from "../../services/adminCarService";
 import type { AuthUser } from "../../types/Auth";
 import type { Car } from "../../types/Car";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationFormPage.css";
 
@@ -49,6 +51,9 @@ type ClientMode = "existing" | "new";
 const EMPTY_CLIENT: DirectClientData = { name: "", firstName: "", contact: "", cin: "", address: "", email: "" };
 
 export default function AdminReservationFormPage() {
+  const { can } = useAuth();
+  const canCreateClient = can("UTILISATEURS_CREER");
+  const canRecordDeposit = can("RESERVATIONS_CONSULTER") && can("VENTES_CREER") && can("PAIEMENTS_CREER");
   const [cars, setCars] = useState<Car[]>([]);
   const [clients, setClients] = useState<AuthUser[]>([]);
   const [selectedCarId, setSelectedCarId] = useState("");
@@ -73,7 +78,7 @@ export default function AdminReservationFormPage() {
         if (active) {
           setCars(loadedCars.filter(isReservableCar));
           setClients(loadedClients);
-          if (loadedClients.length === 0) setClientMode("new");
+          if (loadedClients.length === 0 && canCreateClient) setClientMode("new");
         }
       } catch (requestError: unknown) {
         if (active) setLoadError(errorMessage(requestError, "Impossible de charger les voitures et les clients."));
@@ -86,7 +91,7 @@ export default function AdminReservationFormPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canCreateClient]);
 
   function resetFeedback() {
     setCreatedReservation(null);
@@ -176,7 +181,7 @@ export default function AdminReservationFormPage() {
         </div>
         <div className="admin-reservation-form-actions">
           <Link to="/admin/reservations/non-confirmees">Voir les réservations</Link>
-          <Link to="/admin/dashboard">Tableau de bord</Link>
+          <DashboardLink label="Tableau de bord" />
         </div>
       </header>
 
@@ -224,7 +229,7 @@ export default function AdminReservationFormPage() {
               />
               Client déjà enregistré
             </label>
-            <label>
+            {canCreateClient && <label>
               <input
                 type="radio"
                 name="client-mode"
@@ -236,7 +241,7 @@ export default function AdminReservationFormPage() {
                 }}
               />
               Nouveau client (venu à l’agence)
-            </label>
+            </label>}
           </fieldset>
 
           {clientMode === "existing" ? (
@@ -332,11 +337,11 @@ export default function AdminReservationFormPage() {
           <p>
             Réservation {createdReservation.id} créée. Statut : {createdReservation.statusLabel}.
           </p>
-          <div className="admin-reservation-form-actions">
+          {canRecordDeposit && <div className="admin-reservation-form-actions">
             <Link to={`/admin/ventes/nouvelle?reservationId=${encodeURIComponent(createdReservation.id)}`}>
               Le client verse l’acompte : créer la vente
             </Link>
-          </div>
+          </div>}
         </div>
       )}
     </main>

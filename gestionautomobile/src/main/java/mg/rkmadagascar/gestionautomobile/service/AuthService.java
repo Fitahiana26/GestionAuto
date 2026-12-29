@@ -122,6 +122,12 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect");
         }
 
+        // Vérifié après le mot de passe : un inconnu ne peut pas savoir qu'un compte est désactivé.
+        if (!user.isActif()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Ce compte est désactivé. Contactez l'administrateur.");
+        }
+
         rateLimiter.reset(emailKey);
         if (passwordEncoder.upgradeEncoding(user.getPassword())) {
             user.setPassword(passwordEncoder.encode(req.password()));

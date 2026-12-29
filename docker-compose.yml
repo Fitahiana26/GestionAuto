@@ -29,6 +29,8 @@ services:
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (voir .env.example)}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@gmail.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-validate}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       SERVER_FORWARD_HEADERS_STRATEGY: native

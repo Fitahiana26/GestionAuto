@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import {
   getFaqs,
   createFaq,
@@ -9,10 +10,12 @@ import {
   deleteFaq,
 } from "../../services/faqService";
 import type { Faq } from "../../types/Faq";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminFaqPage.css";
 
 export default function AdminFaqPage() {
+  const { can } = useAuth();
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [question, setQuestion] = useState("");
   const [reponse, setReponse] = useState("");
@@ -184,7 +187,7 @@ export default function AdminFaqPage() {
 
         <div className="admin-faq-actions">
           <Link to="/faq">Voir la FAQ publique</Link>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          <DashboardLink />
         </div>
       </header>
 
@@ -196,7 +199,7 @@ export default function AdminFaqPage() {
         <p className="admin-faq-success" role="status">{success}</p>
       )}
 
-      <section className="admin-faq-form-section">
+      {(editingId || can("CONTENU_SITE_CREER")) && <section className="admin-faq-form-section">
         <h2>{editingId ? "Modifier une FAQ" : "Ajouter une FAQ"}</h2>
 
         <form className="admin-faq-form" onSubmit={handleSubmit}>
@@ -236,7 +239,7 @@ export default function AdminFaqPage() {
             )}
           </div>
         </form>
-      </section>
+      </section>}
 
       <section className="admin-faq-list-section">
         <div className="admin-faq-list-header">
@@ -272,15 +275,15 @@ export default function AdminFaqPage() {
                 </div>
 
                 <div className="admin-faq-item-actions">
-                  <button
+                  {can("CONTENU_SITE_MODIFIER") && <button
                     type="button"
                     onClick={() => handleEdit(faq)}
                     disabled={submitting || deletingId !== null}
                   >
                     Modifier
-                  </button>
+                  </button>}
 
-                  <button
+                  {can("CONTENU_SITE_SUPPRIMER") && <button
                     type="button"
                     onClick={() => void handleDelete(faq)}
                     disabled={deletingId !== null || submitting}
@@ -288,7 +291,7 @@ export default function AdminFaqPage() {
                     {deletingId === faq.id
                       ? "Suppression..."
                       : "Supprimer"}
-                  </button>
+                  </button>}
                 </div>
               </article>
             ))}

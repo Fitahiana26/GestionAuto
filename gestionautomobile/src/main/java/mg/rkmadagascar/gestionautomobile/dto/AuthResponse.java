@@ -1,6 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 
 @Schema(description = "Réponse d'authentification contenant le token JWT et l'utilisateur")
 public record AuthResponse(
@@ -17,8 +18,9 @@ public record AuthResponse(
             String email,
             String contact,
             String address,
-            RoleInfo role) {}
+            RoleInfo role,
+            @Schema(description = "Permissions effectives", example = "[\"VENTES_CONSULTER\"]") List<String> permissions) {}
 
-    @Schema(description = "Rôle de l'utilisateur (ADMIN ou CLIENT)")
+    @Schema(description = "Rôle de l'utilisateur (SUPER_ADMIN, ADMIN, COMMERCIAL, COMPTABLE ou CLIENT)")
     public record RoleInfo(String id, String libelle) {}
 }

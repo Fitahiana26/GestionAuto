@@ -48,6 +48,7 @@ import mg.rkmadagascar.gestionautomobile.repository.RoleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.SaleRepository;
 import mg.rkmadagascar.gestionautomobile.repository.StatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
+import mg.rkmadagascar.gestionautomobile.service.PermissionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +78,7 @@ class SecurityHardeningTests {
 
     @Autowired private WebApplicationContext webApplicationContext;
     @Autowired private UserRepository userRepository;
+    @Autowired private PermissionService permissionService;
     @Autowired private RoleRepository roleRepository;
     @Autowired private StatusRepository statusRepository;
     @Autowired private BrandRepository brandRepository;
@@ -135,8 +137,16 @@ class SecurityHardeningTests {
         String admin = registerAdmin("catalog-admin@example.test");
         mockMvc.perform(get("/api/admin/cars/" + car.getId()).header("Authorization", bearer(admin)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.purchasePrice").exists())
+                .andExpect(jsonPath("$.purchasePrice").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.chassisNumber").value("CH-TEST-1"));
+
+        // Le prix d'achat est réservé au Super Administrateur
+        User superAdmin = userRepository.findByEmail("catalog-admin@example.test").orElseThrow();
+        superAdmin.setRole(role("SUPER_ADMIN"));
+        userRepository.save(superAdmin);
+        mockMvc.perform(get("/api/admin/cars/" + car.getId()).header("Authorization", bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.purchasePrice").value(800));
     }
 
     // ---------- Point 8 : identifiants et tentatives de connexion ----------
@@ -449,6 +459,7 @@ class SecurityHardeningTests {
         User user = userRepository.findByEmail(email).orElseThrow();
         user.setRole(role("ADMIN"));
         userRepository.save(user);
+        permissionService.replace(user, PermissionService.allPermissions());
         return token;
     }
 

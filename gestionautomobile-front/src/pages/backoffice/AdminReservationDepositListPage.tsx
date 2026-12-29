@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { getReservationsWithDeposit } from "../../services/reservationService";
 import { getSales } from "../../services/saleService";
 import type { Reservation } from "../../types/Reservation";
 import type { Sale } from "../../types/Sale";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminReservationListPage.css";
 
@@ -26,6 +28,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export default function AdminReservationDepositListPage() {
+  const canPay = useAuth().can("PAIEMENTS_CREER");
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +42,10 @@ export default function AdminReservationDepositListPage() {
       setLoading(true);
       setError("");
       try {
-        const [data, loadedSales] = await Promise.all([getReservationsWithDeposit(), getSales()]);
+        const [data, loadedSales] = await Promise.all([getReservationsWithDeposit(),
+          // Les ventes ne servent qu'au lien « Payer ».
+          canPay ? getSales() : Promise.resolve([]),
+        ]);
         if (active) {
           setReservations(data);
           setSales(loadedSales);
@@ -61,7 +67,7 @@ export default function AdminReservationDepositListPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, canPay]);
 
   function saleFor(reservation: Reservation): Sale | undefined {
     return sales.find((sale) => sale.car.id === reservation.car.id && sale.user?.id === reservation.user?.id);
@@ -79,7 +85,7 @@ export default function AdminReservationDepositListPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          <DashboardLink />
         </div>
       </header>
 

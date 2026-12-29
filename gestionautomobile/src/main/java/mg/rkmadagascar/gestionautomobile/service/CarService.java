@@ -50,7 +50,11 @@ public class CarService {
 
     @Transactional
     public Car update(String id, Car entity) {
-        findById(id);
+        Car existing = findById(id);
+        if (!SecurityUtils.isSuperAdmin()) {
+            // L'utilisateur ne voit pas le prix d'achat : sa valeur absente ne doit pas l'effacer.
+            entity.setPurchasePrice(existing.getPurchasePrice());
+        }
         entity.setId(id);
         return carRepository.save(entity);
     }

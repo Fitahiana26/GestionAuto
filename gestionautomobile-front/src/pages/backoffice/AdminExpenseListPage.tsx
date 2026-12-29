@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import ExpenseImageViewer from "../../components/ExpenseImageViewer";
 import { getAdminCars } from "../../services/adminCarService";
 import { createExpense, getExpenseCategories, getExpenses } from "../../services/expenseService";
 import type { Car } from "../../types/Car";
 import type { CreateExpenseRequest, Expense, ExpenseCategoryOption } from "../../types/Expense";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import { readImageFile } from "../../utils/images";
 import type { PickedImage } from "../../utils/images";
@@ -54,6 +56,9 @@ function formatAmount(amount: number | null): string {
 }
 
 export default function AdminExpenseListPage() {
+  const { can } = useAuth();
+  const canCreate = can("DEPENSES_CREER");
+  const canListCars = canCreate || can("VEHICULES_CONSULTER") || can("RESERVATIONS_CREER");
   const [searchParams] = useSearchParams();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [cars, setCars] = useState<Car[]>([]);
@@ -122,7 +127,7 @@ export default function AdminExpenseListPage() {
         if (active) setOptionsError(getApiErrorMessage(error, "Impossible de charger les catégories."));
       });
 
-    void getAdminCars()
+    if (canListCars) void getAdminCars()
       .then((loadedCars) => {
         if (active) setCars(loadedCars);
       })
@@ -133,7 +138,7 @@ export default function AdminExpenseListPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canListCars]);
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -218,7 +223,7 @@ export default function AdminExpenseListPage() {
           <p>Consultez et enregistrez les dépenses, liées ou non à une voiture.</p>
         </div>
         <div className="admin-expenses-actions">
-          <button type="button" onClick={openForm}>Ajouter une dépense</button>
+          {canCreate && <button type="button" onClick={openForm}>Ajouter une dépense</button>}
           <button
             type="button"
             className="admin-expenses-secondary"
@@ -227,7 +232,7 @@ export default function AdminExpenseListPage() {
           >
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          <DashboardLink />
         </div>
       </header>
 

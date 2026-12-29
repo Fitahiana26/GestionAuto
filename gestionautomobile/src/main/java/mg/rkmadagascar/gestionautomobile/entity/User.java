@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "users")
@@ -56,9 +57,14 @@ public class User {
     private String address;
 
 
+    @Column(name = "actif", nullable = false)
+    @ColumnDefault("true")
+    @Schema(description = "Un compte désactivé ne peut plus se connecter")
+    private boolean actif = true;
+
     @ManyToOne
     @JoinColumn(name = "id_role", nullable = false)
-    @Schema(description = "Rôle de l'utilisateur (ADMIN ou CLIENT)")
+    @Schema(description = "Rôle de l'utilisateur (SUPER_ADMIN, ADMIN, COMMERCIAL, COMPTABLE ou CLIENT)")
     private Role role;
 
     @JsonIgnore

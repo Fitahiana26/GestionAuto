@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { getDashboardSeries, getDashboardStats } from "../../services/dashboardService";
 import type { DashboardSeriesPoint, DashboardStats } from "../../types/DashboardStats";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import {
   PERIOD_OPTIONS,
@@ -20,7 +21,7 @@ function getErrorMessage(error: unknown): string {
       return "Votre session a expiré. Reconnectez-vous pour consulter les statistiques.";
     }
     if (error.response?.status === 403) {
-      return "L’accès au tableau de bord est réservé aux administrateurs.";
+      return "L’accès au tableau de bord n’est pas autorisé pour votre compte.";
     }
     return getApiErrorMessage(error, "Impossible de charger les statistiques pour le moment.");
   }
@@ -67,6 +68,9 @@ function CardIcon({ name }: { name: string }) {
 }
 
 export default function DashboardPage() {
+  const { can } = useAuth();
+  const canSeeStats = can("TABLEAU_DE_BORD_CONSULTER");
+  const canSeeSeries = can("STATISTIQUES_CONSULTER");
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [series, setSeries] = useState<DashboardSeriesPoint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,8 +123,8 @@ export default function DashboardPage() {
 
       try {
         const [statsData, seriesData] = await Promise.all([
-          getDashboardStats(range),
-          getDashboardSeries(range, getGranularity(range)),
+          canSeeStats ? getDashboardStats(range) : Promise.resolve(null),
+          canSeeSeries ? getDashboardSeries(range, getGranularity(range)) : Promise.resolve([]),
         ]);
 
         if (active) {
@@ -143,7 +147,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [range, reloadKey, customFrom, customTo]);
+  }, [range, reloadKey, customFrom, customTo, canSeeStats, canSeeSeries]);
 
   const cards = stats
     ? [
@@ -153,7 +157,9 @@ export default function DashboardPage() {
       { label: "Total des ventes", value: stats.totalVentes.toLocaleString("fr-FR"), tone: "blue", icon: "cart" },
       { label: "Chiffre d’affaires", value: formatAmount(stats.chiffreAffaires), tone: "blue", icon: "coin" },
       { label: "Dépenses totales", value: formatAmount(stats.depensesTotales), tone: "red", icon: "down" },
-      { label: "Bénéfice estimé", value: formatAmount(stats.benefice), tone: stats.benefice < 0 ? "red" : "green", icon: "up" },
+      ...(stats.benefice == null ? [] : [
+        { label: "Bénéfice estimé", value: formatAmount(stats.benefice), tone: stats.benefice < 0 ? "red" : "green", icon: "up" },
+      ]),
     ]
     : [];
 
@@ -173,7 +179,7 @@ export default function DashboardPage() {
     ? Math.max(
       stats.chiffreAffaires,
       stats.depensesTotales,
-      Math.abs(stats.benefice),
+      Math.abs(stats.benefice ?? 0),
       1
     )
     : 1;
@@ -258,7 +264,6 @@ export default function DashboardPage() {
       )}
 
       {stats && range && (
-        <>
           <section className="dashboard-grid" aria-label="Statistiques de gestion">
             {cards.map((card) => (
               <article className="dashboard-card" key={card.label}>
@@ -273,9 +278,14 @@ export default function DashboardPage() {
               </article>
             ))}
           </section>
+      )}
 
-          <DashboardCharts series={series} range={range} granularity={granularity} />
+      {canSeeSeries && range && !loading && !error && (
+        <DashboardCharts series={series} range={range} granularity={granularity} />
+      )}
 
+      {stats && range && (
+        <>
           <section className="dashboard-panels">
             <article className="dashboard-panel">
               <h2>Répartition du stock</h2>
@@ -370,7 +380,7 @@ export default function DashboardPage() {
                   </div>
                 </li>
 
-                <li>
+                {stats.benefice != null && <li>
                   <div>
                     <span>Bénéfice</span>
                     <strong>{formatAmount(stats.benefice)}</strong>
@@ -383,13 +393,13 @@ export default function DashboardPage() {
                       }}
                     />
                   </div>
-                </li>
+                </li>}
               </ul>
             </article>
           </section>
 
           <p className="dashboard-note">
-            Les compteurs de voitures portent sur celles ajoutées pendant cette période, classées selon leur statut actuel. Le bénéfice soustrait les dépenses et le prix d’achat des voitures vendues pendant la période au chiffre d’affaires.
+            Les compteurs de voitures portent sur celles ajoutées pendant cette période, classées selon leur statut actuel.{stats.benefice != null && " Le bénéfice soustrait les dépenses et le prix d’achat des voitures vendues pendant la période au chiffre d’affaires."}
           </p>
         </>
       )}

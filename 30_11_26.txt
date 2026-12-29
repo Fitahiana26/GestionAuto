@@ -6,3 +6,37 @@ Types des données : Car.ts
 Carte avec le lien vers la fiche : VoitureCard.tsx
 Styles : CarPages.css
 Déclaration des routes : App.tsx
+
+
+
+
+Pour l'activer
+Sauvegardez votre base, puis exécutez 2026-12-28_permissions.sql avant de redémarrer.
+Ajoutez dans gestionautomobile/.env : SUPER_ADMIN_PASSWORD= suivi d'un mot de passe d'au moins 8 caractères.
+Redémarrez le backend. Il crée superadmin@gmail.com et donne toutes les permissions à vos ADMIN actuels.
+Connectez-vous sur /admin. L'email se change dans Paramètres → Compte Super Administrateur.
+
+
+Bénéfice masqué : seul le Super Admin le voit, car il permettrait de retrouver le prix d'achat. Une personne autorisée à créer une voiture peut quand même saisir ce prix.
+Commercial : l'accès aux clients est toujours coché et verrouillé. Il ne voit que les clients, pas les comptes du personnel.
+Mot de passe réinitialisé : une session déjà ouverte peut durer encore 15 minutes. Pour couper l'accès tout de suite, désactivez le compte.
+Failles corrigées : un ADMIN pouvait changer les rôles et les mots de passe, et les justificatifs de paiement étaient accessibles sans connexion.
+Installation neuve : database-schema.sql ne crée pas les séquences des ventes et des paiements. Il faut aussi exécuter 2026-12-04_id_sequences.sql, sinon l'enregistrement d'un acompte échoue. Ce manque existait déjà et je ne l'ai pas modifié.
+
+Ce que j'ai testé
+Les 67 tests backend passent, ainsi que la vérification du code et la compilation du frontend. J'ai aussi testé les 4 rôles dans Chrome, sur une base PostgreSQL temporaire :
+Test	Résultat
+URL directe ou appel API sans permission	Refusé
+Permission retirée	Effet immédiat
+Compte désactivé	Session coupée, connexion refusée avec un message
+ADMIN qui tente de désactiver ou supprimer le Super Admin	Refusé
+Commercial : client → réservation → acompte → facture et contrat	Fonctionne
+Prix d'achat	Visible par le Super Admin seulement
+
+Test	Résultat
+URL directe ou appel API sans permission	Refusé
+Permission retirée	Effet immédiat
+Compte désactivé	Session coupée, connexion refusée avec un message
+ADMIN qui tente de désactiver ou supprimer le Super Admin	Refusé
+Commercial : client → réservation → acompte → facture et contrat	Fonctionne
+Prix d'achat	Visible par le Super Admin seulement

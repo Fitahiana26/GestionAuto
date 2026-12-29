@@ -96,7 +96,7 @@ public class SaleController {
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('VENTES_CREER')")
     public ResponseEntity<Sale> creerVente(
         @Parameter(description = "Identifiant du véhicule vendu") @RequestParam String carId,
         @Parameter(description = "Identifiant du client acheteur") @RequestParam String clientId,

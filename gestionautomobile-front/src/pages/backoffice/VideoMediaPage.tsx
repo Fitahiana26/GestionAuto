@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import axios from "axios";
 import { api } from "../../services/apiClient";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -42,7 +42,7 @@ export default function VideoMediaPage() {
 
   return (
     <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
-      <p><Link to="/admin/dashboard">Retour au tableau de bord</Link></p>
+      <p><DashboardLink /></p>
       <h1>Ajouter une vidéo Facebook</h1>
       <p>
         Collez le lien HTTPS d'une vidéo Facebook et ajoutez sa description.

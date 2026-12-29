@@ -21,12 +21,21 @@ export const api = axios.create({
 
 type UnauthorizedListener = () => void;
 const unauthorizedListeners = new Set<UnauthorizedListener>();
+const forbiddenListeners = new Set<UnauthorizedListener>();
 
 /** Appelle `listener` quand une requête protégée est refusée (session absente ou expirée). */
 export function onUnauthorized(listener: UnauthorizedListener): () => void {
   unauthorizedListeners.add(listener);
   return () => {
     unauthorizedListeners.delete(listener);
+  };
+}
+
+/** Appelle `listener` quand le serveur refuse une action : les droits ont pu changer entre-temps. */
+export function onForbidden(listener: UnauthorizedListener): () => void {
+  forbiddenListeners.add(listener);
+  return () => {
+    forbiddenListeners.delete(listener);
   };
 }
 
@@ -39,6 +48,10 @@ api.interceptors.response.use(
       if (!url.startsWith("/auth/")) {
         unauthorizedListeners.forEach((listener) => listener());
       }
+    }
+    if (axios.isAxiosError(error) && error.response?.status === 403
+      && !(error.config?.url ?? "").startsWith("/auth/")) {
+      forbiddenListeners.forEach((listener) => listener());
     }
     return Promise.reject(error);
   },

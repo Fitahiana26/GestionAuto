@@ -1,6 +1,7 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.repository.UserRepository;
@@ -14,19 +15,20 @@ import org.springframework.stereotype.Service;
 public class AppUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final PermissionService permissionService;
 
     @Override
     public UserDetails loadUserByUsername(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
-        String role = user.getRole().getLibelle().toUpperCase(Locale.ROOT);
-        if (role.equals("ADMINISTRATEUR")) {
-            role = "ADMIN";
-        }
+        // Relu à chaque requête : un changement de rôle, de permission ou de statut s'applique aussitôt.
+        List<String> authorities = new ArrayList<>(permissionService.findPermissions(user));
+        authorities.add("ROLE_" + RoleNames.of(user.getRole()));
 
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword())
-                .authorities("ROLE_" + role)
+                .authorities(authorities.toArray(String[]::new))
+                .disabled(!user.isActif())
                 .build();
     }
 }

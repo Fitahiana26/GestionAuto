@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { landingPath } from "../../utils/permissions";
 
 const NAV = [
   { label: "Nos voitures", to: "/voitures" },
@@ -22,7 +23,7 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 function Header() {
-  const { user, role, logout } = useAuth();
+  const { user, isStaff, logout } = useAuth();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -65,8 +66,8 @@ function Header() {
             <div className="hidden items-center gap-5 lg:flex">
               {user ? (
                 <>
-                  {role === "ADMIN" && (
-                    <Link to="/admin/dashboard" className={`text-[13px] font-medium uppercase tracking-[0.14em] ${linkTone}`}>
+                  {isStaff && (
+                    <Link to={landingPath(user)} className={`text-[13px] font-medium uppercase tracking-[0.14em] ${linkTone}`}>
                       Administration
                     </Link>
                   )}
@@ -117,7 +118,7 @@ function Header() {
           <div className="mt-auto flex flex-col gap-3 text-sm uppercase tracking-[0.16em]">
             {user ? (
               <>
-                {role === "ADMIN" && <Link to="/admin/dashboard" onClick={() => setOpen(false)}>Administration</Link>}
+                {isStaff && <Link to={landingPath(user)} onClick={() => setOpen(false)}>Administration</Link>}
                 <button type="button" className="text-left uppercase tracking-[0.16em]" onClick={() => { setOpen(false); void logout(); }}>Déconnexion</button>
               </>
             ) : (

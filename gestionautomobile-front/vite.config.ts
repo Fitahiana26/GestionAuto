@@ -50,6 +50,9 @@ const backendProxy = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), appCspPlugin],
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
   server: {
     headers: securityHeaders,
     proxy: backendProxy,

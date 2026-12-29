@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 
 import { Navigate, Route, Routes } from "react-router-dom";
 import LoginPage from "./pages/frontoffice/LoginPage";
@@ -30,6 +31,31 @@ import AdminLayout from "./components/layout/AdminLayout";
 import FrontLayout from "./components/layout/FrontLayout";
 import AdminCarDetailPage from "./pages/backoffice/AdminCarDetailPage";
 import SettingsPage from "./pages/backoffice/SettingsPage";
+import AdminUserListPage from "./pages/backoffice/AdminUserListPage";
+import AdminUserFormPage from "./pages/backoffice/AdminUserFormPage";
+import AdminActivityPage from "./pages/backoffice/AdminActivityPage";
+import { useAuth } from "./hooks/useAuth";
+import type { Permission } from "./types/Permission";
+import { landingPath } from "./utils/permissions";
+
+/** Page du back-office visible seulement avec toutes ces permissions. */
+function page(element: ReactNode, ...permissions: Permission[]) {
+  return <ProtectedRoute access="STAFF" permissions={permissions}>{element}</ProtectedRoute>;
+}
+
+function superAdminPage(element: ReactNode) {
+  return <ProtectedRoute access="SUPER_ADMIN">{element}</ProtectedRoute>;
+}
+
+/** Accueil du back-office : sans accès au tableau de bord, on ouvre la première page autorisée. */
+function DashboardRoute() {
+  const { user, can } = useAuth();
+  if (can("TABLEAU_DE_BORD_CONSULTER") || can("STATISTIQUES_CONSULTER")) return <DashboardPage />;
+  const landing = landingPath(user);
+  return landing === "/admin/dashboard"
+    ? page(null, "TABLEAU_DE_BORD_CONSULTER")
+    : <Navigate to={landing} replace />;
+}
 
 export default function App() {
   return (
@@ -43,32 +69,36 @@ export default function App() {
         <Route path="/voitures/:id" element={<VoitureDetailPage />} />
         <Route path="/voitures" element={<VoituresPage />} />
         <Route path="/videos" element={<VideosPage />} />
-        <Route path="/messages" element={<ProtectedRoute role="CLIENT"><MessagePage /></ProtectedRoute>} />
+        <Route path="/messages" element={<ProtectedRoute access="CLIENT"><MessagePage /></ProtectedRoute>} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/reservation" element={<ReservationPage />} />
       </Route>
 
       <Route path="/admin" element={<LoginPage adminLogin />} />
 
-      <Route element={<ProtectedRoute role="ADMIN"><AdminLayout /></ProtectedRoute>}>
-        <Route path="/admin/dashboard" element={<DashboardPage />} />
-        <Route path="/admin/voitures" element={<AdminCarListPage />} />
-        <Route path="/admin/voitures/nouvelle" element={<AdminCarFormPage />} />
-        <Route path="/admin/import-voitures" element={<CarImportPage />} />
-        <Route path="/admin/medias/videos" element={<VideoMediaPage />} />
-        <Route path="/admin/faq" element={<AdminFaqPage />} />
-        <Route path="/admin/stock" element={<AdminStockMovementPage />} />
-        <Route path="/admin/messages" element={<AdminMessageListPage />} />
-        <Route path="/admin/depenses" element={<AdminExpenseListPage />} />
-        <Route path="/admin/reservations/non-confirmees" element={<AdminReservationListPage />} />
-        <Route path="/admin/reservations/avec-acompte" element={<AdminReservationDepositListPage />} />
-        <Route path="/admin/reservations/nouvelle" element={<AdminReservationFormPage />} />
-        <Route path="/admin/ventes/nouvelle" element={<AdminReservationSalePage />} />
-        <Route path="/admin/paiement" element={<AdminReservationPaymentPage />} />
-        <Route path="/admin/ventes-paiements" element={<AdminSalePaymentListPage />} />
-        <Route path="/admin/entreprise" element={<AdminSellerProfilePage />} />
-        <Route path="/admin/voitures/:id" element={<AdminCarDetailPage />} />
-        <Route path="/admin/parametres" element={<SettingsPage />} />
+      <Route element={<ProtectedRoute access="STAFF"><AdminLayout /></ProtectedRoute>}>
+        <Route path="/admin/dashboard" element={<DashboardRoute />} />
+        <Route path="/admin/voitures" element={page(<AdminCarListPage />, "VEHICULES_CONSULTER")} />
+        <Route path="/admin/voitures/nouvelle" element={page(<AdminCarFormPage />, "VEHICULES_CREER")} />
+        <Route path="/admin/import-voitures" element={page(<CarImportPage />, "VEHICULES_CREER")} />
+        <Route path="/admin/medias/videos" element={page(<VideoMediaPage />, "CONTENU_SITE_CREER")} />
+        <Route path="/admin/faq" element={page(<AdminFaqPage />, "CONTENU_SITE_CONSULTER")} />
+        <Route path="/admin/stock" element={page(<AdminStockMovementPage />, "VEHICULES_CONSULTER")} />
+        <Route path="/admin/messages" element={page(<AdminMessageListPage />, "MESSAGES_CONSULTER")} />
+        <Route path="/admin/depenses" element={page(<AdminExpenseListPage />, "DEPENSES_CONSULTER")} />
+        <Route path="/admin/reservations/non-confirmees" element={page(<AdminReservationListPage />, "RESERVATIONS_CONSULTER")} />
+        <Route path="/admin/reservations/avec-acompte" element={page(<AdminReservationDepositListPage />, "RESERVATIONS_CONSULTER")} />
+        <Route path="/admin/reservations/nouvelle" element={page(<AdminReservationFormPage />, "RESERVATIONS_CREER")} />
+        <Route path="/admin/ventes/nouvelle" element={page(<AdminReservationSalePage />, "RESERVATIONS_CONSULTER", "VENTES_CREER", "PAIEMENTS_CREER")} />
+        <Route path="/admin/paiement" element={page(<AdminReservationPaymentPage />, "PAIEMENTS_CREER")} />
+        <Route path="/admin/ventes-paiements" element={page(<AdminSalePaymentListPage />, "VENTES_CONSULTER")} />
+        <Route path="/admin/entreprise" element={page(<AdminSellerProfilePage />, "PARAMETRES_CONSULTER")} />
+        <Route path="/admin/voitures/:id" element={page(<AdminCarDetailPage />, "VEHICULES_CONSULTER")} />
+        <Route path="/admin/parametres" element={page(<SettingsPage />, "PARAMETRES_CONSULTER")} />
+        <Route path="/admin/utilisateurs" element={superAdminPage(<AdminUserListPage />)} />
+        <Route path="/admin/utilisateurs/nouveau" element={superAdminPage(<AdminUserFormPage key="nouveau" />)} />
+        <Route path="/admin/utilisateurs/:id" element={superAdminPage(<AdminUserFormPage />)} />
+        <Route path="/admin/activites" element={superAdminPage(<AdminActivityPage />)} />
       </Route>
     </Routes>
   );

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { CarMedia } from "../types/Car";
 import { deleteCarPhoto, uploadCarPhotos } from "../services/carPhotoService";
 import { getApiErrorMessage } from "../utils/errors";
+import { useAuth } from "../hooks/useAuth";
 import PhotoPicker from "./PhotoPicker";
 import "./CarPhotoManager.css";
 
@@ -21,6 +22,9 @@ interface Props {
 }
 
 export default function CarPhotoManager({ carId, photos, onUploaded, onDeleted }: Props) {
+    const { can } = useAuth();
+    const canAdd = can("VEHICULES_CREER") || can("VEHICULES_MODIFIER");
+    const canDelete = can("VEHICULES_SUPPRIMER");
     const [files, setFiles] = useState<File[]>([]);
     const [uploading, setUploading] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -60,6 +64,8 @@ export default function CarPhotoManager({ carId, photos, onUploaded, onDeleted }
         }
     }
 
+    if (!canAdd && !canDelete) return null;
+
     return (
         <section className="car-photo-manager" aria-label="Gestion des photos">
             <h2>Gérer les photos</h2>
@@ -69,13 +75,13 @@ export default function CarPhotoManager({ carId, photos, onUploaded, onDeleted }
                     {photos.map((photo, index) => (
                         <li key={photo.id}>
                             <img src={photo.src} alt={`Photo ${index + 1}`} referrerPolicy="no-referrer" loading="lazy" />
-                            <button
+                            {canDelete && <button
                                 type="button"
                                 disabled={deletingId === photo.id || uploading}
                                 onClick={() => void handleDelete(photo.id)}
                             >
                                 {deletingId === photo.id ? "Suppression…" : "Supprimer"}
-                            </button>
+                            </button>}
                         </li>
                     ))}
                 </ul>
@@ -83,6 +89,7 @@ export default function CarPhotoManager({ carId, photos, onUploaded, onDeleted }
                 <p className="car-photo-manager-empty">Aucune photo enregistrée pour cette voiture.</p>
             )}
 
+            {canAdd && <>
             <h3>Ajouter des photos</h3>
             <PhotoPicker files={files} onChange={setFiles} disabled={uploading} />
 
@@ -94,6 +101,7 @@ export default function CarPhotoManager({ carId, photos, onUploaded, onDeleted }
             >
                 {uploading ? "Envoi en cours…" : `Envoyer ${files.length || ""} photo(s)`}
             </button>
+            </>}
 
             {error && <p className="car-photo-manager-error" role="alert">{error}</p>}
             {success && <p className="car-photo-manager-success" role="status">{success}</p>}

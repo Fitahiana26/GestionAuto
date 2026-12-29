@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import type { Car, CarMedia } from "../../types/Car";
 import { getAdminCars } from "../../services/adminCarService";
 import { getCarMedias } from "../../services/carService";
+import { useAuth } from "../../hooks/useAuth";
 import CarPhotoManager from "../../components/CarPhotoManager";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminCarDetailPage.css";
@@ -43,6 +44,7 @@ function mediaUrl(url: string): string | null {
 
 export default function AdminCarDetailPage() {
     const { id } = useParams<{ id: string }>();
+    const { role } = useAuth();
     const [car, setCar] = useState<AdminCar | null>(null);
     const [media, setMedia] = useState<CarMedia[]>([]);
     const [loading, setLoading] = useState(true);
@@ -143,7 +145,10 @@ export default function AdminCarDetailPage() {
             heading: "Données internes",
             rows: [
                 ["Prix de vente", formatPrice(car.price)],
-                ["Prix d'achat", formatPrice(car.purchasePrice)],
+                // Le serveur ne l'envoie qu'au Super Administrateur.
+                ...(role === "SUPER_ADMIN"
+                    ? [["Prix d'achat", formatPrice(car.purchasePrice)] as [string, string]]
+                    : []),
                 ["Numéro de châssis", car.chassisNumber ?? "Non renseigné"],
                 ["Immatriculation", car.registrationNumber ?? "Non renseignée"],
             ],

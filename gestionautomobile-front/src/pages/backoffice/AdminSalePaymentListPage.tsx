@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { getSalePayments } from "../../services/paymentService";
 import { getSales } from "../../services/saleService";
 import {
@@ -10,6 +11,7 @@ import {
   generateSaleContract,
 } from "../../services/saleDocumentService";
 import type { Sale, SalePayment } from "../../types/Sale";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminSalePaymentListPage.css";
 import { getJustificatifUrl } from "../../utils/paymentRules";
@@ -69,6 +71,8 @@ function saleDocumentErrorMessage(error: unknown, kind: "invoice" | "contract"):
 }
 
 export default function AdminSalePaymentListPage() {
+  const { can } = useAuth();
+  const canSeePayments = can("PAIEMENTS_CONSULTER");
   const [sales, setSales] = useState<Sale[]>([]);
   const [payments, setPayments] = useState<SalePayment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,7 +116,10 @@ export default function AdminSalePaymentListPage() {
       setLoading(true);
       setError("");
       try {
-        const [loadedSales, loadedPayments] = await Promise.all([getSales(), getSalePayments()]);
+        const [loadedSales, loadedPayments] = await Promise.all([
+          getSales(),
+          canSeePayments ? getSalePayments() : Promise.resolve([]),
+        ]);
         if (active) {
           setSales(loadedSales);
           setPayments(loadedPayments);
@@ -134,7 +141,7 @@ export default function AdminSalePaymentListPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, canSeePayments]);
 
   const paymentsBySale = new Map<string, SalePayment[]>();
   for (const payment of payments) {
@@ -159,8 +166,8 @@ export default function AdminSalePaymentListPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
-          <Link to="/admin/entreprise">Configurer l’entreprise</Link>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          {can("PARAMETRES_CONSULTER") && <Link to="/admin/entreprise">Configurer l’entreprise</Link>}
+          <DashboardLink />
         </div>
       </header>
 
@@ -191,7 +198,9 @@ export default function AdminSalePaymentListPage() {
             <tbody>
               {orderedSales.map((sale) => {
                 const salePayments = paymentsBySale.get(sale.id) ?? [];
-                const totalPaid = salePayments.reduce((total, payment) => total + (payment.montant ?? 0), 0);
+                const totalPaid = canSeePayments
+                  ? salePayments.reduce((total, payment) => total + (payment.montant ?? 0), 0)
+                  : sale.sellingPrice - (sale.remainingAmount ?? sale.sellingPrice);
                 const remaining = sale.remainingAmount ?? Math.max(0, sale.sellingPrice - totalPaid);
 
                 return (
@@ -212,7 +221,7 @@ export default function AdminSalePaymentListPage() {
                     <td>{formatAmount(totalPaid)}</td>
                     <td>
                       {formatAmount(remaining)}
-                      {remaining > 0 && (
+                      {remaining > 0 && can("PAIEMENTS_CREER") && (
                         <Link
                           className="admin-sale-pay-link"
                           to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}
@@ -222,7 +231,7 @@ export default function AdminSalePaymentListPage() {
                       )}
                     </td>
                     <td>
-                      <details className="admin-sale-payment-details">
+                      {!canSeePayments ? "—" : <details className="admin-sale-payment-details">
                         <summary>
                           {salePayments.length} {salePayments.length === 1 ? "paiement" : "paiements"}
                         </summary>
@@ -238,7 +247,7 @@ export default function AdminSalePaymentListPage() {
                                 <span>{payment.paymentStatus || "Statut non renseigné"}</span>
                                 {payment.referencePayment && <span>Référence : {payment.referencePayment}</span>}
                                 {payment.justificatifUrl && (
-                                  <a href={getJustificatifUrl(payment.justificatifUrl)} target="_blank" rel="noreferrer">
+                                  <a href={getJustificatifUrl(payment.paymentId)} target="_blank" rel="noreferrer">
                                     Voir le justificatif
                                   </a>
                                 )}
@@ -246,10 +255,10 @@ export default function AdminSalePaymentListPage() {
                             ))}
                           </div>
                         )}
-                      </details>
+                      </details>}
                     </td>
                     <td>
-                      <div className="admin-sale-document-actions">
+                      {!can("DOCUMENTS_CREER") ? "—" : <div className="admin-sale-document-actions">
                         <button
                           type="button"
                           disabled={documentAction !== null}
@@ -268,7 +277,7 @@ export default function AdminSalePaymentListPage() {
                             ? "Génération…"
                             : "Contrat"}
                         </button>
-                      </div>
+                      </div>}
                     </td>
                   </tr>
                 );

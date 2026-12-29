@@ -14,15 +14,13 @@ import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
-@Tag(name = "Utilisateurs", description = "Gestion des comptes utilisateurs (administrateurs)")
+@Tag(name = "Utilisateurs", description = "Gestion des comptes utilisateurs (clients seulement, sauf pour le Super Administrateur)")
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     private final UserService service;

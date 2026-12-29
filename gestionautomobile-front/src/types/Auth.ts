@@ -7,6 +7,8 @@ export interface AuthUser {
   cin?: string;
   address?: string;
   role?: { id: string; libelle: string };
+  /** Permissions effectives, ex. VENTES_CREER. Vide pour un client. */
+  permissions?: string[];
 }
 
 export interface LoginData {

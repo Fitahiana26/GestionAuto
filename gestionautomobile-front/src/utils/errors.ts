@@ -38,6 +38,7 @@ export function authErrorMessage(err: unknown, action: "login" | "register" = "l
         ? "Inscription refusée par le serveur. Vérifiez vos informations ou réessayez."
         : "Email ou mot de passe incorrect.";
     }
+    if (status === 403) return getApiErrorMessage(err, "Connexion refusée.");
     if (status === 409) return "Cet email est déjà utilisé.";
     if (status === 400) return getApiErrorMessage(err, "Veuillez vérifier les champs saisis.");
     if (!err.response) return "Le serveur est injoignable. Réessayez dans quelques instants.";

@@ -118,7 +118,7 @@ class JwtSecurityIntegrationTests {
     }
 
     @Test
-    void administratorCanCreateAnotherAdministrator() throws Exception {
+    void superAdministratorCanCreateAdministrator() throws Exception {
         mockMvc.perform(post("/api/admin/administrators")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -134,9 +134,9 @@ class JwtSecurityIntegrationTests {
                 .andExpect(status().isCreated());
 
         var initialAdmin = userRepository.findByEmail("initial-admin@example.test").orElseThrow();
-        Role adminRole = roleRepository.findByLibelleIgnoreCase("ADMIN").orElseGet(() -> {
+        Role adminRole = roleRepository.findByLibelleIgnoreCase("SUPER_ADMIN").orElseGet(() -> {
             Role role = new Role();
-            role.setLibelle("ADMIN");
+            role.setLibelle("SUPER_ADMIN");
             return roleRepository.save(role);
         });
         initialAdmin.setRole(adminRole);

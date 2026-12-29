@@ -59,9 +59,10 @@ reset: ## Supprime la base (volume) et repart de zéro
 clean: ## Arrête tout et supprime conteneurs, volumes et images du projet
 	$(COMPOSE) down -v --rmi local
 
-admin: ## Crée un compte administrateur (ADMIN_EMAIL=... ADMIN_PASSWORD=... pour personnaliser)
+admin: ## Crée un compte ADMIN avec toutes les permissions (ADMIN_EMAIL=... ADMIN_PASSWORD=... pour personnaliser)
 	@curl -s -o /dev/null -w "inscription : HTTP %{http_code}\n" -X POST http://localhost:$(or $(BACKEND_PORT),8080)/api/auth/register \
 		-H 'Content-Type: application/json' -H 'X-Requested-With: XMLHttpRequest' \
 		-d '{"name":"Admin","email":"$(ADMIN_EMAIL)","password":"$(ADMIN_PASSWORD)"}'
 	@$(PSQL) -q -c "INSERT INTO role (id, libelle) SELECT gen_random_uuid()::text, 'ADMIN' WHERE NOT EXISTS (SELECT 1 FROM role WHERE UPPER(libelle)='ADMIN'); UPDATE users SET id_role=(SELECT id FROM role WHERE UPPER(libelle)='ADMIN' LIMIT 1) WHERE email=LOWER('$(ADMIN_EMAIL)');"
+	@$(PSQL) -q -c "INSERT INTO user_permission (id_user, module, action) SELECT u.id, m, a FROM users u, unnest(ARRAY['TABLEAU_DE_BORD','STATISTIQUES','VEHICULES','RESERVATIONS','VENTES','PAIEMENTS','DEPENSES','UTILISATEURS','MESSAGES','DOCUMENTS','CONTENU_SITE','PARAMETRES']) m, unnest(ARRAY['CONSULTER','CREER','MODIFIER','SUPPRIMER']) a WHERE u.email=LOWER('$(ADMIN_EMAIL)') ON CONFLICT DO NOTHING;"
 	@$(PSQL) -t -c "SELECT u.email, r.libelle FROM users u JOIN role r ON r.id=u.id_role WHERE u.email=LOWER('$(ADMIN_EMAIL)');"

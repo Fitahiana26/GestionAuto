@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { getStockMovements } from "../../services/stockMovementService";
 import type { StockMovement } from "../../types/StockMovement";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -81,7 +81,7 @@ export default function AdminStockMovementPage() {
           <h1>Mouvements de stock</h1>
           <p>Consultez les entrées et sorties de véhicules.</p>
         </div>
-        <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+        <DashboardLink />
       </header>
 
       <div className="admin-stock-filters" aria-label="Filtrer les mouvements">

@@ -285,3 +285,7 @@
         padding: 16px;
     }
 }
+/* La largeur inclut les marges internes : sans cela, les champs débordent de leur colonne. */
+.settings-field input {
+  box-sizing: border-box;
+}

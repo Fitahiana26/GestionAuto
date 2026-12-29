@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import axios from "axios";
 import { api } from "../../services/apiClient";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -111,7 +111,7 @@ export default function CarImportPage() {
 
   return (
     <main className="car-import-page">
-      <p><Link to="/admin/dashboard">Retour au tableau de bord</Link></p>
+      <p><DashboardLink /></p>
       <h1>Importer plusieurs voitures</h1>
       <p>
         Importez un fichier CSV ou Excel (.xlsx), avec une voiture physique par ligne.

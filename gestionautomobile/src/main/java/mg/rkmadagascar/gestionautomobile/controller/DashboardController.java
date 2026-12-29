@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.DashboardSeriesPoint;
 import mg.rkmadagascar.gestionautomobile.dto.DashboardStats;
 import mg.rkmadagascar.gestionautomobile.service.DashboardService;
+import mg.rkmadagascar.gestionautomobile.service.SecurityUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -42,7 +43,9 @@ public class DashboardController {
                         @Parameter(description = "Date de début (incluse)", example = "2026-01-01") @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                         @Parameter(description = "Date de fin (incluse)", example = "2026-12-31") @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
                 validateRange(from, to);
-                return dashboardService.getStatsForRange(from, to);
+                DashboardStats stats = dashboardService.getStatsForRange(from, to);
+                // Bénéfice = CA − dépenses − prix d'achat : l'afficher révélerait le prix d'achat.
+                return SecurityUtils.isSuperAdmin() ? stats : stats.withoutBenefice();
         }
 
         @Operation(summary = "Évolution des ventes, recettes et dépenses", description = "Retourne une série regroupée par jour ou par mois pour alimenter les graphiques.")

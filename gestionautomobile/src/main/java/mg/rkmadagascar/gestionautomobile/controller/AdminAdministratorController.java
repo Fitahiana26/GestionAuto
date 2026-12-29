@@ -10,6 +10,7 @@ import mg.rkmadagascar.gestionautomobile.dto.AdminCreateRequest;
 import mg.rkmadagascar.gestionautomobile.dto.AuthResponse;
 import mg.rkmadagascar.gestionautomobile.entity.User;
 import mg.rkmadagascar.gestionautomobile.service.AuthService;
+import mg.rkmadagascar.gestionautomobile.service.PermissionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,9 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminAdministratorController {
 
     private final AuthService authService;
+    private final PermissionService permissionService;
 
     @Operation(summary = "Créer un administrateur",
-            description = "Crée un nouveau compte avec le rôle ADMIN. Nom, email et mot de passe sont obligatoires. Réservé aux administrateurs.")
+            description = "Crée un nouveau compte avec le rôle ADMIN. Nom, email et mot de passe sont obligatoires. Le compte est créé sans permission. Réservé au Super Administrateur.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Administrateur créé"),
             @ApiResponse(responseCode = "400", description = "Nom, email ou mot de passe manquant", content = @Content),
@@ -37,15 +39,6 @@ public class AdminAdministratorController {
     @PostMapping
     public ResponseEntity<AuthResponse.AuthUser> create(@RequestBody AdminCreateRequest request) {
         User user = authService.createAdministrator(request);
-        AuthResponse.AuthUser response = new AuthResponse.AuthUser(
-                user.getId(),
-                user.getName(),
-                user.getFirstName(),
-                user.getEmail(),
-                user.getContact(),
-                user.getAddress(),
-                new AuthResponse.RoleInfo(user.getRole().getId(), user.getRole().getLibelle())
-        );
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(permissionService.toAuthUser(user));
     }
 }

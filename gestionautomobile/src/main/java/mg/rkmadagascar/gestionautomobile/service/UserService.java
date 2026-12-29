@@ -2,6 +2,7 @@ package mg.rkmadagascar.gestionautomobile.service;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import mg.rkmadagascar.gestionautomobile.dto.RegisterRequest;
 import mg.rkmadagascar.gestionautomobile.dto.UserRequest;
@@ -23,16 +24,22 @@ public class UserService {
     private final UserRepository repository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PermissionService permissionService;
 
     @Transactional(readOnly = true)
     public List<User> findAll() {
-        return repository.findAll();
+        // Les comptes du personnel ne sont visibles que du Super Administrateur.
+        return repository.findAll().stream()
+                .filter(user -> SecurityUtils.isSuperAdmin() || isClient(user.getRole()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public User findById(String id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "User introuvable : " + id));
+        return repository.findById(id)
+                .filter(user -> SecurityUtils.isSuperAdmin() || isClient(user.getRole()))
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User introuvable : " + id));
     }
 
     @Transactional
@@ -55,8 +62,12 @@ public class UserService {
         user.setContact(request.contact());
         user.setCin(request.cin());
         user.setAddress(request.address());
-        user.setRole(requireRole(request.roleId()));
-        return saveUser(user);
+        user.setRole(requireAssignableRole(request.roleId()));
+        User saved = saveUser(user);
+        if (RoleNames.STAFF.contains(RoleNames.of(saved.getRole()))) {
+            permissionService.replace(saved, List.of());
+        }
+        return saved;
     }
 
     @Transactional
@@ -84,14 +95,19 @@ public class UserService {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
         if (request.roleId() != null) {
-            user.setRole(requireRole(request.roleId()));
+            changeRole(user, request.roleId());
         }
         return saveUser(user);
     }
 
     @Transactional
     public void delete(String id) {
-        findById(id);
+        User user = findById(id);
+        if (RoleNames.SUPER_ADMIN.equals(RoleNames.of(user.getRole()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Le compte Super Administrateur ne peut pas être supprimé");
+        }
+        permissionService.deleteAll(id);
         repository.deleteById(id);
     }
 
@@ -176,6 +192,38 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     label + " ne doit pas dépasser " + max + " caractères");
         }
+    }
+
+    /** Le rôle du Super Administrateur est figé, y compris pour lui-même. */
+    private void changeRole(User user, String roleId) {
+        if (user.getRole().getId().equals(roleId)) {
+            return;
+        }
+        if (RoleNames.SUPER_ADMIN.equals(RoleNames.of(user.getRole()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Le rôle du Super Administrateur ne se modifie pas");
+        }
+        Set<String> permissions = permissionService.findPermissions(user);
+        user.setRole(requireAssignableRole(roleId));
+        if (RoleNames.STAFF.contains(RoleNames.of(user.getRole()))) {
+            permissionService.replace(user, permissions);
+        } else {
+            permissionService.deleteAll(user.getId());
+        }
+    }
+
+    /** Seul le Super Administrateur attribue un rôle du personnel ; personne n'attribue SUPER_ADMIN. */
+    private Role requireAssignableRole(String roleId) {
+        Role role = requireRole(roleId);
+        if (RoleNames.SUPER_ADMIN.equals(RoleNames.of(role))
+                || (!SecurityUtils.isSuperAdmin() && !isClient(role))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous ne pouvez pas attribuer ce rôle");
+        }
+        return role;
+    }
+
+    private static boolean isClient(Role role) {
+        return RoleNames.CLIENT.equals(RoleNames.of(role));
     }
 
     private Role requireRole(String roleId) {

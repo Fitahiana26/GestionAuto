@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
+import mg.rkmadagascar.gestionautomobile.service.PurchasePriceSerializer;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @Entity
 @Table(name = "car")
@@ -36,7 +38,8 @@ public class Car {
     private LocalDate dateAdded;
 
     @Column(name = "purchase_price", precision = 15, scale = 2)
-    @Schema(description = "Prix d'achat", example = "18000000")
+    @Schema(description = "Prix d'achat (null si l'utilisateur n'est pas SUPER_ADMIN)", example = "18000000")
+    @JsonSerialize(using = PurchasePriceSerializer.class)
     private BigDecimal purchasePrice;
 
     @Column(name = "name_car", length = 50)

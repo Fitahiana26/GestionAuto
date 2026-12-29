@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
     createSetting,
     deleteSetting,
@@ -9,6 +10,7 @@ import type {
     SettingsEndpoint,
     SettingsRecord,
 } from "../../types/Settings";
+import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./SettingsPage.css";
 
@@ -115,6 +117,12 @@ export default function SettingsPage() {
     const [reloadKey, setReloadKey] = useState(0);
 
     const currentTab = TABS[activeTab];
+    const { user, role, can } = useAuth();
+    // Les rôles portent les accès : seul le Super Administrateur peut y toucher.
+    const editable = currentTab.endpoint !== "roles" || role === "SUPER_ADMIN";
+    const canCreate = editable && can("PARAMETRES_CREER");
+    const canUpdate = editable && can("PARAMETRES_MODIFIER");
+    const canDelete = editable && can("PARAMETRES_SUPPRIMER");
 
     useEffect(() => {
         let ignore = false;
@@ -264,6 +272,18 @@ export default function SettingsPage() {
                 </div>
             </div>
 
+            {role === "SUPER_ADMIN" && user && (
+                <section className="settings-form-card settings-header">
+                    <div className="settings-field">
+                        <strong>Compte Super Administrateur</strong>
+                        <span>{user.email}</span>
+                    </div>
+                    <Link to={`/admin/utilisateurs/${encodeURIComponent(user.id)}`}>
+                        Modifier l’email ou le mot de passe
+                    </Link>
+                </section>
+            )}
+
             <div className="settings-tabs">
                 {TABS.map((tab, index) => (
                     <button
@@ -281,7 +301,7 @@ export default function SettingsPage() {
             {success && <div className="settings-alert settings-alert--success">{success}</div>}
 
             <div className="settings-layout">
-                <section className="settings-form-card">
+                {(editingId || canCreate) && <section className="settings-form-card">
                     <div className="settings-card-heading">
                         <h2>{editingId ? "Modifier un élément" : "Ajouter un élément"}</h2>
                         <p>{currentTab.label}</p>
@@ -323,7 +343,7 @@ export default function SettingsPage() {
                             )}
                         </div>
                     </form>
-                </section>
+                </section>}
 
                 <section className="settings-list-card">
                     <div className="settings-card-heading settings-list-heading">
@@ -370,16 +390,16 @@ export default function SettingsPage() {
 
                                                 <td>
                                                     <div className="settings-actions">
-                                                        <button type="button" onClick={() => startEdit(item)}>
+                                                        {canUpdate && <button type="button" onClick={() => startEdit(item)}>
                                                             Modifier
-                                                        </button>
-                                                        <button
+                                                        </button>}
+                                                        {canDelete && <button
                                                             type="button"
                                                             className="settings-delete-btn"
                                                             onClick={() => void handleDelete(item)}
                                                         >
                                                             Supprimer
-                                                        </button>
+                                                        </button>}
                                                     </div>
                                                 </td>
                                             </tr>

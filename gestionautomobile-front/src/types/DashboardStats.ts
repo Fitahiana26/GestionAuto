@@ -6,7 +6,8 @@ export interface DashboardStats {
   voituresEnTransit: number;
   chiffreAffaires: number;
   depensesTotales: number;
-  benefice: number;
+  /** null si l'utilisateur n'est pas SUPER_ADMIN : il révélerait le prix d'achat. */
+  benefice: number | null;
   totalVentes: number;
 }
 

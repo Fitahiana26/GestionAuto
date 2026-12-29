@@ -17,12 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/entreprise")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class EntrepriseController {
 
     private final EntrepriseService service;
 
     @GetMapping
+
+    @PreAuthorize("hasAuthority('PARAMETRES_CONSULTER')")
     public ResponseEntity<Entreprise> get() {
         Optional<Entreprise> entreprise = service.find();
         return entreprise.map(ResponseEntity::ok)
@@ -30,6 +31,8 @@ public class EntrepriseController {
     }
 
     @PutMapping
+
+    @PreAuthorize("hasAuthority('PARAMETRES_MODIFIER')")
     public ResponseEntity<Entreprise> save(@Valid @RequestBody EntrepriseRequest request) {
         return ResponseEntity.ok(service.save(request));
     }

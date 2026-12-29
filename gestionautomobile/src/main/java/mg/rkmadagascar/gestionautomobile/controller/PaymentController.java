@@ -13,7 +13,11 @@ import mg.rkmadagascar.gestionautomobile.dto.ReservationDepositRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.service.PaymentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -50,6 +54,19 @@ public class PaymentController {
         public Payment getById(
                         @Parameter(description = "Identifiant du paiement", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id) {
                 return service.findById(id);
+        }
+
+        @Operation(summary = "Justificatif d'un paiement", description = "Affiche les images et PDF ; un document Word est téléchargé.")
+        @GetMapping("/{id}/justificatif")
+        public ResponseEntity<Resource> getJustificatif(@PathVariable String id) {
+                Resource file = new FileSystemResource(service.findJustificatif(id));
+                MediaType type = MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM);
+                boolean displayable = type.getType().equals("image") || type.equals(MediaType.APPLICATION_PDF);
+                return ResponseEntity.ok()
+                                .contentType(type)
+                                .header(HttpHeaders.CONTENT_DISPOSITION,
+                                                (displayable ? "inline" : "attachment") + "; filename=\"" + file.getFilename() + "\"")
+                                .body(file);
         }
 
         @Operation(summary = "Modifier un paiement", description = "Remplace les données d'un paiement. Réservé aux administrateurs.")

@@ -1,0 +1,127 @@
+/* Pages Utilisateurs et Activités : complète SettingsPage.css, dont elles reprennent les styles. */
+.user-primary-link {
+    padding: 11px 16px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.user-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.user-filters select,
+.settings-field select {
+    max-width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font: inherit;
+    font-size: 13px;
+}
+
+.user-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    column-gap: 18px;
+}
+
+.user-section-title {
+    margin: 6px 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.user-legend {
+    margin: 8px 0 14px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.user-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.user-permissions li {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.user-status {
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.user-status--off {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.settings-actions a {
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.settings-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.permission-grid td,
+.permission-grid thead th:not(:first-child) {
+    text-align: center;
+}
+
+.permission-grid tbody th {
+    border-bottom: 1px solid #edf0f4;
+    background: none;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.permission-grid input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+}
+
+.activity-detail {
+    min-width: 220px;
+    overflow-wrap: anywhere;
+}
+
+.user-pagination {
+    align-items: center;
+    margin-top: 16px;
+    font-size: 13px;
+}

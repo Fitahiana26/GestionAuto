@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import DashboardLink from "../../components/DashboardLink";
 import { getMessages, getMessagesByUser } from "../../services/messageService";
 import type { Message } from "../../types/Message";
 import { getApiErrorMessage } from "../../utils/errors";
@@ -80,7 +80,7 @@ export default function AdminMessageListPage() {
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
-          <Link to="/admin/dashboard">Retour au tableau de bord</Link>
+          <DashboardLink />
         </div>
       </header>
 
