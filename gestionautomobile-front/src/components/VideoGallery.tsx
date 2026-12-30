@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMedias } from "../services/mediaService";
 import { getApiErrorMessage } from "../utils/errors";
+import { decodeMediaUrl, facebookEmbedUrl, videoDateLabel } from "../utils/facebookVideo";
 
 interface Video {
   id: string;
@@ -12,41 +13,6 @@ interface Video {
 interface VideoGalleryProps {
   limit?: number;
   showMoreHref?: string;
-}
-
-const ALLOWED_HOSTS = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"];
-
-/**
- * Le backend stocke le lien en Base64 : on le décode puis on n'accepte que
- * les liens https vers Facebook (jamais d'URL arbitraire dans une iframe).
- */
-function decodeMediaUrl(value: string | null): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  let decoded = value.trim();
-  try {
-    if (!/^https?:\/\//i.test(decoded)) {
-      decoded = decoded
-        .replace(/^data:[^,]*;base64,/i, "")
-        .replace(/-/g, "+")
-        .replace(/_/g, "/")
-        .replace(/\s/g, "");
-      while (decoded.length % 4) decoded += "=";
-      const binary = atob(decoded);
-      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-      decoded = new TextDecoder("utf-8").decode(bytes).trim();
-    }
-    const url = new URL(decoded);
-    if (url.protocol !== "https:" || !ALLOWED_HOSTS.includes(url.hostname.toLowerCase())) return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
-
-function dateLabel(value: string): string {
-  if (!value) return "Date non renseignée";
-  const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("fr-FR");
 }
 
 export default function VideoGallery({ limit, showMoreHref }: VideoGalleryProps) {
@@ -107,7 +73,6 @@ export default function VideoGallery({ limit, showMoreHref }: VideoGalleryProps)
         {videos.length > 0 && (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visibleVideos.map((video) => {
-              const embed = `https://www.facebook.com/plugins/video.php?${new URLSearchParams({ href: video.url, show_text: "false" })}`;
               return (
                 <a
                   key={video.id}
@@ -119,7 +84,7 @@ export default function VideoGallery({ limit, showMoreHref }: VideoGalleryProps)
                 >
                   <div className="relative grid aspect-video place-items-center overflow-hidden bg-gradient-to-br from-navy via-brand to-gold">
                     <iframe
-                      src={embed}
+                      src={facebookEmbedUrl(video.url)}
                       title="Aperçu vidéo Facebook"
                       loading="lazy"
                       tabIndex={-1}
@@ -133,7 +98,7 @@ export default function VideoGallery({ limit, showMoreHref }: VideoGalleryProps)
                   </div>
                   <div className="p-5">
                     <strong className="block text-[17px] font-semibold text-navy">Vidéo Facebook</strong>
-                    <time dateTime={video.date} className="mt-1 block text-sm text-muted">{dateLabel(video.date)}</time>
+                    <time dateTime={video.date} className="mt-1 block text-sm text-muted">{videoDateLabel(video.date)}</time>
                   </div>
                 </a>
               );

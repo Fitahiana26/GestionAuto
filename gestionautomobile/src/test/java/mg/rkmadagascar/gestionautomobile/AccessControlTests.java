@@ -306,6 +306,25 @@ class AccessControlTests {
     }
 
     @Test
+    void videosAreListedForAllButOnlyContentRightsCanAddOrDeleteThem() throws Exception {
+        String video = "{\"url\":\"https://www.facebook.com/reel/123\",\"description\":\"Essai\"}";
+        User reader = user("videos-lecture@example.test", "ADMIN", "CONTENU_SITE_CONSULTER");
+        User editor = user("videos-suppression@example.test", "ADMIN", "CONTENU_SITE_SUPPRIMER");
+        call(reader, json(post("/api/medias/videos"), video)).andExpect(status().isForbidden());
+
+        String response = call(superAdmin, json(post("/api/medias/videos"), video))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = response.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+        mockMvc.perform(get("/api/medias/" + id)).andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/medias/" + id)).andExpect(status().isUnauthorized());
+        call(reader, delete("/api/medias/" + id)).andExpect(status().isForbidden());
+        call(editor, delete("/api/medias/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/medias/" + id)).andExpect(status().isNotFound());
+        call(editor, delete("/api/medias/" + id)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void activitiesRecordChangesRefusalsAndLoginsWithoutPasswords() throws Exception {
         User user = user("trace@example.test", "COMPTABLE");
         login("trace@example.test", PASSWORD, 200);

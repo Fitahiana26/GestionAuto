@@ -14,6 +14,7 @@ import CarImportPage from "./pages/backoffice/CarImportPage";
 import DashboardPage from "./pages/backoffice/DashboardPage";
 import AdminCarListPage from "./pages/backoffice/AdminCarListPage";
 import AdminCarFormPage from "./pages/backoffice/AdminCarFormPage";
+import AdminVideoListPage from "./pages/backoffice/AdminVideoListPage";
 import VideoMediaPage from "./pages/backoffice/VideoMediaPage";
 import AdminFaqPage from "./pages/backoffice/AdminFaqPage";
 import AdminStockMovementPage from "./pages/backoffice/AdminStockMovementPage";
@@ -81,7 +82,8 @@ export default function App() {
         <Route path="/admin/voitures" element={page(<AdminCarListPage />, "VEHICULES_CONSULTER")} />
         <Route path="/admin/voitures/nouvelle" element={page(<AdminCarFormPage />, "VEHICULES_CREER")} />
         <Route path="/admin/import-voitures" element={page(<CarImportPage />, "VEHICULES_CREER")} />
-        <Route path="/admin/medias/videos" element={page(<VideoMediaPage />, "CONTENU_SITE_CREER")} />
+        <Route path="/admin/medias/videos" element={page(<AdminVideoListPage />, "CONTENU_SITE_CONSULTER")} />
+        <Route path="/admin/medias/videos/nouvelle" element={page(<VideoMediaPage />, "CONTENU_SITE_CREER")} />
         <Route path="/admin/faq" element={page(<AdminFaqPage />, "CONTENU_SITE_CONSULTER")} />
         <Route path="/admin/stock" element={page(<AdminStockMovementPage />, "VEHICULES_CONSULTER")} />
         <Route path="/admin/messages" element={page(<AdminMessageListPage />, "MESSAGES_CONSULTER")} />

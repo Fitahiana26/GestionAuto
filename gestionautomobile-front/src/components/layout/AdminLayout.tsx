@@ -42,7 +42,7 @@ const NAV: (NavItem & { icon: ReactNode; children?: NavItem[] })[] = [
   { label: "Paiements", to: "/admin/paiement", anyOf: ["PAIEMENTS_CREER"], icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
   { label: "Dépenses", to: "/admin/depenses", anyOf: ["DEPENSES_CONSULTER"], icon: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></> },
   { label: "Messages", to: "/admin/messages", anyOf: ["MESSAGES_CONSULTER"], icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></> },
-  { label: "Vidéos", to: "/admin/medias/videos", anyOf: ["CONTENU_SITE_CREER"], icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9l5 3-5 3z" /></> },
+  { label: "Vidéos", to: "/admin/medias/videos", anyOf: ["CONTENU_SITE_CONSULTER"], icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9l5 3-5 3z" /></> },
   { label: "FAQ", to: "/admin/faq", anyOf: ["CONTENU_SITE_CONSULTER"], icon: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.6 1.9c-.9.6-1.4 1.1-1.4 2.1M12 17h.01" /></> },
   { label: "Stock", to: "/admin/stock", anyOf: ["VEHICULES_CONSULTER"], icon: <><path d="M4 7l8-4 8 4-8 4z" /><path d="M4 7v10l8 4 8-4V7M12 11v10" /></> },
   { label: "Utilisateurs", to: "/admin/utilisateurs", superAdmin: true, icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3a6.5 6.5 0 0 1 3.5 5.7" /></> },
