@@ -15,7 +15,7 @@ public final class PaymentRules {
             "PCAT002", new Rule(true, false, "la capture d'écran"), // Mobile Money
             "PCAT003", new Rule(true, true, "le bordereau bancaire"), // Virement bancaire
             "PCAT004", new Rule(true, true, "la photo du chèque"), // Chèque
-            "PCAT005", new Rule(true, true, "Photo de la récue") // Règlement par carte bancaire
+            "PCAT005", new Rule(false, true, "la photo du reçu") // Règlement par carte bancaire
     );
 
     // Catégorie inconnue (ajoutée plus tard en base) : rien d'obligatoire

@@ -67,8 +67,8 @@ class SaleServiceTests {
         car.setPrice(new BigDecimal("10000000"));
 
         when(userRepository.findById("client-1")).thenReturn(Optional.of(client));
-        when(carRepository.findById("car-1")).thenReturn(Optional.of(car));
-        when(saleRepository.findByCarId("car-1")).thenReturn(List.of());
+        when(carRepository.findByIdForUpdate("car-1")).thenReturn(Optional.of(car));
+        when(saleRepository.findByCarIdAndCancelledAtIsNull("car-1")).thenReturn(List.of());
         when(saleRepository.nextIdNumber()).thenReturn(7L);
         when(saleRepository.save(any(Sale.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -107,9 +107,9 @@ class SaleServiceTests {
         Sale draft = new Sale();
         draft.setId("SAL002");
         when(userRepository.findById("USR007")).thenReturn(Optional.of(client("USR007")));
-        when(carRepository.findById("CAR008")).thenReturn(Optional.of(car));
-        when(saleRepository.findFirstByCarIdAndUserId("CAR008", "USR007")).thenReturn(Optional.empty());
-        when(saleRepository.findByCarId("CAR008")).thenReturn(List.of(draft));
+        when(carRepository.findByIdForUpdate("CAR008")).thenReturn(Optional.of(car));
+        when(saleRepository.findFirstByCarIdAndUserIdAndCancelledAtIsNull("CAR008", "USR007")).thenReturn(Optional.empty());
+        when(saleRepository.findByCarIdAndCancelledAtIsNull("CAR008")).thenReturn(List.of(draft));
         when(paymentRepository.existsBySaleId("SAL002")).thenReturn(false);
         when(documentRepository.findAllBySaleId("SAL002")).thenReturn(List.of());
         when(saleRepository.nextIdNumber()).thenReturn(9L);
@@ -126,9 +126,9 @@ class SaleServiceTests {
         Sale paid = new Sale();
         paid.setId("SAL005");
         when(userRepository.findById("USR007")).thenReturn(Optional.of(client("USR007")));
-        when(carRepository.findById("CAR007")).thenReturn(Optional.of(reservedCar("CAR007")));
-        when(saleRepository.findFirstByCarIdAndUserId("CAR007", "USR007")).thenReturn(Optional.empty());
-        when(saleRepository.findByCarId("CAR007")).thenReturn(List.of(paid));
+        when(carRepository.findByIdForUpdate("CAR007")).thenReturn(Optional.of(reservedCar("CAR007")));
+        when(saleRepository.findFirstByCarIdAndUserIdAndCancelledAtIsNull("CAR007", "USR007")).thenReturn(Optional.empty());
+        when(saleRepository.findByCarIdAndCancelledAtIsNull("CAR007")).thenReturn(List.of(paid));
         when(paymentRepository.existsBySaleId("SAL005")).thenReturn(true);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,

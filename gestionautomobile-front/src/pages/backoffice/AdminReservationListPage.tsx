@@ -22,6 +22,11 @@ function isSoldCar(reservation: Reservation): boolean {
   return reservation.car.status?.id === "ST003";
 }
 
+/** Un autre client a versé un acompte ; la réservation se débloque s'il renonce. */
+function isBlocked(reservation: Reservation): boolean {
+  return reservation.car.status?.id === "ST002";
+}
+
 function formatDate(value: string | null | undefined): string {
   if (!value) return "Non renseignée";
   const date = new Date(`${value}T00:00:00`);
@@ -135,7 +140,7 @@ export default function AdminReservationListPage() {
               key={reservation.id}
             >
               <p className="admin-reservation-status">
-                {reservation.expired ? "Expirée" : reservation.status?.libelle || "Non confirmé"}
+                {reservation.expired ? "Expirée" : isBlocked(reservation) ? "Bloquée" : reservation.status?.libelle || "Non confirmé"}
               </p>
               <h2>{carName(reservation)}</h2>
 
@@ -183,10 +188,12 @@ export default function AdminReservationListPage() {
                     {expiringId === reservation.id ? "Expiration…" : "Expirer la réservation"}
                   </button>}
                 </>
-              ) : isSoldCar(reservation) ? (
+              ) : isSoldCar(reservation) || isBlocked(reservation) ? (
                 <>
                   <p className="admin-reservation-expired-note">
-                    Cette voiture est déjà vendue : la réservation ne peut plus être confirmée.
+                    {isSoldCar(reservation)
+                      ? "Cette voiture est déjà vendue : la réservation ne peut plus être confirmée."
+                      : "Un autre client a versé un acompte pour cette voiture. La réservation se débloquera s’il renonce."}
                   </p>
                   {canEdit && <button
                     type="button"

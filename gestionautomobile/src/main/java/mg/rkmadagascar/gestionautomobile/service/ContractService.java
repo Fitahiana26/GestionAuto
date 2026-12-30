@@ -52,6 +52,7 @@ public class ContractService {
         Sale sale = saleRepository.findById(saleId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Vente introuvable : " + saleId));
+        SaleService.requireActive(sale);
         List<Payment> payments = paymentRepository.findBySaleIdOrderByDatePaymentAsc(saleId);
         String fileName = contractFileName(saleId);
 

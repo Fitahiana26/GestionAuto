@@ -11,7 +11,7 @@ function VoituresPage() {
             <div className="fo-wrap">
                 <div className="pk-head">
                     <h1 className="pk-title">Toutes nos voitures</h1>
-                    <p className="pk-sub">Filtrez, comparez, puis ouvrez la fiche de celle qui vous plaît.</p>
+                    <p className="pk-sub">Filtrez, puis ouvrez la fiche de celle qui vous plaît.</p>
                 </div>
                 {loading && <p role="status" className="pk-gap">Chargement des voitures…</p>}
                 {error && <p role="alert" className="fo-error pk-gap">Impossible de charger les voitures : {error}</p>}

@@ -48,7 +48,7 @@ class DashboardServiceTests {
                 .thenReturn(new BigDecimal("10000"));
         when(saleRepository.sumPurchasePricesForSoldCarsBetween(startDate, endDate))
                 .thenReturn(new BigDecimal("70000"));
-        when(saleRepository.countByDateOfSaleBetween(startDate, endDate)).thenReturn(3L);
+        when(saleRepository.countByDateOfSaleBetweenAndCancelledAtIsNull(startDate, endDate)).thenReturn(3L);
 
         DashboardStats stats = dashboardService.getStats(2, 2026);
 
@@ -82,7 +82,7 @@ class DashboardServiceTests {
         when(saleRepository.sumSellingPrices()).thenReturn(new BigDecimal("100000"));
         when(expenceRepository.sumAmounts()).thenReturn(new BigDecimal("10000"));
         when(saleRepository.sumPurchasePricesForSoldCars()).thenReturn(new BigDecimal("70000"));
-        when(saleRepository.count()).thenReturn(3L);
+        when(saleRepository.countByCancelledAtIsNull()).thenReturn(3L);
 
         DashboardStats stats = dashboardService.getStats(null, null);
 

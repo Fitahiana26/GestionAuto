@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import DashboardLink from "../../components/DashboardLink";
-import { getReservationsWithDeposit } from "../../services/reservationService";
+import { getConfirmedReservationsWithoutPayment, getReservationsWithDeposit } from "../../services/reservationService";
 import { getSales } from "../../services/saleService";
 import type { Reservation } from "../../types/Reservation";
 import type { Sale } from "../../types/Sale";
 import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
+import { saleRemaining } from "../../utils/saleStatus";
+import { formatPrice } from "../../utils/carDisplay";
 import "./AdminReservationListPage.css";
 
 function carName(reservation: Reservation): string {
@@ -28,8 +30,11 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export default function AdminReservationDepositListPage() {
-  const canPay = useAuth().can("PAIEMENTS_CREER");
+  const { can } = useAuth();
+  const canPay = can("PAIEMENTS_CREER");
+  const canSeeSales = can("VENTES_CONSULTER");
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [withoutPayment, setWithoutPayment] = useState<Reservation[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -42,12 +47,15 @@ export default function AdminReservationDepositListPage() {
       setLoading(true);
       setError("");
       try {
-        const [data, loadedSales] = await Promise.all([getReservationsWithDeposit(),
-          // Les ventes ne servent qu'au lien « Payer ».
-          canPay ? getSales() : Promise.resolve([]),
+        const [data, unpaid, loadedSales] = await Promise.all([
+          getReservationsWithDeposit(),
+          getConfirmedReservationsWithoutPayment(),
+          // Les ventes donnent les montants et le lien « Payer ».
+          canSeeSales ? getSales() : Promise.resolve([]),
         ]);
         if (active) {
           setReservations(data);
+          setWithoutPayment(unpaid);
           setSales(loadedSales);
         }
       } catch (requestError: unknown) {
@@ -67,10 +75,10 @@ export default function AdminReservationDepositListPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey, canPay]);
+  }, [reloadKey, canSeeSales]);
 
   function saleFor(reservation: Reservation): Sale | undefined {
-    return sales.find((sale) => sale.car.id === reservation.car.id && sale.user?.id === reservation.user?.id);
+    return sales.find((sale) => !sale.cancelledAt && sale.car.id === reservation.car.id && sale.user?.id === reservation.user?.id);
   }
 
   return (
@@ -79,12 +87,13 @@ export default function AdminReservationDepositListPage() {
         <div>
           <p className="admin-reservations-eyebrow">Administration</p>
           <h1>Réservations avec acompte</h1>
-          <p>Réservations confirmées après l’enregistrement d’un paiement.</p>
+          <p>Clients qui ont versé un acompte et doivent encore payer le reste.</p>
         </div>
         <div className="admin-reservations-actions">
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
             {loading ? "Actualisation…" : "Actualiser"}
           </button>
+          {canSeeSales && <Link to="/admin/reservations/renonciations">Un client renonce</Link>}
           <DashboardLink />
         </div>
       </header>
@@ -92,14 +101,20 @@ export default function AdminReservationDepositListPage() {
       {loading && <p role="status">Chargement des réservations…</p>}
       {error && <p className="admin-reservations-error" role="alert">{error}</p>}
       {!loading && !error && reservations.length === 0 && (
-        <p className="admin-reservations-empty">Aucune réservation avec acompte enregistré.</p>
+        <p className="admin-reservations-empty">
+          Aucun acompte en cours.
+          {canSeeSales && <> Les ventes totalement payées sont dans <Link to="/admin/ventes-paiements">Ventes et paiements</Link>.</>}
+        </p>
       )}
 
       {!loading && !error && reservations.length > 0 && (
         <section className="admin-reservations-grid" aria-label="Réservations avec acompte enregistré">
-          {reservations.map((reservation) => (
+          {reservations.map((reservation) => {
+            const sale = saleFor(reservation);
+            const remaining = sale ? saleRemaining(sale) : 0;
+            return (
             <article className="admin-reservation-card" key={reservation.id}>
-              <p className="admin-reservation-status">Acompte enregistré</p>
+              <p className="admin-reservation-status">Acompte partiel</p>
               <h2>{carName(reservation)}</h2>
 
               <dl>
@@ -123,26 +138,49 @@ export default function AdminReservationDepositListPage() {
                   <dt>Date de réservation</dt>
                   <dd>{formatDate(reservation.reservationDate)}</dd>
                 </div>
-                <div>
-                  <dt>Statut</dt>
-                  <dd>{reservation.status?.libelle || "Confirmée"}</dd>
-                </div>
+                {sale && (
+                  <>
+                    <div>
+                      <dt>Prix de vente</dt>
+                      <dd>{formatPrice(sale.sellingPrice)}</dd>
+                    </div>
+                    <div>
+                      <dt>Déjà payé</dt>
+                      <dd>{formatPrice(sale.sellingPrice - remaining)}</dd>
+                    </div>
+                    <div>
+                      <dt>Reste à payer</dt>
+                      <dd>{formatPrice(remaining)}</dd>
+                    </div>
+                  </>
+                )}
               </dl>
 
               <Link to={`/voitures/${encodeURIComponent(reservation.car.id)}`}>
                 Voir la fiche de la voiture
               </Link>
-              {(() => {
-                const sale = saleFor(reservation);
-                if (!sale || sale.remainingAmount === 0) return null;
-                return (
-                  <Link className="admin-reservation-pay-link" to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}>
-                    Payer
-                  </Link>
-                );
-              })()}
+              {sale && canPay && (
+                <Link className="admin-reservation-pay-link" to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}>
+                  Payer
+                </Link>
+              )}
             </article>
-          ))}
+            );
+          })}
+        </section>
+      )}
+
+      {!loading && !error && withoutPayment.length > 0 && (
+        <section className="admin-reservations-check" aria-labelledby="sans-paiement-title">
+          <h2 id="sans-paiement-title">À vérifier : {withoutPayment.length} réservation(s) confirmée(s) sans paiement</h2>
+          <p>Aucun paiement n’est enregistré pour ces réservations : elles ne comptent pas comme des acomptes.</p>
+          <ul>
+            {withoutPayment.map((reservation) => (
+              <li key={reservation.id}>
+                <strong>{reservation.id}</strong> : {userName(reservation)}, {carName(reservation)}, réservée le {formatDate(reservation.reservationDate)}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </main>

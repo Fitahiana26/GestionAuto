@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getBestSellingCarIds } from "../services/carService";
 import type { Car, CarReference } from "../types/Car";
-import { carColor, carTitle } from "../utils/carDisplay";
+import { carTitle } from "../utils/carDisplay";
 import { getApiErrorMessage } from "../utils/errors";
-import CarCompareDialog from "./CarCompareDialog";
 import VoitureCard from "./VoitureCard";
 import "./CarCatalogue.css";
 
@@ -14,7 +13,6 @@ const MILLION = 1_000_000;
 const BUDGET_STEP = 5 * MILLION;
 const BINS = 12;
 const YEARS = [2018, 2020, 2022];
-const MAX_COMPARED = 3;
 const FAVORITES_KEY = "rk-favoris";
 const NO_FILTER = { q: "", category: "", fuel: "", year: 0, favorites: false, budget: null as [number, number] | null };
 
@@ -53,7 +51,7 @@ interface Props {
   covers: Record<string, string>;
 }
 
-/** Catalogue filtrable : recherche, tri, budget, favoris et comparaison. */
+/** Catalogue filtrable : recherche, tri, budget et favoris. */
 export default function CarCatalogue({ voitures, covers }: Props) {
   const [filters, setFilters] = useState(NO_FILTER);
   const [sort, setSort] = useState<Sort>("recent");
@@ -61,8 +59,6 @@ export default function CarCatalogue({ voitures, covers }: Props) {
   const [sortError, setSortError] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [favorites, setFavorites] = useState(readFavorites);
-  const [compared, setCompared] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
   const lot = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, { x: number; y: number }>());
 
@@ -145,10 +141,6 @@ export default function CarCatalogue({ voitures, covers }: Props) {
     saveFavorites(next);
   }
 
-  function toggleCompared(id: string) {
-    setCompared((ids) => ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id].slice(0, MAX_COMPARED));
-  }
-
   const span = ceiling - floor;
   const fromLeft = (low - floor) / span;
   const fromRight = (ceiling - high) / span;
@@ -171,7 +163,6 @@ export default function CarCatalogue({ voitures, covers }: Props) {
   const inCategory = voitures.filter((car) => matches(car, "category"));
   const inFuel = voitures.filter((car) => matches(car, "fuel"));
   const inYear = voitures.filter((car) => matches(car, "year"));
-  const comparedCars = compared.flatMap((id) => voitures.find((car) => car.id === id) ?? []);
   const favoriteCount = voitures.filter((car) => favorites.includes(car.id)).length;
 
   return (
@@ -310,28 +301,9 @@ export default function CarCatalogue({ voitures, covers }: Props) {
       <div className="pk-lot" ref={lot}>
         {shown.map((voiture) => (
           <VoitureCard key={voiture.id} voiture={voiture} photo={covers[voiture.id]}
-            favorite={favorites.includes(voiture.id)} onFavorite={() => toggleFavorite(voiture.id)}
-            compared={compared.includes(voiture.id)}
-            compareDisabled={compared.length >= MAX_COMPARED && !compared.includes(voiture.id)}
-            onCompare={() => toggleCompared(voiture.id)} />
+            favorite={favorites.includes(voiture.id)} onFavorite={() => toggleFavorite(voiture.id)} />
         ))}
       </div>
-
-      {comparedCars.length > 0 && (
-        <div className="pk-tray">
-          <span className="pk-dots" aria-hidden="true">
-            {comparedCars.map((car) => <i key={car.id} style={{ background: carColor(car) }} />)}
-          </span>
-          <span className="pk-tray-text" role="status">
-            {comparedCars.length === 1
-              ? "1 voiture choisie, ajoutez-en une autre"
-              : `${comparedCars.length} voitures à comparer${comparedCars.length === MAX_COMPARED ? " (maximum)" : ""}`}
-          </span>
-          <button type="button" className="pk-btn pk-btn--gold" disabled={comparedCars.length < 2} onClick={() => setCompareOpen(true)}>Comparer</button>
-          <button type="button" className="pk-tray-clear" aria-label="Vider la comparaison" onClick={() => setCompared([])}><CrossIcon /></button>
-        </div>
-      )}
-      {compareOpen && <CarCompareDialog cars={comparedCars} covers={covers} onClose={() => setCompareOpen(false)} />}
     </>
   );
 }

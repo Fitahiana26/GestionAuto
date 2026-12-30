@@ -77,6 +77,7 @@ public class InvoiceService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.CONFLICT, "Configurez d'abord les informations de l'entreprise"));
         String fileName = invoiceFileName(saleId);
+        SaleService.requireActive(sale);
         List<Payment> payments = paymentRepository.findBySaleIdOrderByDatePaymentAsc(saleId);
 
         // La facture est régénérée à chaque demande pour refléter les derniers paiements.

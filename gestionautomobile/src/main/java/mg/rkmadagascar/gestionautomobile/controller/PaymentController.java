@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import mg.rkmadagascar.gestionautomobile.dto.Justificatif;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
@@ -13,11 +14,8 @@ import mg.rkmadagascar.gestionautomobile.dto.ReservationDepositRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.service.PaymentService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,15 +56,15 @@ public class PaymentController {
 
         @Operation(summary = "Justificatif d'un paiement", description = "Affiche les images et PDF ; un document Word est téléchargé.")
         @GetMapping("/{id}/justificatif")
-        public ResponseEntity<Resource> getJustificatif(@PathVariable String id) {
-                Resource file = new FileSystemResource(service.findJustificatif(id));
-                MediaType type = MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM);
+        public ResponseEntity<byte[]> getJustificatif(@PathVariable String id) {
+                Justificatif file = service.findJustificatif(id);
+                MediaType type = MediaType.parseMediaType(file.contentType());
                 boolean displayable = type.getType().equals("image") || type.equals(MediaType.APPLICATION_PDF);
                 return ResponseEntity.ok()
                                 .contentType(type)
                                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                                                (displayable ? "inline" : "attachment") + "; filename=\"" + file.getFilename() + "\"")
-                                .body(file);
+                                                (displayable ? "inline" : "attachment") + "; filename=\"" + file.fileName() + "\"")
+                                .body(file.content());
         }
 
         @Operation(summary = "Modifier un paiement", description = "Remplace les données d'un paiement. Réservé aux administrateurs.")

@@ -145,7 +145,10 @@ CREATE TABLE sale (
     selling_price    NUMERIC(15, 2),
     date_of_sale     DATE,
     id_car           VARCHAR(50) NOT NULL REFERENCES car(id),
-    id_user          VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE
+    id_user          VARCHAR(50) NOT NULL REFERENCES users(id) ON UPDATE CASCADE,
+    cancelled_at     TIMESTAMP,      -- le client a renoncé après un acompte
+    cancel_reason    VARCHAR(255),
+    cancelled_by     VARCHAR(50)
 );
 
 CREATE TABLE payment (
@@ -154,6 +157,8 @@ CREATE TABLE payment (
     date_payement       TIMESTAMP,
     reference_payemnt   VARCHAR(50),
     justificatif_url    VARCHAR(255),
+    justificatif        TEXT,           -- fichier en base64
+    justificatif_type   VARCHAR(100),
     id_sale             VARCHAR(50) NOT NULL REFERENCES sale(id),
     id_payment_status   VARCHAR(50) NOT NULL REFERENCES payment_status(id),
     id_payment_category VARCHAR(50) NOT NULL REFERENCES payment_category(id)

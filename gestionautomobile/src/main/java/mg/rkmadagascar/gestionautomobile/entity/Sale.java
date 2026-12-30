@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
@@ -48,6 +49,18 @@ public class Sale {
     @JoinColumn(name = "id_user", nullable = false)
     @Schema(description = "Client acheteur")
     private User user;
+
+    @Column(name = "cancelled_at")
+    @Schema(description = "Date d'annulation : le client a renoncé après un acompte, qui reste acquis", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime cancelledAt;
+
+    @Column(name = "cancel_reason", length = 255)
+    @Schema(description = "Motif de l'annulation", accessMode = Schema.AccessMode.READ_ONLY)
+    private String cancelReason;
+
+    @Column(name = "cancelled_by", length = 50)
+    @Schema(description = "Email de l'administrateur qui a annulé", accessMode = Schema.AccessMode.READ_ONLY)
+    private String cancelledBy;
 
     @JsonIgnore
     @OneToMany(mappedBy = "sale")

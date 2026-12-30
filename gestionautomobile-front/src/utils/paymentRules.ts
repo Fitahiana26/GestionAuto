@@ -10,7 +10,7 @@ const RULES: Record<string, PaymentRule> = {
     PCAT002: { referenceRequired: true, imageRequired: false, referenceLabel: "Référence Mvola", imageLabel: "Capture d’écran" },
     PCAT003: { referenceRequired: true, imageRequired: true, referenceLabel: "Référence du virement", imageLabel: "Bordereau bancaire" },
     PCAT004: { referenceRequired: true, imageRequired: true, referenceLabel: "N° du chèque", imageLabel: "Photo du chèque" },
-    PCAT005: { referenceRequired: false, imageRequired: true, referenceLabel: "Image de la récue", imageLabel: "Photo de la récue" },
+    PCAT005: { referenceRequired: false, imageRequired: true, referenceLabel: "Référence du paiement par carte", imageLabel: "Photo du reçu" },
 };
 
 const DEFAULT_RULE: PaymentRule = {

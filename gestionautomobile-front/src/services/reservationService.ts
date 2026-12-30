@@ -16,6 +16,13 @@ export async function cancelReservation(id: string): Promise<Reservation> {
   return data;
 }
 
+/** Réservations confirmées sans aucun paiement enregistré : à vérifier. */
+export async function getConfirmedReservationsWithoutPayment(): Promise<Reservation[]> {
+  const { data } = await api.get<Reservation[]>("/reservations/confirmees/sans-paiement");
+  return data;
+}
+
+/** Acomptes en cours : vente partiellement payée. */
 export async function getReservationsWithDeposit(): Promise<Reservation[]> {
   const { data } = await api.get<Reservation[]>("/reservations/confirmees");
   return data;

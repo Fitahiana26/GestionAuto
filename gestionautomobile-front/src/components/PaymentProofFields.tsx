@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { getPaymentRule } from "../utils/paymentRules";
 
-const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo, comme le back
+const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo
 const ACCEPTED_TYPES = [
     "image/jpeg",
     "image/png",
@@ -64,7 +64,7 @@ export default function PaymentProofFields({
             return;
         }
         if (!ACCEPTED_TYPES.includes(selected.type)) {
-            reject(event, "Format non accepté (images, PDF, Word ou Excel uniquement).");
+            reject(event, "Format non accepté (images, PDF ou Word uniquement).");
             return;
         }
         if (selected.size > MAX_SIZE) {
@@ -108,7 +108,7 @@ export default function PaymentProofFields({
                 onChange={handleFile}
                 required={rule.imageRequired}
             />
-            <small>Images, PDF, Word ou Excel — 5 Mo maximum.</small>
+            <small>Images, PDF ou Word — 5 Mo maximum.</small>
             {fileError && <p className="admin-reservation-payment-error" role="alert">{fileError}</p>}
             {fileName && (
                 <div>

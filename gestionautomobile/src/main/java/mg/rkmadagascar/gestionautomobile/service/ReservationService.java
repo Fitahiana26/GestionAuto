@@ -183,7 +183,13 @@ public class ReservationService {
 
     @Transactional
     public Reservation update(String id, Reservation entity) {
-        findReservation(id);
+        Reservation existing = findReservation(id);
+        // Seul un paiement confirme une réservation, sinon elle passerait pour un acompte sans en avoir un.
+        if (entity.getStatus() != null && CONFIRMED_STATUS_ID.equals(entity.getStatus().getId())
+                && (existing.getStatus() == null || !CONFIRMED_STATUS_ID.equals(existing.getStatus().getId()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La réservation sera confirmée après l'enregistrement de l'acompte");
+        }
         entity.setId(id);
         return repository.save(entity);
     }
@@ -233,7 +239,7 @@ public class ReservationService {
                     "Un autre client a déjà versé un acompte pour cette voiture");
         }
 
-        Sale sale = saleRepository.findFirstByCarIdAndUserId(
+        Sale sale = saleRepository.findFirstByCarIdAndUserIdAndCancelledAtIsNull(
                         reservation.getCar().getId(), reservation.getUser().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
                         "Une vente doit être créée avant la confirmation de la réservation"));
@@ -253,9 +259,19 @@ public class ReservationService {
         return confirmed;
     }
 
+    /**
+     * Acomptes en cours, d'après les paiements enregistrés et non d'après le seul statut de la
+     * réservation : une vente soldée n'y figure plus, elle reste dans les ventes et paiements.
+     */
     @Transactional(readOnly = true)
-    public List<Reservation> getReservationsConfirmees() {
-        return repository.findByStatusId(CONFIRMED_STATUS_ID);
+    public List<Reservation> getReservationsAvecAcompte() {
+        return repository.findWithPartialPayment(CONFIRMED_STATUS_ID);
+    }
+
+    /** Réservations confirmées sans aucun paiement : elles bloquent la voiture et doivent être vérifiées. */
+    @Transactional(readOnly = true)
+    public List<Reservation> getReservationsConfirmeesSansPaiement() {
+        return repository.findConfirmedWithoutPayment(CONFIRMED_STATUS_ID);
     }
 
     @Transactional
@@ -265,8 +281,35 @@ public class ReservationService {
         if (!PENDING_STATUS_ID.equals(statusId) && !CONFIRMED_STATUS_ID.equals(statusId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette réservation ne peut pas être annulée");
         }
+        if (CONFIRMED_STATUS_ID.equals(statusId)) {
+            Sale sale = saleRepository.findFirstByCarIdAndUserIdAndCancelledAtIsNull(
+                    reservation.getCar().getId(), reservation.getUser().getId()).orElse(null);
+            if (sale != null && paymentRepository.existsBySaleId(sale.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Un acompte a été versé : utilisez la page Renonciations pour annuler la vente " + sale.getId());
+            }
+            annulerReservationsConfirmees(reservation.getCar(), reservation.getUser().getId());
+            return reservation;
+        }
         changeStatus(reservation, CANCELLED_STATUS_ID, CANCELLATION_MOVEMENT_TYPES);
         return repository.save(reservation);
+    }
+
+    /**
+     * Annule la réservation confirmée du client et remet la voiture en vente. Les réservations
+     * en attente des autres clients, bloquées par l'acompte, redeviennent utilisables.
+     */
+    @Transactional
+    public void annulerReservationsConfirmees(Car car, String userId) {
+        for (Reservation reservation :
+                repository.findByCarIdAndUserIdAndStatusId(car.getId(), userId, CONFIRMED_STATUS_ID)) {
+            changeStatus(reservation, CANCELLED_STATUS_ID, CANCELLATION_MOVEMENT_TYPES);
+            repository.save(reservation);
+        }
+        if (car.getStatus() != null && RESERVED_CAR_STATUS_ID.equals(car.getStatus().getId())) {
+            car.setStatus(findStatus(AVAILABLE_CAR_STATUS_ID));
+            carRepository.save(car);
+        }
     }
 
     /** Expire une réservation en attente dont la date d'expiration est dépassée (action de l'administrateur). */

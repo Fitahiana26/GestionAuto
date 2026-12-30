@@ -1,16 +1,18 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import mg.rkmadagascar.gestionautomobile.dto.Justificatif;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
+import java.util.Optional;
 
 @Service
 public class PaymentFileStorageService {
@@ -28,38 +30,48 @@ public class PaymentFileStorageService {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"
     );
 
-    /** Enregistre l'image et renvoie le chemin à stocker en base, ex: /uploads/payments/xxx.jpg */
-    public String save(MultipartFile file) {
+    /** Vérifie le justificatif envoyé ; null s'il n'y en a pas. Il est ensuite enregistré en base. */
+    public Justificatif validate(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Le justificatif est vide");
-        }
-        if (file.getSize() > MAX_SIZE) {
-            throw new IllegalArgumentException("Le justificatif dépasse 10 Mo");
-        }
-        String extension = EXTENSIONS.get(file.getContentType());
-        if (extension == null) {
-            throw new IllegalArgumentException("Format non accepté (images, PDF, Word uniquement)");
-        }
-
-        String filename = UUID.randomUUID() + extension;
-        try {
-            Files.createDirectories(ROOT);
-            try (InputStream in = file.getInputStream()) {
-                Files.copy(in, ROOT.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Impossible d'enregistrer le justificatif", e);
-        }
-        return "/uploads/payments/" + filename;
-    }
-
-    /** Fichier enregistré pour cette URL. Seul le nom est utilisé : impossible de sortir du dossier. */
-    public Path find(String url) {
-        if (url == null || !url.startsWith("/uploads/payments/")) {
             return null;
         }
+        if (file.getSize() > MAX_SIZE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le justificatif dépasse 10 Mo");
+        }
+        String type = file.getContentType();
+        if (type == null || !EXTENSIONS.containsKey(type)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Format non accepté (images, PDF, Word uniquement)");
+        }
+        try {
+            return new Justificatif("justificatif" + extension(type), type, file.getBytes());
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de lire le justificatif", e);
+        }
+    }
+
+    static String extension(String contentType) {
+        return EXTENSIONS.getOrDefault(contentType, "");
+    }
+
+    /** Fichier d'un ancien paiement. Seul le nom est utilisé : impossible de sortir du dossier. */
+    public Optional<Justificatif> read(String url) {
+        if (url == null || !url.startsWith("/uploads/payments/")) {
+            return Optional.empty();
+        }
         Path file = ROOT.resolve(Paths.get(url).getFileName().toString());
-        return Files.isRegularFile(file) ? file : null;
+        if (!Files.isRegularFile(file)) {
+            return Optional.empty();
+        }
+        String name = file.getFileName().toString();
+        String type = EXTENSIONS.entrySet().stream()
+                .filter(entry -> name.toLowerCase(Locale.ROOT).endsWith(entry.getValue()))
+                .map(Map.Entry::getKey).findFirst().orElse("application/octet-stream");
+        try {
+            return Optional.of(new Justificatif(name, type, Files.readAllBytes(file)));
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de lire le justificatif", e);
+        }
     }
 
     /** Supprime un fichier (utile si le paiement est annulé ou l'image remplacée) */

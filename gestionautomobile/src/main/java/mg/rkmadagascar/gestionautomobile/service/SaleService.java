@@ -2,6 +2,8 @@ package mg.rkmadagascar.gestionautomobile.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import mg.rkmadagascar.gestionautomobile.entity.Car;
 import mg.rkmadagascar.gestionautomobile.entity.Document;
@@ -25,18 +27,21 @@ public class SaleService {
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
     private final DocumentRepository documentRepository;
+    private final ReservationService reservationService;
 
     public SaleService(
             SaleRepository repository,
             CarRepository carRepository,
             PaymentRepository paymentRepository,
             UserRepository userRepository,
-            DocumentRepository documentRepository) {
+            DocumentRepository documentRepository,
+            ReservationService reservationService) {
         this.repository = repository;
         this.carRepository = carRepository;
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
         this.documentRepository = documentRepository;
+        this.reservationService = reservationService;
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +70,7 @@ public class SaleService {
         Sale sale = repository.findByIdForUpdate(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Sale introuvable : " + id));
 
+        requireActive(sale);
         if (entity.getCar() != null && entity.getCar().getId() != null
                 && !entity.getCar().getId().equals(sale.getCar().getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La voiture d'une vente ne se modifie pas");
@@ -100,6 +106,44 @@ public class SaleService {
         }
         sale.setSellingPrice(newPrice);
         sale.setRemainingAmount(totalPaid.signum() == 0 ? null : newPrice.subtract(totalPaid));
+    }
+
+    /**
+     * Le client renonce après un acompte, une fois la date limite de paiement dépassée : la vente est
+     * annulée, l'acompte reste acquis (les paiements sont gardés) et la voiture est remise en vente.
+     */
+    @Transactional
+    public Sale annulerApresAcompte(String id, String reason, String adminEmail) {
+        Sale sale = repository.findByIdForUpdate(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable : " + id));
+        requireActive(sale);
+        BigDecimal paid = paymentRepository.sumMontantBySaleId(id);
+        if (paid.signum() == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Aucun acompte n'a été versé pour cette vente");
+        }
+        BigDecimal remaining = sale.getRemainingAmount() != null
+                ? sale.getRemainingAmount() : sale.getSellingPrice().subtract(paid);
+        if (remaining.signum() <= 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cette vente est entièrement payée : elle ne peut pas être annulée");
+        }
+        if (sale.getDueDate() != null && !sale.getDueDate().isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "L'annulation est possible seulement après la date limite de paiement ("
+                            + sale.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ")");
+        }
+        sale.setRemainingAmount(remaining);
+        sale.setCancelledAt(LocalDateTime.now());
+        sale.setCancelReason(reason.trim());
+        sale.setCancelledBy(adminEmail);
+        reservationService.annulerReservationsConfirmees(sale.getCar(), sale.getUser().getId());
+        return repository.save(sale);
+    }
+
+    static void requireActive(Sale sale) {
+        if (sale.getCancelledAt() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La vente " + sale.getId() + " est annulée");
+        }
     }
 
     @Transactional
@@ -143,7 +187,9 @@ public class SaleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La vente doit être associée à un compte client");
         }
 
-        Car car = carRepository.findById(carId).orElseThrow(() ->
+        // Verrouillée jusqu'à la fin : si deux clients versent un acompte en même temps, le second attend
+        // puis est refusé, car il voit la vente du premier.
+        Car car = carRepository.findByIdForUpdate(carId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Voiture introuvable"));
         // Une voiture réservée (statut "Réservé") se vend aussi : seules les voitures vendues ou archivées sont refusées.
         String carStatusId = car.getStatus() == null ? null : car.getStatus().getId();
@@ -158,7 +204,7 @@ public class SaleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le prix de vente de la voiture doit être défini");
         }
 
-        Sale existingSale = repository.findFirstByCarIdAndUserId(carId, clientId).orElse(null);
+        Sale existingSale = repository.findFirstByCarIdAndUserIdAndCancelledAtIsNull(carId, clientId).orElse(null);
         if (existingSale != null) {
             if (paymentRepository.sumMontantBySaleId(existingSale.getId()).signum() == 0) {
                 existingSale.setSellingPrice(finalSellingPrice);
@@ -170,7 +216,7 @@ public class SaleService {
         // Plusieurs clients peuvent réserver la même voiture, mais elle n'est vendue qu'une fois :
         // le premier acompte l'emporte. La vente d'un autre client encore sans paiement ni document
         // n'est qu'un brouillon abandonné : elle est supprimée (sa réservation, elle, reste inchangée).
-        for (Sale other : repository.findByCarId(carId)) {
+        for (Sale other : repository.findByCarIdAndCancelledAtIsNull(carId)) {
             if (paymentRepository.existsBySaleId(other.getId())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Un autre client a déjà versé un acompte pour cette voiture (vente " + other.getId() + ")");

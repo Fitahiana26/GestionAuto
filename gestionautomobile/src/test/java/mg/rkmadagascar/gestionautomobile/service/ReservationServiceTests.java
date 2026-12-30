@@ -240,7 +240,7 @@ class ReservationServiceTests {
 
         when(reservationRepository.findById("RES008")).thenReturn(Optional.of(reservation));
         when(reservationRepository.existsConfirmedByCarIdForOtherUser("CAR008", "USR001", "ST002")).thenReturn(false);
-        when(saleRepository.findFirstByCarIdAndUserId("CAR008", "USR001")).thenReturn(Optional.of(sale));
+        when(saleRepository.findFirstByCarIdAndUserIdAndCancelledAtIsNull("CAR008", "USR001")).thenReturn(Optional.of(sale));
         when(paymentRepository.existsBySaleId("SAL001")).thenReturn(true);
         when(statusRepository.findById("ST002")).thenReturn(Optional.of(status("ST002")));
         when(mouvementReservationRepository.findFirstByTypeMvtInOrderByIdAsc(List.of("CONFIRMATION")))

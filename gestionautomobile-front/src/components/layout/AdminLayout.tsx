@@ -35,6 +35,7 @@ const NAV: (NavItem & { icon: ReactNode; children?: NavItem[] })[] = [
     children: [
       { label: "Non confirmées", to: "/admin/reservations/non-confirmees", anyOf: ["RESERVATIONS_CONSULTER"] },
       { label: "Avec acompte", to: "/admin/reservations/avec-acompte", anyOf: ["RESERVATIONS_CONSULTER"] },
+      { label: "Renonciations", to: "/admin/reservations/renonciations", anyOf: ["VENTES_CONSULTER"] },
       { label: "Nouvelle réservation", to: "/admin/reservations/nouvelle", anyOf: ["RESERVATIONS_CREER"] },
     ],
   },

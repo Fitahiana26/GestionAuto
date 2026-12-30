@@ -258,3 +258,18 @@
   color: #c0201b;
   font-weight: 700;
 }
+
+/* Statut de paiement de la vente */
+.admin-sale-status {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.admin-sale-status--PAYEE { background: #e5f5ea; color: #176b3a; }
+.admin-sale-status--ACOMPTE { background: #fff3dc; color: #7a4d0c; }
+.admin-sale-status--NON_PAYEE { background: #eceff5; color: #404957; }
+.admin-sale-status--ANNULEE { background: #eceff4; color: #4a4f57; }

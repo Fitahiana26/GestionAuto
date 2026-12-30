@@ -16,3 +16,9 @@ export async function getSales(): Promise<Sale[]> {
   const { data } = await api.get<Sale[]>("/sales");
   return data;
 }
+
+/** Le client renonce après un acompte : l'acompte est conservé, la voiture redevient disponible. */
+export async function cancelSale(saleId: string, reason: string): Promise<Sale> {
+  const { data } = await api.put<Sale>(`/sales/${encodeURIComponent(saleId)}/annuler`, { reason });
+  return data;
+}

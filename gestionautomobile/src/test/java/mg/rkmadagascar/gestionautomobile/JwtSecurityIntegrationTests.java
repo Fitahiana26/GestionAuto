@@ -107,6 +107,8 @@ class JwtSecurityIntegrationTests {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/reservations/confirmees").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/reservations/confirmees/sans-paiement").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
 
         mockMvc.perform(post("/api/admin/administrators")
                         .header("Authorization", "Bearer " + token)

@@ -91,7 +91,7 @@ public class DashboardService {
                 chiffreAffaires,
                 depensesTotales,
                 benefice,
-                saleRepository.countByDateOfSaleBetween(startDate, endDate));
+                saleRepository.countByDateOfSaleBetweenAndCancelledAtIsNull(startDate, endDate));
     }
 
     private DashboardStats getAllTimeStats() {
@@ -111,7 +111,7 @@ public class DashboardService {
                 chiffreAffaires,
                 depensesTotales,
                 benefice,
-                saleRepository.count());
+                saleRepository.countByCancelledAtIsNull());
     }
 
     @Transactional(readOnly = true)
@@ -138,9 +138,14 @@ public class DashboardService {
             }
             SeriesAccumulator accumulator = series.computeIfAbsent(periodKey(date, groupBy),
                     ignored -> new SeriesAccumulator());
-            accumulator.nombreVentes++;
-            accumulator.chiffreAffaires = accumulator.chiffreAffaires.add(
-                    sale.getSellingPrice() == null ? BigDecimal.ZERO : sale.getSellingPrice());
+            BigDecimal amount = sale.getSellingPrice() == null ? BigDecimal.ZERO : sale.getSellingPrice();
+            if (sale.getCancelledAt() == null) {
+                accumulator.nombreVentes++;
+            } else if (sale.getRemainingAmount() != null) {
+                // Vente annulée : seul l'acompte conservé compte.
+                amount = amount.subtract(sale.getRemainingAmount());
+            }
+            accumulator.chiffreAffaires = accumulator.chiffreAffaires.add(amount);
         }
 
         for (Expence expence : expenceRepository.findAll()) {

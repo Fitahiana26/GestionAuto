@@ -21,6 +21,7 @@ import AdminStockMovementPage from "./pages/backoffice/AdminStockMovementPage";
 import AdminMessageListPage from "./pages/backoffice/AdminMessageListPage";
 import AdminReservationListPage from "./pages/backoffice/AdminReservationListPage";
 import AdminReservationDepositListPage from "./pages/backoffice/AdminReservationDepositListPage";
+import AdminRenunciationPage from "./pages/backoffice/AdminRenunciationPage";
 import AdminReservationFormPage from "./pages/backoffice/AdminReservationFormPage";
 import AdminReservationSalePage from "./pages/backoffice/AdminReservationSalePage";
 import AdminReservationPaymentPage from "./pages/backoffice/AdminReservationPaymentPage";
@@ -90,6 +91,7 @@ export default function App() {
         <Route path="/admin/depenses" element={page(<AdminExpenseListPage />, "DEPENSES_CONSULTER")} />
         <Route path="/admin/reservations/non-confirmees" element={page(<AdminReservationListPage />, "RESERVATIONS_CONSULTER")} />
         <Route path="/admin/reservations/avec-acompte" element={page(<AdminReservationDepositListPage />, "RESERVATIONS_CONSULTER")} />
+        <Route path="/admin/reservations/renonciations" element={page(<AdminRenunciationPage />, "VENTES_CONSULTER")} />
         <Route path="/admin/reservations/nouvelle" element={page(<AdminReservationFormPage />, "RESERVATIONS_CREER")} />
         <Route path="/admin/ventes/nouvelle" element={page(<AdminReservationSalePage />, "RESERVATIONS_CONSULTER", "VENTES_CREER", "PAIEMENTS_CREER")} />
         <Route path="/admin/paiement" element={page(<AdminReservationPaymentPage />, "PAIEMENTS_CREER")} />

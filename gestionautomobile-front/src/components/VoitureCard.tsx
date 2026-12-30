@@ -11,15 +11,11 @@ interface Props {
     favorite?: boolean;
     /** Sans cette fonction, le cœur n'est pas affiché. */
     onFavorite?: () => void;
-    compared?: boolean;
-    compareDisabled?: boolean;
-    /** Sans cette fonction, la case « Comparer » n'est pas affichée. */
-    onCompare?: () => void;
 }
 
 /** Une voiture sur sa place de parking (à placer dans une section .parking). */
 function VoitureCard({
-    voiture, photo, favorite = false, onFavorite, compared = false, compareDisabled = false, onCompare,
+    voiture, photo, favorite = false, onFavorite,
 }: Props) {
     const title = carTitle(voiture);
     const details = [voiture.years, formatMileage(voiture.mileage), voiture.fuelType?.libelle, voiture.category?.libelle]
@@ -51,13 +47,6 @@ function VoitureCard({
             <p className="pk-price">{formatPrice(voiture.price)}</p>
             <div className="pk-actions">
                 <Link to={path} className="pk-btn pk-btn--line" aria-hidden="true" tabIndex={-1}>Voir la fiche</Link>
-                {onCompare && (
-                    <label className="pk-cmp">
-                        <input type="checkbox" checked={compared} disabled={compareDisabled} onChange={onCompare}
-                            aria-label={`Comparer ${title}`} />
-                        Comparer
-                    </label>
-                )}
             </div>
         </article>
     );

@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import mg.rkmadagascar.gestionautomobile.dto.CancelSaleRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.service.SaleService;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -71,6 +74,14 @@ public class SaleController {
     @PutMapping("/{id}")
     public Sale update(@Parameter(description = "Identifiant de la vente", example = "b1f0c9a2-0000-0000-0000-000000000000") @PathVariable String id, @RequestBody Sale entity) {
         return service.update(id, entity);
+    }
+
+    @Operation(summary = "Annuler une vente après un acompte",
+            description = "Le client renonce après la date limite de paiement : l'acompte reste acquis et la voiture est remise en vente.")
+    @PutMapping("/{id}/annuler")
+    public Sale annuler(@PathVariable String id, @Valid @RequestBody CancelSaleRequest request,
+            Authentication authentication) {
+        return service.annulerApresAcompte(id, request.reason(), authentication.getName());
     }
 
     @Operation(summary = "Supprimer une vente",

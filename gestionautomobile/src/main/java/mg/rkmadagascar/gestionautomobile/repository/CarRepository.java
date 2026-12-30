@@ -1,17 +1,25 @@
 package mg.rkmadagascar.gestionautomobile.repository;
 
 import mg.rkmadagascar.gestionautomobile.entity.Car;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.math.BigDecimal;
 
 @Repository
 public interface CarRepository extends JpaRepository<Car, String>, JpaSpecificationExecutor<Car> {
+
+    /** Lit la voiture en la verrouillant : deux clients ne peuvent pas verser un acompte en même temps. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM Car c WHERE c.id = :id")
+    Optional<Car> findByIdForUpdate(@Param("id") String id);
 
     List<Car> findByCategoryId(String categoryId);
     List<Car> findByFuelTypeId(String fuelTypeId);
@@ -30,7 +38,7 @@ public interface CarRepository extends JpaRepository<Car, String>, JpaSpecificat
     @Query(value = """
     SELECT c.*
     FROM car c
-    LEFT JOIN sale s ON s.id_car = c.id
+    LEFT JOIN sale s ON s.id_car = c.id AND s.cancelled_at IS NULL
     GROUP BY c.id
     ORDER BY COUNT(s.id) DESC, c.date_added DESC, c.id ASC
     """, nativeQuery = true)
@@ -39,7 +47,7 @@ public interface CarRepository extends JpaRepository<Car, String>, JpaSpecificat
     @Query(value = """
     SELECT c.*
     FROM car c
-    INNER JOIN sale s ON s.id_car = c.id
+    INNER JOIN sale s ON s.id_car = c.id AND s.cancelled_at IS NULL
     WHERE c.id_status IN ('ST001', 'ST004', 'ST008', 'ST009')
     GROUP BY c.id
     ORDER BY COUNT(s.id) DESC, c.id ASC

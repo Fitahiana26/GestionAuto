@@ -170,20 +170,28 @@ public ResponseEntity<Reservation> confirmerReservation(
     return ResponseEntity.ok(reservation);
 }
 
-    @Operation(summary = "Lister les réservations confirmées",
-            description = "Retourne les réservations confirmées. Réservé aux administrateurs.")
+    @Operation(summary = "Lister les réservations avec acompte",
+            description = "Retourne les réservations confirmées dont la vente est partiellement payée. Une vente totalement payée n'y figure plus. Réservé aux administrateurs.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Réservations confirmées"),
+            @ApiResponse(responseCode = "200", description = "Réservations avec acompte"),
             @ApiResponse(responseCode = "401", description = "Token JWT absent, invalide ou expiré", content = @Content),
             @ApiResponse(responseCode = "403", description = "Accès refusé : rôle insuffisant", content = @Content)
     })
 @GetMapping("/confirmees")
 @PreAuthorize("hasAuthority('RESERVATIONS_CONSULTER')")
-public ResponseEntity<List<Reservation>> getReservationsConfirmees() {
+public ResponseEntity<List<Reservation>> getReservationsAvecAcompte() {
     return ResponseEntity.ok(
-        service.getReservationsConfirmees()
+        service.getReservationsAvecAcompte()
     );
 }
+
+    @Operation(summary = "Lister les réservations confirmées sans paiement",
+            description = "Retourne les réservations confirmées pour lesquelles aucun paiement n'est enregistré : données à vérifier. Réservé aux administrateurs.")
+    @GetMapping("/confirmees/sans-paiement")
+    @PreAuthorize("hasAuthority('RESERVATIONS_CONSULTER')")
+    public ResponseEntity<List<Reservation>> getReservationsConfirmeesSansPaiement() {
+        return ResponseEntity.ok(service.getReservationsConfirmeesSansPaiement());
+    }
 
     @Operation(summary = "Annuler une réservation",
             description = "Passe la réservation au statut annulé. Réservé aux administrateurs.")

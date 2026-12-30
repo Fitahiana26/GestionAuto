@@ -94,7 +94,8 @@ public class SecurityConfig {
         // Les listes globales doivent rester AVANT la règle ouverte aux clients.
         .requestMatchers(HttpMethod.GET,
                 "/api/reservations/non-confirmees",
-                "/api/reservations/confirmees").hasAuthority("RESERVATIONS_CONSULTER")
+                "/api/reservations/confirmees",
+                "/api/reservations/confirmees/sans-paiement").hasAuthority("RESERVATIONS_CONSULTER")
         .requestMatchers(HttpMethod.GET, "/api/reservations", "/api/reservations/**")
                 .hasAnyAuthority("ROLE_CLIENT", "RESERVATIONS_CONSULTER")
         .requestMatchers(HttpMethod.POST, "/api/reservations")

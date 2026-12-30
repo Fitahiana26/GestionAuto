@@ -19,8 +19,8 @@ public interface SaleRepository extends JpaRepository<Sale, String> {
     @Query(value = "SELECT nextval('sale_id_seq')", nativeQuery = true)
     long nextIdNumber();
 
-    List<Sale> findByCarId(String carId);
-    Optional<Sale> findFirstByCarIdAndUserId(String carId, String userId);
+    List<Sale> findByCarIdAndCancelledAtIsNull(String carId);
+    Optional<Sale> findFirstByCarIdAndUserIdAndCancelledAtIsNull(String carId, String userId);
 
     /** Lit la vente en la verrouillant jusqu'à la fin de la transaction (SELECT ... FOR UPDATE). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -28,34 +28,41 @@ public interface SaleRepository extends JpaRepository<Sale, String> {
     Optional<Sale> findByIdForUpdate(@Param("id") String id);
     boolean existsByCarId(String carId);
 
-    @Query("SELECT COALESCE(SUM(s.sellingPrice), 0) FROM Sale s")
+    /*
+     * Une vente annulée (client qui renonce) ne compte que pour l'acompte conservé,
+     * et sa voiture n'est pas comptée comme vendue.
+     */
+    String REVENUE = "SELECT COALESCE(SUM(CASE WHEN s.cancelledAt IS NULL THEN s.sellingPrice"
+            + " ELSE s.sellingPrice - COALESCE(s.remainingAmount, 0) END), 0) FROM Sale s";
+
+    @Query(REVENUE)
     BigDecimal sumSellingPrices();
 
-    @Query("""
-        SELECT COALESCE(SUM(s.sellingPrice), 0) FROM Sale s
-        WHERE s.dateOfSale BETWEEN :startDate AND :endDate
-    """)
+    @Query(REVENUE + " WHERE s.dateOfSale BETWEEN :startDate AND :endDate")
     BigDecimal sumSellingPricesBetween(
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
 
-    @Query("SELECT COALESCE(SUM(s.car.purchasePrice), 0) FROM Sale s")
+    @Query("SELECT COALESCE(SUM(s.car.purchasePrice), 0) FROM Sale s WHERE s.cancelledAt IS NULL")
     BigDecimal sumPurchasePricesForSoldCars();
 
     @Query("""
         SELECT COALESCE(SUM(s.car.purchasePrice), 0) FROM Sale s
-        WHERE s.dateOfSale BETWEEN :startDate AND :endDate
+        WHERE s.cancelledAt IS NULL AND s.dateOfSale BETWEEN :startDate AND :endDate
     """)
     BigDecimal sumPurchasePricesForSoldCarsBetween(
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
 
-    long countByDateOfSaleBetween(LocalDate startDate, LocalDate endDate);
+    long countByCancelledAtIsNull();
+
+    long countByDateOfSaleBetweenAndCancelledAtIsNull(LocalDate startDate, LocalDate endDate);
 
     @Query("""
         SELECT s FROM Sale s
-        WHERE s.dueDate < :today
-        AND (s.remainingAmount IS NULL OR s.remainingAmount > 0)
+        WHERE s.cancelledAt IS NULL AND s.dueDate < :today
+        AND (s.remainingAmount > 0 OR (s.remainingAmount IS NULL AND s.sellingPrice >
+            (SELECT COALESCE(SUM(p.montant), 0) FROM Payment p WHERE p.sale.id = s.id)))
         ORDER BY s.dueDate ASC
     """)
     List<Sale> findPaiementsEnRetard(@Param("today") LocalDate today);

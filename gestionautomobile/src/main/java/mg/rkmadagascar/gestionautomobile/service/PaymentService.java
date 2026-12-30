@@ -1,5 +1,6 @@
 package mg.rkmadagascar.gestionautomobile.service;
 
+import mg.rkmadagascar.gestionautomobile.dto.Justificatif;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentDetailDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentListItemDTO;
 import mg.rkmadagascar.gestionautomobile.dto.PaymentRequest;
@@ -7,6 +8,7 @@ import mg.rkmadagascar.gestionautomobile.dto.ReservationDepositRequest;
 import mg.rkmadagascar.gestionautomobile.entity.Payment;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentCategory;
 import mg.rkmadagascar.gestionautomobile.entity.Reservation;
+import mg.rkmadagascar.gestionautomobile.entity.PaymentProof;
 import mg.rkmadagascar.gestionautomobile.entity.PaymentStatus;
 import mg.rkmadagascar.gestionautomobile.entity.Sale;
 import mg.rkmadagascar.gestionautomobile.entity.User;
@@ -17,6 +19,7 @@ import mg.rkmadagascar.gestionautomobile.entity.MovementType;
 import mg.rkmadagascar.gestionautomobile.repository.StockMovementRepository;
 import mg.rkmadagascar.gestionautomobile.repository.MovementTypeRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentCategoryRepository;
+import mg.rkmadagascar.gestionautomobile.repository.PaymentProofRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentRepository;
 import mg.rkmadagascar.gestionautomobile.repository.PaymentStatusRepository;
 import mg.rkmadagascar.gestionautomobile.repository.ReservationRepository;
@@ -26,14 +29,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -56,6 +57,7 @@ public class PaymentService {
     private final ReservationService reservationService;
     private final SaleService saleService;
     private final PaymentFileStorageService fileStorage;
+    private final PaymentProofRepository proofRepository;
 
     @Transactional(readOnly = true)
     public List<Payment> findAll() {
@@ -69,12 +71,16 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public Path findJustificatif(String id) {
-        Path file = fileStorage.find(findById(id).getJustificatifUrl());
-        if (file == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Justificatif introuvable");
+    public Justificatif findJustificatif(String id) {
+        Payment payment = findById(id);
+        PaymentProof proof = proofRepository.findById(id).orElse(null);
+        if (proof != null && proof.getContent() != null) {
+            return new Justificatif(id + PaymentFileStorageService.extension(proof.getContentType()),
+                    proof.getContentType(), Base64.getDecoder().decode(proof.getContent()));
         }
-        return file;
+        // Anciens paiements : le justificatif est un fichier du dossier uploads/payments.
+        return fileStorage.read(payment.getJustificatifUrl()).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Justificatif introuvable"));
     }
 
     @Transactional
@@ -120,6 +126,7 @@ public class PaymentService {
         Payment payment = findById(id);
         Sale sale = saleRepository.findByIdForUpdate(payment.getSale().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable"));
+        SaleService.requireActive(sale);
         if (sale.getRemainingAmount() != null && sale.getRemainingAmount().signum() == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Vente soldée : ses paiements ne peuvent plus être supprimés");
@@ -139,10 +146,6 @@ public class PaymentService {
     @Transactional
     public Payment enregistrerPaiement(PaymentRequest request, MultipartFile justificatif) {
 
-        // DEBUG temporaire : à retirer après le test
-        System.out.println("REQUEST = " + request);
-        System.out.println("JUSTIFICATIF = " + (justificatif == null ? "null" : justificatif.getOriginalFilename()));
-
         if (request == null || isBlank(request.saleId()) || isBlank(request.paymentCategoryId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La vente et la catégorie de paiement sont obligatoires");
@@ -153,6 +156,8 @@ public class PaymentService {
         Sale sale = saleRepository.findByIdForUpdate(request.saleId())
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Vente introuvable"));
+
+        SaleService.requireActive(sale);
 
         if (request.reservationId() != null && !request.reservationId().isBlank()) {
             Reservation reservation = reservationRepository.findById(request.reservationId())
@@ -174,6 +179,10 @@ public class PaymentService {
                 request.montant().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Le montant doit être supérieur à zéro");
+        }
+        if (request.montant().stripTrailingZeros().scale() > 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le montant ne peut pas avoir plus de 2 décimales");
         }
 
         // 3. Initialiser le montant restant. Les anciennes ventes peuvent avoir des
@@ -217,7 +226,7 @@ public class PaymentService {
         // 7b. Règles du mode de paiement (référence / image obligatoires ou non)
         PaymentRules.valider(paymentCategory.getId(), request.referencePayment(),
                 justificatif != null && !justificatif.isEmpty());
-        String justificatifUrl = sauvegarderJustificatif(justificatif);
+        Justificatif proof = fileStorage.validate(justificatif);
 
         // 8. Créer le paiement
         Payment payment = new Payment();
@@ -233,13 +242,15 @@ public class PaymentService {
         );
 
         payment.setReferencePayment(request.referencePayment());
-        payment.setJustificatifUrl(justificatifUrl);
+        if (proof != null) {
+            payment.setJustificatifUrl("/api/payments/" + payment.getId() + "/justificatif");
+        }
         payment.setPaymentStatus(paymentStatus);
         payment.setPaymentCategory(paymentCategory);
 
-        repository.save(payment);
-        if (request.reservationId() != null && !request.reservationId().isBlank()) {
-            repository.flush();
+        repository.saveAndFlush(payment);
+        if (proof != null) {
+            proofRepository.store(payment.getId(), Base64.getEncoder().encodeToString(proof.content()), proof.contentType());
         }
 
         // 9. Mettre à jour le reste à payer
@@ -317,7 +328,7 @@ public class PaymentService {
         if (request.montant() == null || request.montant().signum() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le montant doit être supérieur à zéro");
         }
-        Reservation reservation = reservationRepository.findById(request.reservationId())
+        Reservation reservation = reservationRepository.findByIdForUpdate(request.reservationId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
         if (reservation.getCar() == null || reservation.getUser() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La réservation doit avoir un client et une voiture");
@@ -332,28 +343,6 @@ public class PaymentService {
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
-    }
-
-    /** Enregistre l'image ; si la transaction est annulée ensuite, le fichier est supprimé. */
-    private String sauvegarderJustificatif(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
-        String url;
-        try {
-            url = fileStorage.save(file);
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status != STATUS_COMMITTED) {
-                    fileStorage.delete(url);
-                }
-            }
-        });
-        return url;
     }
 
     /**
@@ -441,7 +430,7 @@ public class PaymentService {
             totalPaid,
             sale.getRemainingAmount() != null
                     ? sale.getRemainingAmount()
-                    : sale.getSellingPrice(),
+                    : sale.getSellingPrice().subtract(totalPaid).max(BigDecimal.ZERO),
 
             sale.getDateOfSale(),
             sale.getDueDate(),

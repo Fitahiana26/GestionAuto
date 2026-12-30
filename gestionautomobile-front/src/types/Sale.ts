@@ -9,6 +9,10 @@ export interface Sale {
   dateOfSale: string;
   car: Car;
   user: ReservationUser | null;
+  /** Renseigné quand le client a renoncé après un acompte. */
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  cancelledBy?: string | null;
 }
 
 export interface PaymentCategory {

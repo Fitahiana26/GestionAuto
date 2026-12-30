@@ -1,0 +1,49 @@
+.renunciation-section { max-width: 1200px; margin: 0 auto 36px; }
+.renunciation-section > h2 { margin: 0 0 6px; color: #142f66; font-size: 22px; }
+.renunciation-section > p { margin: 0 0 16px; color: #5f6368; }
+.renunciation-section h3 { margin: 0 0 16px; color: #142f66; font-size: 20px; }
+.renunciation-note { margin: 0; color: #5f6368; font-size: 14px; }
+
+.renunciation-form { display: grid; gap: 10px; margin-top: 14px; }
+.renunciation-form label { font-weight: 600; }
+.renunciation-form p { margin: 0; font-size: 14px; }
+.renunciation-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  font: inherit;
+}
+.renunciation-form .admin-reservation-expire { margin-top: 0; }
+.renunciation-back {
+  min-height: 42px;
+  border: 1px solid #cbd4e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #142f66;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.renunciation-steps { display: grid; gap: 14px; margin: 0 0 16px; padding: 0; list-style: none; counter-reset: step; }
+.renunciation-steps li { position: relative; display: grid; gap: 3px; padding-left: 40px; counter-increment: step; overflow-wrap: anywhere; }
+.renunciation-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1f4695;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+.renunciation-steps strong { color: #142f66; }
+.renunciation-steps span { color: #4a4f57; font-size: 14px; }

@@ -15,6 +15,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { getApiErrorMessage } from "../../utils/errors";
 import "./AdminSalePaymentListPage.css";
 import { getJustificatifUrl } from "../../utils/paymentRules";
+import { SALE_STATUS_LABELS, saleRemaining, saleStatus } from "../../utils/saleStatus";
 
 function carName(sale: Sale): string {
   return [sale.car.brand?.libelle, sale.car.model].filter(Boolean).join(" ") || "Voiture";
@@ -38,10 +39,9 @@ function formatDate(value: string | null | undefined, includeTime = false): stri
   ).format(date);
 }
 
-function isOverdue(sale: Sale): boolean {
-  if (!sale.dueDate) return false;
-  const balance = sale.remainingAmount ?? sale.sellingPrice;
-  if (balance <= 0) return false;
+function isOverdue(sale: Sale, totalPaid: number): boolean {
+  if (!sale.dueDate || sale.cancelledAt) return false;
+  if (saleRemaining(sale, totalPaid) <= 0) return false;
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   return sale.dueDate.slice(0, 10) < todayKey;
@@ -190,7 +190,7 @@ export default function AdminSalePaymentListPage() {
                 <th scope="col">Client</th>
                 <th scope="col">Prix de vente</th>
                 <th scope="col">Total payé</th>
-                <th scope="col">Solde restant</th>
+                <th scope="col">Solde et statut</th>
                 <th scope="col">Paiements</th>
                 <th scope="col">Documents</th>
               </tr>
@@ -201,15 +201,17 @@ export default function AdminSalePaymentListPage() {
                 const totalPaid = canSeePayments
                   ? salePayments.reduce((total, payment) => total + (payment.montant ?? 0), 0)
                   : sale.sellingPrice - (sale.remainingAmount ?? sale.sellingPrice);
-                const remaining = sale.remainingAmount ?? Math.max(0, sale.sellingPrice - totalPaid);
+                const remaining = saleRemaining(sale, totalPaid);
+                const status = saleStatus(sale, totalPaid);
+                const overdue = isOverdue(sale, totalPaid);
 
                 return (
-                  <tr key={sale.id} className={isOverdue(sale) ? "admin-sale-overdue" : undefined}>
+                  <tr key={sale.id} className={overdue ? "admin-sale-overdue" : undefined}>
                     <td>{sale.id}</td>
                     <td>{formatDate(sale.dateOfSale)}</td>
                     <td className="admin-sale-due">
                       {formatDate(sale.dueDate)}
-                      {isOverdue(sale) && <span> · En retard</span>}
+                      {overdue && <span> · En retard</span>}
                     </td>
                     <td>{carName(sale)}</td>
                     <td>
@@ -220,8 +222,10 @@ export default function AdminSalePaymentListPage() {
                     <td>{formatAmount(sale.sellingPrice)}</td>
                     <td>{formatAmount(totalPaid)}</td>
                     <td>
-                      {formatAmount(remaining)}
-                      {remaining > 0 && can("PAIEMENTS_CREER") && (
+                      {sale.cancelledAt ? "—" : formatAmount(remaining)}
+                      <br />
+                      <strong className={`admin-sale-status admin-sale-status--${status}`}>{SALE_STATUS_LABELS[status]}</strong>
+                      {remaining > 0 && !sale.cancelledAt && can("PAIEMENTS_CREER") && (
                         <Link
                           className="admin-sale-pay-link"
                           to={`/admin/paiement?saleId=${encodeURIComponent(sale.id)}`}
@@ -258,7 +262,7 @@ export default function AdminSalePaymentListPage() {
                       </details>}
                     </td>
                     <td>
-                      {!can("DOCUMENTS_CREER") ? "—" : <div className="admin-sale-document-actions">
+                      {!can("DOCUMENTS_CREER") || sale.cancelledAt ? "—" : <div className="admin-sale-document-actions">
                         <button
                           type="button"
                           disabled={documentAction !== null}
